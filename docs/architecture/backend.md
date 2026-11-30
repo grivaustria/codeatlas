@@ -1,0 +1,44 @@
+# CodeAtlas — backend architecture
+
+Builds on `docs/ai/foundation-aspnet.md` (layers, envelope, paging, audit, auth, conventions). This file records what is specific to CodeAtlas.
+
+## 1. Solution
+
+```
+backend/
+├── src/CodeAtlas.Domain/          Assets/, Classification/, Editor/ (Phase 3), Execution/ (Phase 7), Users/, Common/
+├── src/CodeAtlas.Application/     Features/<Feature>/ (DTOs, query, service, seeder) + Common/
+├── src/CodeAtlas.Infrastructure/  Persistence/ (AppDbContext, Configurations/, Migrations/), Storage/, Execution/ (Phase 7)
+├── src/CodeAtlas.Api/             Controllers/ (thin), Middleware/, Extensions/
+└── tests/CodeAtlas.UnitTests, CodeAtlas.IntegrationTests
+```
+
+Feature folders (Application/Features): `Auth`, `AssetTypes`, `Technologies`, `Categories`, `Assets`, `Dashboard` (Phase 1); `Tags`, `Versions`, `Documentation`, `Favorites` (Phase 2); `Workspaces` (Phase 3); `Execution` (Phase 7); `ImportExport` (Phase 7).
+
+## 2. Rules for features
+
+- A service per feature (`AssetService`) holds the use cases; controllers only bind, call and wrap in the envelope.
+- Queries derive from `PagedQuery` and add typed filters (`AssetQuery`: `type`, `category`, `technology`, `visibility`, `tag`); sorting goes through a `SortMap<T>` whitelist; paging happens in the database.
+- Reads return DTOs keyed by `Uid`; foreign keys in inputs are `Uid`s resolved by the service (`ApiException.Validation` when unknown or archived).
+- Archive = `IsActive = false` (audited as Delete); restore sets it back. Hard deletes only for rows no one references.
+- **Anonymous access** (D-09): reads of assets go through `AssetService.ListAsync(query, viewer)`; a viewer without a user id gets only `IsActive && Visibility == Public` rows, and the `isActive`/`visibility` filters are ignored. Classification lists are anonymous (reference data). Every write action is `[Authorize]` (the base controller default).
+- Reference data (asset types, technologies) is seeded by `IDataSeeder`s on `migrate`, idempotently (by `Code`).
+- Slugs are generated from names (`SlugGenerator`), made unique among active rows by suffixing `-2`, `-3`, ….
+
+## 3. Data access
+
+- EF Core 10, Npgsql; `IAppDbContext` exposes the DbSets to Application. Configurations per feature in `Persistence/Configurations/`.
+- Migrations live in `Persistence/Migrations/App` (and `Logs`); additive only (`ef-migration-guard`). Each phase adds its tables in its own migration.
+- `jsonb` columns (`AssetProperty.SchemaJson`, `WorkspaceSession.LayoutJson`, …) are configured only when `Database.IsNpgsql()`; on SQLite (tests) they map to `TEXT`.
+
+## 4. Storage of code
+
+Source files are rows (`AssetFile.Content`, `WorkspaceFile.Content`), not blobs: they are small, need diffing and search, and must version atomically with their asset. Uploaded binaries (images for docs, ZIP imports) go through `IFileStorage` (Phase 7). Code is data: never compiled, evaluated or executed by the API (D-06).
+
+## 5. Execution (Phase 7)
+
+`ExecutionJob` rows act as the queue. A separate worker service (not the API process) claims jobs (`FOR UPDATE SKIP LOCKED`), starts a throw-away Docker container per job with `--network none`, read-only root, CPU/memory/pids limits and a wall-clock timeout, collects output into `ExecutionResult`, and removes the container. Runtimes are plugins (`IExecutionRuntime`: image, file layout, command). The API only enqueues and reads results.
+
+## 6. Testing
+
+Unit: slug generation, sort maps, archive rules, semver parsing (Phase 2), path validation. Integration (`ApiFactory`, SQLite in memory locally, Postgres in CI): auth, CRUD per feature, anonymous visibility, paging/filter contract, envelope and error codes, audit rows, migrations apply.
