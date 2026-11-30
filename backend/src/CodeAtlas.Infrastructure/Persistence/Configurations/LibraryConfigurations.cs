@@ -54,6 +54,7 @@ internal sealed class AssetConfiguration : IEntityTypeConfiguration<Asset>
         builder.Property(e => e.Visibility).Code(16).HasDefaultValue(AssetVisibility.Private);
         builder.HasIndex(e => e.Slug).IsUnique().HasFilter(ConfigurationExtensions.ActiveOnly);
         builder.HasIndex(e => new { e.Visibility, e.IsActive });
+        builder.Property(e => e.ViewCount).HasDefaultValue(0);
         builder.HasOne(e => e.AssetType).WithMany().HasForeignKey(e => e.AssetTypeId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(e => e.Category).WithMany().HasForeignKey(e => e.CategoryId).OnDelete(DeleteBehavior.SetNull);
         builder.HasOne(e => e.Technology).WithMany().HasForeignKey(e => e.TechnologyId).OnDelete(DeleteBehavior.Restrict);

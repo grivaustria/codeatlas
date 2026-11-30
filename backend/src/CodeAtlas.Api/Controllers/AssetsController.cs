@@ -1,8 +1,10 @@
+using CodeAtlas.Api.Extensions;
 using CodeAtlas.Application.Common.Responses;
 using CodeAtlas.Application.Features.Assets;
 using CodeAtlas.Application.Features.Dashboard;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace CodeAtlas.Api.Controllers;
 
@@ -36,6 +38,21 @@ public sealed class AssetsController(AssetService service) : ApiControllerBase
     [HttpPut("{uid:guid}/tags")]
     public async Task<ActionResult<ApiResponse<AssetDto>>> SetTags(Guid uid, AssetTagsInput body, CancellationToken cancellationToken) =>
         Envelope(await service.SetTagsAsync(uid, body, cancellationToken));
+
+    [HttpPut("{uid:guid}/favorite")]
+    public async Task<ActionResult<ApiResponse<AssetDto>>> Favorite(Guid uid, CancellationToken cancellationToken) =>
+        Envelope(await service.SetFavoriteAsync(uid, true, cancellationToken));
+
+    [HttpDelete("{uid:guid}/favorite")]
+    public async Task<ActionResult<ApiResponse<AssetDto>>> Unfavorite(Guid uid, CancellationToken cancellationToken) =>
+        Envelope(await service.SetFavoriteAsync(uid, false, cancellationToken));
+
+    // Anonymous (D-12): visitors' visits to Public assets count too; rate limited per IP, counts only.
+    [HttpPost("{uid:guid}/view")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Session)]
+    public async Task<ActionResult<ApiResponse<int>>> View(Guid uid, CancellationToken cancellationToken) =>
+        Envelope(await service.RecordViewAsync(uid, cancellationToken));
 
     [HttpPost("{uid:guid}/archive")]
     public async Task<ActionResult<ApiResponse<AssetDto>>> Archive(Guid uid, CancellationToken cancellationToken) =>
