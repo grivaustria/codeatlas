@@ -1,0 +1,141 @@
+import { screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { apiPaged, apiRequest } from '@/api/client';
+import { ApiError } from '@/api/client';
+import { AssetDetailPage } from '@/pages/assets/detail';
+import { useAuthStore } from '@/stores/auth-store';
+import { assetFixture, result, versionFixture } from '@/test/fixtures';
+import { renderWithQuery } from '@/test/render-with-query';
+
+vi.mock('@/api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/client')>()),
+  apiPaged: vi.fn(),
+  apiRequest: vi.fn(),
+}));
+vi.mock('@tanstack/react-router', async () => (await import('@/test/router-mock')).routerMock);
+
+const paged = vi.mocked(apiPaged);
+const request = vi.mocked(apiRequest);
+
+function mockApi(asset = assetFixture(), version = versionFixture()) {
+  request.mockImplementation(async (path: string) => {
+    if (path.endsWith('/view')) return result(asset.viewCount + 1);
+    if (path.endsWith('/versions/current')) return result(version);
+    return result(asset);
+  });
+  paged.mockResolvedValue({
+    items: [
+      {
+        version: '1.0.1',
+        changeDescription: 'Add the helper',
+        createdAt: '2026-11-30T00:00:00Z',
+        fileCount: 2,
+        isCurrent: true,
+      },
+      {
+        version: '1.0.0',
+        changeDescription: 'Registered',
+        createdAt: '2026-11-29T00:00:00Z',
+        fileCount: 0,
+        isCurrent: false,
+      },
+    ],
+    page: 1,
+    pageSize: 20,
+    totalCount: 2,
+    totalPages: 1,
+  });
+}
+
+beforeEach(() => {
+  request.mockReset();
+  paged.mockReset();
+});
+afterEach(() => useAuthStore.getState().setAccessToken(null));
+
+describe('AssetDetailPage', () => {
+  it('shows the overview with the overview doc and counts the visit once', async () => {
+    mockApi();
+    renderWithQuery(<AssetDetailPage slug="format-bytes" />);
+
+    expect(await screen.findByRole('heading', { name: 'Format bytes' })).toBeInTheDocument();
+    expect(await screen.findByText('1024')).toBeInTheDocument();
+    expect(screen.getByText('#Numbers')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(request.mock.calls.filter(([p]) => p === '/api/assets/a1/view')).toHaveLength(1)
+    );
+  });
+
+  it('hides owner controls from visitors and shows them to the owner', async () => {
+    mockApi();
+    const { unmount } = renderWithQuery(<AssetDetailPage slug="format-bytes" />);
+    await screen.findByRole('heading', { name: 'Format bytes' });
+    expect(screen.queryByRole('button', { name: /favorites/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Edit details/)).not.toBeInTheDocument();
+    unmount();
+
+    useAuthStore.getState().setAccessToken('token');
+    renderWithQuery(<AssetDetailPage slug="format-bytes" />);
+    expect(await screen.findByRole('button', { name: /Add to favorites/ })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    );
+    expect(screen.getByText(/Edit details/)).toBeInTheDocument();
+  });
+
+  it('shows source files without tests, and tests on their own tab', async () => {
+    mockApi();
+    const { unmount } = renderWithQuery(<AssetDetailPage slug="format-bytes" tab="source" />);
+    expect(
+      await screen.findByRole('button', { name: 'Copy src/format-bytes.ts' })
+    ).toBeInTheDocument();
+    expect(screen.queryByText('src/format-bytes.test.ts')).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Tests' })).toBeInTheDocument();
+    unmount();
+
+    renderWithQuery(<AssetDetailPage slug="format-bytes" tab="tests" />);
+    expect(
+      await screen.findByRole('button', { name: 'Copy src/format-bytes.test.ts' })
+    ).toBeInTheDocument();
+  });
+
+  it('renders documentation sections, examples and dependencies', async () => {
+    mockApi();
+    const { unmount } = renderWithQuery(<AssetDetailPage slug="format-bytes" tab="docs" />);
+    expect(await screen.findByRole('heading', { name: 'Edge cases' })).toBeInTheDocument();
+    expect(screen.getByText('Negative numbers throw.')).toBeInTheDocument();
+    unmount();
+
+    const examples = renderWithQuery(<AssetDetailPage slug="format-bytes" tab="examples" />);
+    expect(await screen.findByRole('heading', { name: 'Kilobytes' })).toBeInTheDocument();
+    expect(screen.getByText('Expected output')).toBeInTheDocument();
+    examples.unmount();
+
+    renderWithQuery(<AssetDetailPage slug="format-bytes" tab="dependencies" />);
+    expect(await screen.findByText('clsx')).toBeInTheDocument();
+    expect(screen.getByText('^2.1.0')).toBeInTheDocument();
+  });
+
+  it('lists the version history', async () => {
+    mockApi();
+    renderWithQuery(<AssetDetailPage slug="format-bytes" tab="history" />);
+    expect(await screen.findByText('1.0.0')).toBeInTheDocument();
+    expect(screen.getByText('Current')).toBeInTheDocument();
+    expect(screen.getByText('Registered')).toBeInTheDocument();
+  });
+
+  it('shows an empty state for assets without versions and an error state on failure', async () => {
+    mockApi(assetFixture({ currentVersion: null }));
+    const { unmount } = renderWithQuery(<AssetDetailPage slug="format-bytes" tab="source" />);
+    expect(await screen.findByText('No versions yet')).toBeInTheDocument();
+    unmount();
+
+    request.mockImplementation(async (path: string) => {
+      if (path.endsWith('/versions/current')) throw new ApiError(500, 'SYSTEM_ERROR', 'boom');
+      if (path.endsWith('/view')) return result(1);
+      return result(assetFixture());
+    });
+    renderWithQuery(<AssetDetailPage slug="format-bytes" tab="source" />);
+    expect(await screen.findByRole('button', { name: /retry|try again/i })).toBeInTheDocument();
+  });
+});
