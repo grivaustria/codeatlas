@@ -1,6 +1,7 @@
 import { Link, Outlet, useNavigate } from '@tanstack/react-router';
-import { LogIn, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { LogIn, LogOut, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react';
 import { useLogout } from '@/api/auth';
+import { CommandPalette } from '@/components/shared/command-palette';
 import { ThemeToggle } from '@/components/shared/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { STORAGE_KEYS } from '@/constants/storage-keys';
@@ -55,6 +56,17 @@ export function AppShell() {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 items-center justify-end gap-2 border-b px-4">
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-muted-foreground mr-auto w-56 justify-start"
+            onClick={() =>
+              window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))
+            }
+          >
+            <Search aria-hidden /> Search…
+            <kbd className="ml-auto rounded border px-1 text-xs">Ctrl K</kbd>
+          </Button>
           <ThemeToggle />
           {signedIn ? (
             <Button
@@ -72,6 +84,7 @@ export function AppShell() {
             </Button>
           )}
         </header>
+        <CommandPalette />
         <main className="flex-1 p-6">
           <Outlet />
         </main>
