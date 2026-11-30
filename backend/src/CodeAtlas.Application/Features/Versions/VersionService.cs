@@ -1,0 +1,170 @@
+using CodeAtlas.Application.Common.Context;
+using CodeAtlas.Application.Common.Paging;
+using CodeAtlas.Application.Common.Persistence;
+using CodeAtlas.Application.Common.Responses;
+using CodeAtlas.Application.Common.Text;
+using CodeAtlas.Domain.Assets;
+using Microsoft.EntityFrameworkCore;
+
+namespace CodeAtlas.Application.Features.Versions;
+
+/// <summary>
+/// Immutable asset versions (FR-VER-01/02, D-05, D-13). Reads follow the asset's visibility: anonymous
+/// callers only reach active Public assets, and never see dependencies on assets they cannot read (D-16).
+/// There is no update or delete: a change is always a new version.
+/// </summary>
+public sealed class VersionService(IAppDbContext db, IRequestContext request)
+{
+    public const string Current = "current";
+
+    public async Task<ListResult<VersionSummaryDto>> ListAsync(Guid assetUid, PagedQuery query, CancellationToken cancellationToken)
+    {
+        var asset = await VisibleAssetAsync(assetUid, cancellationToken);
+        var rows = db.AssetVersions.AsNoTracking().Where(v => v.AssetId == asset.AssetId)
+            .OrderByDescending(v => v.Major).ThenByDescending(v => v.Minor).ThenByDescending(v => v.Patch)
+            .Select(v => new VersionSummaryDto(v.Version, v.ChangeDescription, v.CreatedAt, v.Files.Count, v.AssetVersionId == asset.CurrentVersionId));
+        var page = await rows.ToPagedAsync(query.EffectivePage, query.EffectivePageSize, cancellationToken);
+        return new ListResult<VersionSummaryDto>(page, "-version", Filters.Of());
+    }
+
+    /// <summary><paramref name="version"/> is a semantic version or <c>current</c>.</summary>
+    public async Task<VersionDetailDto> GetAsync(Guid assetUid, string version, CancellationToken cancellationToken)
+    {
+        var asset = await VisibleAssetAsync(assetUid, cancellationToken);
+        var rows = db.AssetVersions.AsNoTracking()
+            .Include(v => v.Files).Include(v => v.Documentation).Include(v => v.Examples)
+            .Include(v => v.Dependencies).ThenInclude(d => d.DependsOnAsset)
+            .Where(v => v.AssetId == asset.AssetId);
+        rows = string.Equals(version, Current, StringComparison.OrdinalIgnoreCase)
+            ? rows.Where(v => v.AssetVersionId == asset.CurrentVersionId)
+            : rows.Where(v => v.Version == version);
+        var entity = await rows.SingleOrDefaultAsync(cancellationToken) ?? throw ApiException.NotFound("Version");
+        return ToDetail(entity, entity.AssetVersionId == asset.CurrentVersionId);
+    }
+
+    /// <summary>Saves a new version from a full snapshot and makes it current.</summary>
+    public async Task<VersionDetailDto> CreateAsync(Guid assetUid, VersionInput input, CancellationToken cancellationToken)
+    {
+        var snapshot = VersionSnapshot.From(input);
+        var asset = await db.Assets.Include(a => a.CurrentVersion).SingleOrDefaultAsync(a => a.Uid == assetUid, cancellationToken)
+            ?? throw ApiException.NotFound("Asset");
+        var current = asset.CurrentVersion?.Version;
+        if (!string.Equals(input.BaseVersion?.Trim() ?? string.Empty, current ?? string.Empty, StringComparison.Ordinal))
+        {
+            throw ApiException.Conflict("This asset was saved as version " + (current ?? "(none)") + " after you opened it. Reload and apply your changes again.");
+        }
+
+        var assetIds = await ResolveDependencyAssetsAsync(asset, snapshot, cancellationToken);
+        if (asset.CurrentVersionId is { } currentId)
+        {
+            var stored = await LoadAsync(currentId, cancellationToken);
+            if (VersionSnapshot.From(stored).Fingerprint() == snapshot.Fingerprint())
+            {
+                throw ApiException.Validation("Nothing changed since version " + current + ".");
+            }
+        }
+
+        var next = current is null ? SemanticVersion.Initial : SemanticVersion.Parse(current).Bump(input.Bump);
+        var version = NewVersion(asset, next, input.ChangeDescription, snapshot, assetIds);
+        db.AssetVersions.Add(version);
+        asset.CurrentVersion = version;
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // Unique (AssetId, Version): another save won the race.
+            throw ApiException.Conflict("Version " + next + " was just created by another save. Reload and try again.");
+        }
+
+        return await GetAsync(assetUid, next.ToString(), cancellationToken);
+    }
+
+    /// <summary>A new, unsaved version entity with its children. Used by saves, registration and the content seeder.</summary>
+    public static AssetVersion NewVersion(
+        Asset asset, SemanticVersion number, string? description, VersionSnapshot snapshot, IReadOnlyDictionary<Guid, int> assetIds) =>
+        new()
+        {
+            Asset = asset,
+            Version = number.ToString(),
+            Major = number.Major,
+            Minor = number.Minor,
+            Patch = number.Patch,
+            ChangeDescription = (description ?? string.Empty).Trim(),
+            Files = snapshot.Files.Select(f => new AssetFile
+            {
+                Path = f.Path, Language = f.Language, Content = f.Content, SizeBytes = f.SizeBytes, Sha256 = f.Sha256,
+            }).ToList(),
+            Documentation = snapshot.Docs.Select(d => new AssetDocumentation { Section = d.Section, Markdown = d.Markdown }).ToList(),
+            Examples = snapshot.Examples.Select((e, i) => new AssetExample
+            {
+                Title = e.Title, Description = e.Description, SampleCode = e.SampleCode, InputJson = e.InputJson,
+                ExpectedOutputJson = e.ExpectedOutputJson, SortOrder = i,
+            }).ToList(),
+            Dependencies = snapshot.Dependencies.Select(d => new AssetDependency
+            {
+                Kind = d.Kind, PackageName = d.PackageName, VersionRange = d.VersionRange,
+                DependsOnAssetId = d.AssetUid is { } uid ? assetIds[uid] : null,
+            }).ToList(),
+        };
+
+    /// <summary>Uid → id of every asset the snapshot depends on; each must be active and not the asset itself.</summary>
+    public async Task<IReadOnlyDictionary<Guid, int>> ResolveDependencyAssetsAsync(Asset asset, VersionSnapshot snapshot, CancellationToken cancellationToken)
+    {
+        var uids = snapshot.Dependencies.Where(d => d.AssetUid is not null).Select(d => d.AssetUid!.Value).Distinct().ToList();
+        if (uids.Count == 0)
+        {
+            return new Dictionary<Guid, int>();
+        }
+
+        if (uids.Contains(asset.Uid))
+        {
+            throw ApiException.Validation("Dependencies: an asset cannot depend on itself.");
+        }
+
+        var found = await db.Assets.AsNoTracking().Where(a => uids.Contains(a.Uid) && a.IsActive)
+            .ToDictionaryAsync(a => a.Uid, a => a.AssetId, cancellationToken);
+        return found.Count == uids.Count
+            ? found
+            : throw ApiException.Validation("Dependencies: one or more assets do not exist or are archived.");
+    }
+
+    private async Task<AssetVersion> LoadAsync(int versionId, CancellationToken cancellationToken) =>
+        await db.AssetVersions.AsNoTracking()
+            .Include(v => v.Files).Include(v => v.Documentation).Include(v => v.Examples)
+            .Include(v => v.Dependencies).ThenInclude(d => d.DependsOnAsset)
+            .SingleAsync(v => v.AssetVersionId == versionId, cancellationToken);
+
+    private async Task<Asset> VisibleAssetAsync(Guid uid, CancellationToken cancellationToken)
+    {
+        var owner = request.IsSignedIn();
+        return await db.Assets.AsNoTracking()
+            .Where(a => a.Uid == uid && (owner || (a.IsActive && a.Visibility == AssetVisibility.Public)))
+            .SingleOrDefaultAsync(cancellationToken) ?? throw ApiException.NotFound("Asset");
+    }
+
+    private VersionDetailDto ToDetail(AssetVersion v, bool isCurrent)
+    {
+        var owner = request.IsSignedIn();
+        return new VersionDetailDto(
+            v.Version,
+            v.ChangeDescription,
+            v.CreatedAt,
+            isCurrent,
+            v.Files.OrderBy(f => f.Path, StringComparer.Ordinal)
+                .Select(f => new VersionFileDto(f.Path, f.Language, f.Content, f.SizeBytes, f.Sha256)).ToList(),
+            v.Documentation.OrderBy(d => VersionSnapshot.SectionOrder(d.Section)).Select(d => new VersionDocDto(d.Section, d.Markdown)).ToList(),
+            v.Examples.OrderBy(e => e.SortOrder)
+                .Select(e => new VersionExampleDto(e.Title, e.Description, e.SampleCode, e.InputJson, e.ExpectedOutputJson)).ToList(),
+            v.Dependencies
+                .Where(d => d.DependsOnAsset is null || owner || (d.DependsOnAsset.IsActive && d.DependsOnAsset.Visibility == AssetVisibility.Public))
+                .OrderBy(d => d.Kind, StringComparer.Ordinal).ThenBy(d => d.PackageName ?? d.DependsOnAsset?.Name, StringComparer.Ordinal)
+                .Select(d => new VersionDependencyDto(
+                    d.Kind,
+                    d.PackageName,
+                    d.VersionRange,
+                    d.DependsOnAsset is null ? null : new DependencyAssetDto(d.DependsOnAsset.Uid, d.DependsOnAsset.Slug, d.DependsOnAsset.Name)))
+                .ToList());
+    }
+}
