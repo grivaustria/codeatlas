@@ -24,6 +24,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     public DbSet<Asset> Assets => Set<Asset>();
 
+    public DbSet<Tag> Tags => Set<Tag>();
+
+    public DbSet<AssetTag> AssetTags => Set<AssetTag>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
