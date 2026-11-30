@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CodeAtlas.Domain/CodeAtlas.Domain.csproj" />
+    <Project Path="src/CodeAtlas.Application/CodeAtlas.Application.csproj" />
+    <Project Path="src/CodeAtlas.Infrastructure/CodeAtlas.Infrastructure.csproj" />
+    <Project Path="src/CodeAtlas.Api/CodeAtlas.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CodeAtlas.UnitTests/CodeAtlas.UnitTests.csproj" />
+    <Project Path="tests/CodeAtlas.IntegrationTests/CodeAtlas.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

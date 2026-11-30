@@ -1,0 +1,5 @@
+# Test projects: method names read as sentences (Refresh_tokens_rotate_...).
+[*.cs]
+dotnet_diagnostic.CA1707.severity = none
+# Test fixtures are created by xUnit; async test helpers return Task directly.
+dotnet_diagnostic.CA2007.severity = none

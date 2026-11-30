@@ -1,0 +1,19 @@
+# --- AI harness (kit-owned files: formatted by the kit, not by this project's Prettier config) ---
+.claude/
+CLAUDE.md
+self-improve.md
+docs/ai/
+scripts/check-all.mjs
+scripts/compliance-diff.mjs
+scripts/compliance-rules*.mjs
+scripts/doc-claims.mjs
+scripts/measure-baseline.mjs
+scripts/gates-baseline.json
+scripts/harness.config.json
+scripts/lib/
+scripts/tracker/
+.github/workflows/quality-gates.yml
+.github/pull_request_template.md
+.azuredevops/
+.env.example
+.editorconfig

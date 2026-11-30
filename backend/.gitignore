@@ -1,0 +1,13 @@
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+# Local data (SQLite files, uploads) in development
+src/CodeAtlas.Api/App_Data/
+*.db
+*.db-shm
+*.db-wal
+
+# A root .gitignore may ignore "logs" (log files); this folder is source code.
+!src/CodeAtlas.Infrastructure/Persistence/Migrations/Logs/

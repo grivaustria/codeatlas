@@ -1,0 +1,16 @@
+# Backend analyzer settings. Formatting comes from the repo root .editorconfig.
+
+[*.cs]
+# Entity names follow the ERD; the API is consumed from C# and JSON only, not VB.
+dotnet_diagnostic.CA1716.severity = none
+
+# EF Core migrations are generated: never hand-edit them, and do not analyze them.
+[**/Migrations/**.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none
+
+# Feature services build EF queries: ToLower()/Contains() become SQL lower()/LIKE, never .NET culture code.
+[src/CodeAtlas.Application/Features/**.cs]
+dotnet_diagnostic.CA1304.severity = none
+dotnet_diagnostic.CA1311.severity = none
+dotnet_diagnostic.CA1862.severity = none

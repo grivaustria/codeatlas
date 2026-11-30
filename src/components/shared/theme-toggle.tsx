@@ -1,0 +1,13 @@
+import { Moon, Sun } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useTheme } from '@/hooks/use-theme';
+
+export function ThemeToggle() {
+  const { resolved, toggle } = useTheme();
+  const next = resolved === 'dark' ? 'light' : 'dark';
+  return (
+    <Button variant="ghost" size="icon" aria-label={`Switch to ${next} theme`} onClick={toggle}>
+      {resolved === 'dark' ? <Sun aria-hidden /> : <Moon aria-hidden />}
+    </Button>
+  );
+}
