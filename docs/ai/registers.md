@@ -9,6 +9,7 @@
 | R-01 | Work/employer code, names or domain terms enter the library through the seed backlog | `docs/ai/plans/seed-backlog.md`, all assets | Rewrite work-derived patterns from scratch with generic names; run `npm run check:leaks` before every commit | Open |
 | R-02 | Stored code executed in the app context (XSS, token theft) | preview, docs rendering | Code is data: render as text; run only in a separate-origin sandbox without `allow-same-origin`; never post tokens into frames | Open |
 | R-03 | No local Docker/Postgres on the dev machine: Postgres-only behaviour (jsonb, migrations) untested locally | backend | Run integration tests on SQLite locally and on Postgres in CI; report Postgres checks as not verified until CI or Docker runs them | Open |
+| R-04 | Imported personal-project source still carries project names, content or private references | `seed/` | Generalise names and props while importing; read every seed asset before committing; `npm run check:leaks` | Open |
 
 ## Decisions
 
@@ -25,6 +26,12 @@
 | D-09 | Asset types, technologies and categories are anonymous-readable reference data; asset reads filter to Public for anonymous viewers on the server | 2026-11-30 | owner | |
 | D-10 | Integration tests run on SQLite in memory locally and on Postgres 17 in CI (`TEST_POSTGRES`) | 2026-11-30 | owner | R-03 |
 | D-11 | Seed content: real source only from personal projects; work-derived patterns only as generic rewrites | 2026-11-30 | owner | R-01 |
+| D-12 | View counts are bumped by `POST /assets/{uid}/view` (once per detail-page visit) with a direct update: no audit row, `UpdatedAt` unchanged, so a view never counts as a modification. Counters are exempt from NFR-DATA-01 auditing; anonymous calls only for Public assets, rate limited | 2026-11-30 | owner | FR-LIB-08 |
+| D-13 | A version is a full immutable snapshot (files, docs, examples, dependencies); every save creates a new version with an owner-chosen bump (patch preselected). Metadata and tags are not versioned. Current = latest; `Asset.CurrentVersionId` points to it. Stale `baseVersion` → 409, no change → 400 | 2026-11-30 | owner | FR-VER-01/02, D-05 |
+| D-14 | Helper/hook specifics use the existing child tables; documentation sections = the nine of FR-DOC-01 plus `api` (parameters, return type, type definitions) and `edgeCases`. Unit tests are `*.test.*`/`*.spec.*` files shown as text until Phase 4; input/output examples in `AssetExample` JSON | 2026-11-30 | owner | FR-LIB-05/06 |
+| D-15 | Markdown rendered with react-markdown (raw HTML skipped) + rehype-sanitize; code rendered as React text tokens with prism-react-renderer; no `dangerouslySetInnerHTML` | 2026-11-30 | owner | replaces DOMPurify in `security.md`; libraries approved by the owner |
+| D-16 | Anonymous visitors see only tags used by active Public assets, and no dependencies on assets they cannot read | 2026-11-30 | owner | extends D-09 |
+| D-17 | Seed content lives in `seed/`, imported by a seeder that runs only when `Seed:ContentPath` is set; idempotent by slug; provenance recorded per asset; all seeded assets Private | 2026-11-30 | owner | FR-LIB-09, R-04 |
 
 ## Open questions
 
