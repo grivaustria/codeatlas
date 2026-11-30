@@ -1,27 +1,34 @@
 import { Link } from '@tanstack/react-router';
-import { Archive, ArchiveRestore, Lock, Pencil } from 'lucide-react';
-import { useAsset, useSetAssetActive } from '@/api/assets';
-import { ErrorState, LoadingState } from '@/components/shared/state-views';
+import { Archive, ArchiveRestore, Eye, Lock, Pencil } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { useAsset, useRecordAssetView, useSetAssetActive } from '@/api/assets';
+import type { Asset } from '@/api/assets';
+import { useVersion } from '@/api/versions';
+import { FavoriteToggle } from '@/components/shared/favorite-toggle';
+import { MarkdownView } from '@/components/shared/markdown-view';
+import { EmptyState, ErrorState, LoadingState } from '@/components/shared/state-views';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { isTestFile } from '@/constants/doc-sections';
 import { sectionByTypeCode } from '@/constants/library-sections';
 import { useIsSignedIn } from '@/stores/auth-store';
+import { DependenciesTab, DocsTab, ExamplesTab } from './_components/content-tabs';
+import type { DetailTab } from './_components/detail-tab-ids';
+import { DetailTabs } from './_components/detail-tabs';
+import { HistoryTab } from './_components/history-tab';
+import { SourceTab } from './_components/source-tab';
 
-/** Sections of the detail page that later phases fill in (FR-LIB-03). Shown, never mocked. */
-const COMING = [
-  { label: 'Preview', phase: 'Phase 4' },
-  { label: 'Configuration', phase: 'Phase 5' },
-  { label: 'Source', phase: 'Phase 2' },
-  { label: 'Examples', phase: 'Phase 2' },
-  { label: 'Dependencies', phase: 'Phase 2' },
-  { label: 'Documentation', phase: 'Phase 2' },
-  { label: 'Versions', phase: 'Phase 6' },
-];
+type AssetDetailPageProps = {
+  slug: string;
+  tab?: DetailTab;
+  onTabChange?: (tab: DetailTab) => void;
+};
 
-export function AssetDetailPage({ slug }: { slug: string }) {
+export function AssetDetailPage({ slug, tab = 'overview', onTabChange }: AssetDetailPageProps) {
   const asset = useAsset(slug);
   const signedIn = useIsSignedIn();
   const setActive = useSetAssetActive();
+  useViewPing(asset.data);
 
   if (asset.isPending) return <LoadingState />;
   if (asset.isError) return <ErrorState error={asset.error} onRetry={() => asset.refetch()} />;
@@ -30,7 +37,7 @@ export function AssetDetailPage({ slug }: { slug: string }) {
   const section = sectionByTypeCode(a.type.code);
 
   return (
-    <article className="flex max-w-4xl flex-col gap-6">
+    <article className="flex max-w-5xl flex-col gap-6">
       <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
         {section ? (
           <Link
@@ -54,6 +61,11 @@ export function AssetDetailPage({ slug }: { slug: string }) {
             <Badge>{a.type.name}</Badge>
             {a.technology ? <Badge variant="outline">{a.technology.name}</Badge> : null}
             {a.category ? <Badge variant="outline">{a.category.name}</Badge> : null}
+            {a.currentVersion ? (
+              <Badge variant="outline" className="font-mono">
+                v{a.currentVersion}
+              </Badge>
+            ) : null}
             {a.visibility === 'Private' ? (
               <Badge variant="muted">
                 <Lock className="size-3" aria-hidden /> Private
@@ -63,12 +75,22 @@ export function AssetDetailPage({ slug }: { slug: string }) {
             )}
             {!a.isActive ? <Badge variant="muted">Archived</Badge> : null}
           </div>
+          {a.tags.length > 0 ? (
+            <ul aria-label="Tags" className="flex flex-wrap gap-2 text-sm">
+              {a.tags.map((t) => (
+                <li key={t.slug} className="text-muted-foreground">
+                  #{t.name}
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
         {signedIn ? (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <FavoriteToggle asset={a} />
             <Button variant="outline" asChild>
               <Link to="/assets/$slug/edit" params={{ slug: a.slug }}>
-                <Pencil aria-hidden /> Edit
+                <Pencil aria-hidden /> Edit details
               </Link>
             </Button>
             <Button
@@ -84,30 +106,90 @@ export function AssetDetailPage({ slug }: { slug: string }) {
       </header>
       {setActive.isError ? <ErrorState error={setActive.error} /> : null}
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-lg border p-4 text-sm">
-        <dt className="text-muted-foreground">Created</dt>
-        <dd>{new Date(a.createdAt).toLocaleString()}</dd>
-        <dt className="text-muted-foreground">Last updated</dt>
-        <dd>{a.updatedAt ? new Date(a.updatedAt).toLocaleString() : '—'}</dd>
-        <dt className="text-muted-foreground">Slug</dt>
-        <dd className="font-mono">{a.slug}</dd>
-      </dl>
-
-      <section aria-label="Coming in later phases" className="flex flex-col gap-2">
-        <h2 className="font-semibold">More about this asset</h2>
-        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {COMING.map((c) => (
-            <li
-              key={c.label}
-              className="text-muted-foreground flex items-center justify-between rounded-md border p-3 text-sm"
-              aria-disabled
-            >
-              {c.label}
-              <Badge variant="muted">{c.phase}</Badge>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <AssetContent asset={a} tab={tab} onTabChange={onTabChange ?? (() => undefined)} />
     </article>
+  );
+}
+
+/** Counts one visit per asset per page load (D-12); StrictMode's double effect is ignored. */
+function useViewPing(asset: Asset | undefined) {
+  const recordView = useRecordAssetView();
+  const counted = useRef<string | null>(null);
+  const uid = asset?.isActive ? asset.uid : undefined;
+  const { mutate } = recordView;
+  useEffect(() => {
+    if (!uid || counted.current === uid) return;
+    counted.current = uid;
+    mutate(uid);
+  }, [uid, mutate]);
+}
+
+function AssetContent({
+  asset,
+  tab,
+  onTabChange,
+}: {
+  asset: Asset;
+  tab: DetailTab;
+  onTabChange: (tab: DetailTab) => void;
+}) {
+  const version = useVersion(asset.uid, 'current', Boolean(asset.currentVersion));
+  const files = version.data?.files ?? [];
+  const sources = files.filter((f) => !isTestFile(f.path));
+  const tests = files.filter((f) => isTestFile(f.path));
+  const active = tab === 'tests' && tests.length === 0 ? 'overview' : tab;
+
+  const panel = () => {
+    if (active === 'history') return <HistoryTab assetUid={asset.uid} />;
+    if (active === 'overview') return <OverviewPanel asset={asset} version={version.data} />;
+    if (!asset.currentVersion) return <EmptyState title="No versions yet" />;
+    if (version.isPending) return <LoadingState />;
+    if (version.isError)
+      return <ErrorState error={version.error} onRetry={() => version.refetch()} />;
+    const v = version.data;
+    if (active === 'source') return <SourceTab files={sources} emptyTitle="No source files yet" />;
+    if (active === 'tests') return <SourceTab files={tests} emptyTitle="No tests yet" />;
+    if (active === 'docs') return <DocsTab docs={v.docs} />;
+    if (active === 'examples')
+      return <ExamplesTab examples={v.examples} language={asset.technology?.code} />;
+    return <DependenciesTab dependencies={v.dependencies} />;
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <DetailTabs active={active} onChange={onTabChange} hasTests={tests.length > 0} />
+      <div role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`}>
+        {panel()}
+      </div>
+    </div>
+  );
+}
+
+function OverviewPanel({
+  asset,
+  version,
+}: {
+  asset: Asset;
+  version: { docs: { section: string; markdown: string }[] } | undefined;
+}) {
+  const overview = version?.docs.find((d) => d.section === 'overview');
+  return (
+    <div className="flex flex-col gap-4">
+      {overview ? <MarkdownView markdown={overview.markdown} /> : null}
+      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-lg border p-4 text-sm">
+        <dt className="text-muted-foreground">Current version</dt>
+        <dd className="font-mono">{asset.currentVersion ?? '—'}</dd>
+        <dt className="text-muted-foreground">Created</dt>
+        <dd>{new Date(asset.createdAt).toLocaleString()}</dd>
+        <dt className="text-muted-foreground">Last updated</dt>
+        <dd>{asset.updatedAt ? new Date(asset.updatedAt).toLocaleString() : '—'}</dd>
+        <dt className="text-muted-foreground">Views</dt>
+        <dd className="flex items-center gap-1">
+          <Eye className="size-3.5" aria-hidden /> {asset.viewCount}
+        </dd>
+        <dt className="text-muted-foreground">Slug</dt>
+        <dd className="font-mono">{asset.slug}</dd>
+      </dl>
+    </div>
   );
 }

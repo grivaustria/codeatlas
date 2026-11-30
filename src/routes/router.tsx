@@ -9,6 +9,7 @@ import { ensureSession } from '@/api/auth';
 import type { Visibility } from '@/api/assets';
 import { NotFoundPage, RouteErrorPage } from '@/components/shared/error-pages';
 import { AppShell } from '@/layouts/app-shell';
+import { isDetailTab, type DetailTab } from '@/pages/assets/detail/_components/detail-tab-ids';
 import type { LibrarySearch } from '@/pages/library';
 
 /** Guard for signed-in-only routes: renews the session from the refresh token, else sends to /login. */
@@ -120,9 +121,23 @@ const AssetDetailLazy = lazyRouteComponent(
 const assetRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/assets/$slug',
+  validateSearch: (search: Record<string, unknown>): { tab?: DetailTab } => ({
+    tab: isDetailTab(search.tab) && search.tab !== 'overview' ? search.tab : undefined,
+  }),
   component: function AssetRoute() {
     const { slug } = assetRoute.useParams();
-    return <AssetDetailLazy slug={slug} />;
+    const { tab } = assetRoute.useSearch();
+    const navigate = assetRoute.useNavigate();
+    return (
+      <AssetDetailLazy
+        key={slug}
+        slug={slug}
+        tab={tab}
+        onTabChange={(next: DetailTab) =>
+          navigate({ search: { tab: next === 'overview' ? undefined : next }, replace: true })
+        }
+      />
+    );
   },
 });
 
