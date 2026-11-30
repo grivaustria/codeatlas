@@ -1,0 +1,43 @@
+using CodeAtlas.Domain.Classification;
+using CodeAtlas.Domain.Common;
+
+namespace CodeAtlas.Domain.Assets;
+
+/// <summary>Who may read an asset.</summary>
+public static class AssetVisibility
+{
+    /// <summary>Only the owner.</summary>
+    public const string Private = "Private";
+
+    /// <summary>Anyone, including anonymous visitors.</summary>
+    public const string Public = "Public";
+
+    public static readonly IReadOnlyList<string> All = [Private, Public];
+}
+
+/// <summary>A registered reusable item. Files, docs and versions hang off it from Phase 2.</summary>
+public class Asset : AuditableEntity
+{
+    public int AssetId { get; set; }
+
+    public int AssetTypeId { get; set; }
+
+    public AssetType? AssetType { get; set; }
+
+    public int? CategoryId { get; set; }
+
+    public Category? Category { get; set; }
+
+    public int? TechnologyId { get; set; }
+
+    public Technology? Technology { get; set; }
+
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>URL name, unique among active assets.</summary>
+    public string Slug { get; set; } = string.Empty;
+
+    public string Summary { get; set; } = string.Empty;
+
+    public string Visibility { get; set; } = AssetVisibility.Private;
+}
