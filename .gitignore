@@ -7,3 +7,10 @@ reports/
 .claude/settings.local.json
 *.harness-new
 node_modules
+
+# --- frontend foundation ---
+node_modules/
+dist/
+coverage/
+*.local
+*.tsbuildinfo
