@@ -1,0 +1,13 @@
+{
+  "name": "Fixture format bytes",
+  "summary": "Turns a byte count into a short human-readable size.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Fixture formatting",
+  "tags": ["fixture-format", "fixture-numbers"],
+  "source": "generic",
+  "examples": [
+    { "title": "Kilobytes", "sampleCode": "formatBytes(1536)", "input": [1536], "expectedOutput": "1.5 KB" }
+  ],
+  "dependencies": []
+}

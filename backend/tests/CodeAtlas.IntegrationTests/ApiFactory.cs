@@ -27,6 +27,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
     public int AuthPermitsPerMinute { get; init; } = 1000;
 
+    /// <summary>Sets <c>Seed:ContentPath</c> so the content seeder imports this folder on startup.</summary>
+    public string? SeedContentPath { get; init; }
+
     private string AppConnection => "Data Source=app-" + id + ";Mode=Memory;Cache=Shared";
 
     private string LogsConnection => "Data Source=logs-" + id + ";Mode=Memory;Cache=Shared";
@@ -60,6 +63,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Owner:Password", OwnerPassword);
         builder.UseSetting("RateLimiting:AuthPermitsPerMinute", AuthPermitsPerMinute.ToString(CultureInfo.InvariantCulture));
         builder.UseSetting("Serilog:MinimumLevel:Default", "Warning");
+        if (SeedContentPath is not null)
+        {
+            builder.UseSetting("Seed:ContentPath", SeedContentPath);
+        }
     }
 
     private string TestDatabase() =>

@@ -1,0 +1,1 @@
+`formatBytes(bytes: number): string`
