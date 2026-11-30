@@ -27,6 +27,19 @@ public interface IAppDbContext
 
     DbSet<AssetTag> AssetTags { get; }
 
+    DbSet<AssetVersion> AssetVersions { get; }
+
+    DbSet<AssetFile> AssetFiles { get; }
+
+    DbSet<AssetDocumentation> AssetDocumentation { get; }
+
+    DbSet<AssetExample> AssetExamples { get; }
+
+    DbSet<AssetDependency> AssetDependencies { get; }
+
+    /// <summary>Runs <paramref name="work"/> (which may call SaveChanges several times) in one transaction.</summary>
+    Task ExecuteInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken = default);
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 

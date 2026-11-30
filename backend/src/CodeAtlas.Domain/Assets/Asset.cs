@@ -41,5 +41,12 @@ public class Asset : AuditableEntity
 
     public string Visibility { get; set; } = AssetVisibility.Private;
 
+    /// <summary>The latest version (D-13); null only for assets registered before Phase 2.</summary>
+    public int? CurrentVersionId { get; set; }
+
+    public AssetVersion? CurrentVersion { get; set; }
+
     public ICollection<AssetTag> AssetTags { get; set; } = [];
+
+    public ICollection<AssetVersion> Versions { get; set; } = [];
 }
