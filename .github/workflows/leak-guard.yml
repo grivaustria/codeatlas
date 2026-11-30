@@ -1,0 +1,26 @@
+# Leak guard (tooling-ci): fails when the repo contains a term from the private denylist in the LEAK_TERMS
+# repository secret (one term per line; see docs/ai/foundation-tooling-ci.md §4). Without the secret it passes
+# with a notice. Matches are reported as "term #N", never the term itself, so the log does not leak the list.
+name: Leak guard
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  leaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Check for denylisted terms
+        env:
+          LEAK_TERMS: ${{ secrets.LEAK_TERMS }}
+        run: node scripts/check-leaks.mjs
