@@ -1,0 +1,49 @@
+# CodeAtlas — frontend architecture
+
+Builds on `docs/ai/foundation-frontend.md` (stack, client, theme, forms, compliance). This file records what is specific to CodeAtlas.
+
+## 1. Layout (React pack layout, D-08)
+
+The brief suggested `src/features/<feature>/`. CodeAtlas keeps the harness layout so the compliance rules apply unchanged; each feature is still self-contained, split by layer:
+
+| Brief's feature folder | Here |
+|---|---|
+| `features/<f>/api, query, mutation, keys, types` | `src/api/<f>/<f>.api.ts`, `.queries.ts`, `.mutations.ts`, `.keys.ts`, `.types.ts`, `index.ts` |
+| `features/<f>/pages` | `src/pages/<f>/…` |
+| `features/<f>/components` | `src/pages/<f>/_components/` (feature-only) or `src/components/shared/` (reused) |
+| `features/<f>/hooks` | inside the API module (data hooks) or `src/hooks/` (UI hooks) |
+| `app/routes, providers, layouts` | `src/routes/router.tsx`, `src/app.tsx`, `src/layouts/` |
+| `shared/` | `src/components/{ui,shared}`, `src/hooks`, `src/utils`, `src/constants` |
+| `services/api, auth` | `src/api/client.ts`, `src/api/auth/`, `src/stores/auth-store.ts` |
+
+## 2. Modules
+
+| Module (`src/api/…`) | Pages (`src/pages/…`) | Phase |
+|---|---|---|
+| `auth` | `auth/login`, `account` | 1 |
+| `dashboard` | `dashboard` | 1 |
+| `assets` | `assets` (list per type: components, utilities, hooks, snippets), `assets/detail` | 1 (metadata) → 2 |
+| `asset-types`, `technologies`, `categories` | `settings/asset-types`, `settings/technologies`, `categories` | 1 |
+| `tags`, `documentation`, `versions` | `tags`, asset detail tabs | 2, 6 |
+| `editor` (workspaces, files, sessions) | `editor/:workspaceUid`, embedded in asset detail | 3 |
+| `preview` (no API: Sandpack/iframe) | editor right panel, asset preview tab | 4–5 |
+| `scratch` | `scratch` | 5 |
+| `execution` | editor bottom panel | 7 |
+
+## 3. State
+
+- **Server state:** TanStack Query only. Keys per module (`assetKeys.list(params)`, `assetKeys.detail(uid)`); mutations invalidate `keys.all` of their module plus `dashboardKeys.all`.
+- **URL state:** list filters, page and sort live in the route search params (`validateSearch`), so lists are shareable and survive reloads.
+- **Client state:** the access token (Zustand). The editor (Phase 3) adds one store for open tabs, dirty buffers and layout, persisted to `WorkspaceSession` on the server, not browser storage. No other global state without a decision in `registers.md`.
+
+## 4. Editor engine (Phase 3+)
+
+One `<WorkspaceEditor>` used by every asset type, the asset detail page and Scratch: file tree, Monaco with one model per file (`file:///workspace/<path>` URIs so TS module resolution works), tabs, toolbar, resizable panels. The asset-type differences are data (template, preview kind, property schema), not separate editors. Monaco and Sandpack are lazy-loaded chunks used only on editor/preview routes (NFR-PERF-02).
+
+## 5. Theming and layout
+
+Tokens in `src/index.css` (light/dark), `bg-sidebar` collapsible sidebar, documentation-style asset pages (content column + optional configuration panel), editor routes use the full viewport. lucide-react icons only; no decorative cards beyond the dashboard stats.
+
+## 6. Testing
+
+Vitest + Testing Library in `src/test/<module>/…`: client and error mapping, every form's validation, list states (loading/empty/error/data), signed-out vs signed-in controls, sidebar/theme, and (Phase 3+) editor file operations and workspace restore. Only `@/api/client` is mocked (E3).

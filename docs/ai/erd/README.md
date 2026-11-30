@@ -1,12 +1,12 @@
 # ERDs / schema (design)
 
-> **Versions, authors and dates:** see [CHANGELOG.md](CHANGELOG.md). Its newest entry is the **Last updated** date; a copy older than **<N> days** is stale (`04-delivery-handover.md` §0).
+> **Versions, authors and dates:** see [CHANGELOG.md](CHANGELOG.md). Its newest entry is the **Last updated** date; a copy older than **90 days** is stale (`04-delivery-handover.md` §0).
 
-Extracted from `<design source, e.g. the system design diagram>`. One file per module. These record **design intent**: treat them as claims to verify against the server code, which wins where they differ (`CLAUDE.md` §9).
+Designed from `docs/specs/srs.md` (no external diagram). One file per module. These record **design intent**: treat them as claims to verify against the server code, which wins where they differ (`CLAUDE.md` §9).
 
 | File | Source page | Tables | Links | Lookup lists |
 |---|---|---|---|---|
-| `<module>.md` | <page name> | <n> | <n> | <n> |
+| `codeatlas.md` | SRS 2026-11-30 | 21 | 20 | 0 |
 
 How to read them:
 - Each table lists its key marker (`PK`, `FK`, `UQ`) and column name; `Note` holds annotations such as `nullable` or `lookup`.
