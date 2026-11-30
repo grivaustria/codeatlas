@@ -1,0 +1,39 @@
+<!doctype html>
+<!--
+  Test-results screenshot for a PR (docs/ai/06-story-to-pr.md §9). Works for any test runner.
+  Copy this file to a temp folder, replace every {{...}} with real output from this branch, then
+  screenshot it with test-results-screenshot.cjs. Keep the layout: a title, a meta line, the dark
+  block of real test-runner lines, and the Check / Result table ending in "New failures from this branch".
+  - Dark block: the command, then the exact summary lines the runner printed, then each failing
+    test file path (indented). No test names or data that carry personal information.
+  - Table: the full-suite row; the tests this PR added or changed; one row per triage group from §4 (flaky,
+    already failing on the target); check:compliance; the bold "New failures from this branch" row last.
+  - Colours: class="pass" for a clean result, class="fail" for the part that names a failure.
+-->
+<html><head><meta charset="utf-8"><title>Test results {{shorthash}}</title>
+<style>
+body{font-family:Inter,Segoe UI,Arial,sans-serif;margin:0;padding:24px;background:#fff;color:#1f2937;width:860px}
+h1{font-size:20px;margin:0 0 4px}
+.meta{color:#4b5563;font-size:12px;margin-bottom:14px}
+pre{background:#0f172a;color:#e5e7eb;font-family:Consolas,monospace;font-size:12px;line-height:1.6;padding:14px 16px;border-radius:8px;margin:0 0 14px;white-space:pre-wrap;word-break:break-all}
+table{border-collapse:collapse;width:100%;font-size:12.5px;table-layout:fixed}
+th,td{border:1px solid #d1d5db;padding:8px;text-align:left;vertical-align:middle}
+th{background:#f3f4f6}
+th:first-child{width:40%}
+.pass{color:#15803d;font-weight:500}.fail{color:#b91c1c;font-weight:500}
+</style></head><body>
+<h1>{{Repo or side}} test results: {{branch}}</h1>
+<div class="meta">Commit {{shorthash}} ({{how it sits on the target, e.g. "rebased on &lt;target&gt; &lt;hash&gt;"}}) &middot; {{runner}} {{version}} &middot; {{runtime}} {{version}} &middot; {{OS}} &middot; {{yyyy-mm-dd}}</div>
+<pre>{{test command}}
+{{exact summary lines the runner printed}}
+  {{path/to/failing-file}}</pre>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Full suite</td><td>{{passed}} / {{total}} tests passed. <span class="fail">{{n}} files fail</span>; triaged below</td></tr>
+<tr><td>{{Tests this PR added or changed}}</td><td class="pass">All passed</td></tr>
+<tr><td>Flaky (pass when re-run alone)</td><td>{{n}} files</td></tr>
+<tr><td>Already failing on the target ({{target}} {{hash}})</td><td><span class="fail">{{n}} files</span>, not from this PR</td></tr>
+<tr><td>check:compliance</td><td class="pass">{{0 violations}}</td></tr>
+<tr><td><b>New failures from this branch</b></td><td class="pass">0</td></tr>
+</table>
+</body></html>

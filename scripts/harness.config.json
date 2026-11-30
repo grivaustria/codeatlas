@@ -1,0 +1,98 @@
+{
+  "$comment": "AI harness settings for this repo. The installer pre-fills what it can detect; replace every <placeholder>. Read by scripts/*.mjs, scripts/tracker/* and .claude/hooks/*. precommit: commands the precommit-gates hook runs, in order, before every git commit (frontend: format, then ci:check; [] to turn off).",
+  "project": "codeatlas",
+  "baseBranch": "development",
+  "protectedBranches": [
+    "main",
+    "development",
+    "release/v*"
+  ],
+  "versioning": {
+    "branchPrefix": "release",
+    "changelog": "CHANGELOG.md",
+    "scheme": "semver",
+    "tagPrefix": "v",
+    "publish": "tag"
+  },
+  "runtime": {
+    "node": "22"
+  },
+  "publicEnvPrefix": "VITE_",
+  "precommit": [
+    "npm run format",
+    "npm run ci:check",
+    "npm run check:leaks"
+  ],
+  "gates": {
+    "static": [
+      {
+        "name": "type-check",
+        "cmd": "npm run type-check"
+      },
+      {
+        "name": "lint",
+        "cmd": "npm run lint"
+      },
+      {
+        "name": "format",
+        "cmd": "npm run format:check"
+      }
+    ],
+    "tests": {
+      "runner": "vitest",
+      "extraArgs": []
+    },
+    "audit": {
+      "kind": "none",
+      "lockfile": ""
+    }
+  },
+  "compliance": {
+    "sourceDirs": [
+      "src/"
+    ],
+    "extensions": [
+      ".ts",
+      ".tsx",
+      ".js",
+      ".jsx",
+      ".mjs",
+      ".css"
+    ],
+    "maxLines": 500,
+    "todoTeams": [
+      "backend"
+    ],
+    "lint": "eslint",
+    "rules": [
+      "scripts/compliance-rules.mjs",
+      "scripts/compliance-rules.react.mjs"
+    ]
+  },
+  "format": {
+    "cmd": "npx prettier --write",
+    "extensions": [
+      ".ts",
+      ".tsx",
+      ".js",
+      ".jsx",
+      ".json",
+      ".css",
+      ".md"
+    ]
+  },
+  "tracker": {
+    "kind": "github",
+    "github": {
+      "repo": "<owner>/<repo>"
+    },
+    "ado": {
+      "organization": "<org>",
+      "project": "<project>",
+      "repos": [
+        "<repo>"
+      ],
+      "patFile": ".harness-secrets/ado.env"
+    }
+  }
+}

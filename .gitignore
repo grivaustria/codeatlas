@@ -1,0 +1,9 @@
+# --- AI harness ---
+.env
+.env.*
+!.env.example
+.harness-secrets/
+reports/
+.claude/settings.local.json
+*.harness-new
+node_modules

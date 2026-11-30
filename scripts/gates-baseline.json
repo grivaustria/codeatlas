@@ -1,0 +1,18 @@
+{
+  "measuredOn": "feature/phase-1-foundation @ 74ffcbd (DIRTY TREE), 2026-11-30, Node 22.21.1, win32",
+  "rule": "A change may not add a test failure that is not in tests.knownFailures and that still fails on a serial re-run, and may not raise an audit count when it changes the lockfile. Remove entries as tests are fixed; never add entries to hide a new failure. Measure with `npm run baseline:measure` (at least 3 runs).",
+  "tests": {
+    "totalTests": 15,
+    "knownFailures": [],
+    "knownFlaky": [],
+    "flakyNote": "Documentation only: observed to fail in some full runs and pass in others. Flaky tests still get the serial re-run, so a real regression in one is caught."
+  },
+  "audit": {
+    "critical": 0,
+    "high": 0,
+    "moderate": 0,
+    "low": 0,
+    "lockfileSha256": "",
+    "measured": "<YYYY-MM-DD>"
+  }
+}
