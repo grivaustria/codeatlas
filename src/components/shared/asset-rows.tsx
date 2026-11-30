@@ -35,6 +35,15 @@ export function AssetRows({
               {asset.name}
             </Link>
             <p className="text-muted-foreground truncate text-sm">{asset.summary}</p>
+            {asset.tags.length > 0 ? (
+              <ul className="mt-1 flex flex-wrap gap-1" aria-label="Tags">
+                {asset.tags.map((tag) => (
+                  <li key={tag.slug} className="text-muted-foreground text-xs">
+                    #{tag.name}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-1.5">
             {asset.visibility === 'Private' ? (
