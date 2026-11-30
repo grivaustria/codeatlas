@@ -52,3 +52,14 @@ public class Category : AuditableEntity
 
     public int SortOrder { get; set; }
 }
+
+/// <summary>A free-form label; an asset may carry many tags (Phase 2).</summary>
+public class Tag : AuditableEntity
+{
+    public int TagId { get; set; }
+
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>URL and filter name, unique among active tags.</summary>
+    public string Slug { get; set; } = string.Empty;
+}

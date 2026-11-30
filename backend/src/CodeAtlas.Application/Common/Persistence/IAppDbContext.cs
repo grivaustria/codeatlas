@@ -23,6 +23,10 @@ public interface IAppDbContext
 
     DbSet<Asset> Assets { get; }
 
+    DbSet<Tag> Tags { get; }
+
+    DbSet<AssetTag> AssetTags { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 

@@ -117,6 +117,66 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
                     b.ToTable("Asset", "app");
                 });
 
+            modelBuilder.Entity("CodeAtlas.Domain.Assets.AssetTag", b =>
+                {
+                    b.Property<int>("AssetTagId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("AssetTagId"));
+
+                    b.Property<int>("AssetId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DeviceName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("IPAddress")
+                        .HasMaxLength(45)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(45)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("TagId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("integer");
+
+                    b.HasKey("AssetTagId");
+
+                    b.HasIndex("CreatedBy");
+
+                    b.HasIndex("TagId");
+
+                    b.HasIndex("Uid")
+                        .IsUnique();
+
+                    b.HasIndex("UpdatedBy");
+
+                    b.HasIndex("AssetId", "TagId")
+                        .IsUnique();
+
+                    b.ToTable("AssetTag", "app");
+                });
+
             modelBuilder.Entity("CodeAtlas.Domain.Classification.AssetType", b =>
                 {
                     b.Property<int>("AssetTypeId")
@@ -267,6 +327,70 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
                     b.HasIndex("UpdatedBy");
 
                     b.ToTable("Category", "app");
+                });
+
+            modelBuilder.Entity("CodeAtlas.Domain.Classification.Tag", b =>
+                {
+                    b.Property<int>("TagId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("TagId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DeviceName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("IPAddress")
+                        .HasMaxLength(45)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(45)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("integer");
+
+                    b.HasKey("TagId");
+
+                    b.HasIndex("CreatedBy");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasFilter("\"IsActive\" = TRUE");
+
+                    b.HasIndex("Uid")
+                        .IsUnique();
+
+                    b.HasIndex("UpdatedBy");
+
+                    b.ToTable("Tag", "app");
                 });
 
             modelBuilder.Entity("CodeAtlas.Domain.Classification.Technology", b =>
@@ -518,6 +642,35 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
                     b.Navigation("Technology");
                 });
 
+            modelBuilder.Entity("CodeAtlas.Domain.Assets.AssetTag", b =>
+                {
+                    b.HasOne("CodeAtlas.Domain.Assets.Asset", "Asset")
+                        .WithMany("AssetTags")
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CodeAtlas.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("CodeAtlas.Domain.Classification.Tag", "Tag")
+                        .WithMany()
+                        .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CodeAtlas.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("Tag");
+                });
+
             modelBuilder.Entity("CodeAtlas.Domain.Classification.AssetType", b =>
                 {
                     b.HasOne("CodeAtlas.Domain.Users.AppUser", null)
@@ -549,6 +702,19 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("CodeAtlas.Domain.Classification.Tag", b =>
+                {
+                    b.HasOne("CodeAtlas.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("CodeAtlas.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction);
                 });
 
             modelBuilder.Entity("CodeAtlas.Domain.Classification.Technology", b =>
@@ -596,6 +762,11 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("AppUser");
+                });
+
+            modelBuilder.Entity("CodeAtlas.Domain.Assets.Asset", b =>
+                {
+                    b.Navigation("AssetTags");
                 });
 #pragma warning restore 612, 618
         }
