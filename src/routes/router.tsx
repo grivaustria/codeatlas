@@ -71,6 +71,7 @@ const libraryRoute = createRoute({
     q: text(search.q),
     category: text(search.category),
     technology: text(search.technology),
+    tag: text(search.tag),
     sort: text(search.sort),
     page: positive(search.page),
     visibility:
@@ -141,6 +142,13 @@ const categoriesRoute = createRoute({
   component: lazyRouteComponent(() => import('@/pages/categories'), 'CategoriesPage'),
 });
 
+const tagsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/tags',
+  beforeLoad: requireSession,
+  component: lazyRouteComponent(() => import('@/pages/tags'), 'TagsPage'),
+});
+
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/settings',
@@ -157,6 +165,7 @@ const routeTree = rootRoute.addChildren([
   assetRoute,
   editAssetRoute,
   categoriesRoute,
+  tagsRoute,
   settingsRoute,
 ]);
 

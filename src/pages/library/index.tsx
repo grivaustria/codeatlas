@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useAssets } from '@/api/assets';
 import type { Visibility } from '@/api/assets';
 import { useReferenceOptions } from '@/api/classification';
+import { useTagOptions } from '@/api/tags';
 import { AssetRows } from '@/components/shared/asset-rows';
 import { Pager } from '@/components/shared/pager';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/state-views';
@@ -20,6 +21,7 @@ export type LibrarySearch = {
   q?: string;
   category?: string;
   technology?: string;
+  tag?: string;
   sort?: string;
   page?: number;
   visibility?: Visibility;
@@ -43,6 +45,7 @@ export function LibraryPage({ section, search, onSearchChange }: LibraryPageProp
   const signedIn = useIsSignedIn();
   const categories = useReferenceOptions('categories');
   const technologies = useReferenceOptions('technologies');
+  const tags = useTagOptions();
   const [term, setTerm] = useState(search.q ?? '');
   const debounced = useDebouncedValue(term);
 
@@ -57,6 +60,7 @@ export function LibraryPage({ section, search, onSearchChange }: LibraryPageProp
       search: search.q,
       category: search.category,
       technology: search.technology,
+      tag: search.tag,
       sort: search.sort ?? '-updatedAt',
       page: search.page ?? 1,
       pageSize: DEFAULT_PAGE_SIZE,
@@ -81,7 +85,7 @@ export function LibraryPage({ section, search, onSearchChange }: LibraryPageProp
         ) : null}
       </div>
 
-      <div className="grid gap-2 md:grid-cols-[2fr_1fr_1fr_1fr]">
+      <div className="grid gap-2 md:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
         <div className="relative">
           <Search className="text-muted-foreground absolute top-2.5 left-2.5 size-4" aria-hidden />
           <Input
@@ -116,6 +120,21 @@ export function LibraryPage({ section, search, onSearchChange }: LibraryPageProp
           <option value="">All technologies</option>
           {technologies.data?.items.map((t) => (
             <option key={t.code} value={t.code}>
+              {t.name}
+            </option>
+          ))}
+        </NativeSelect>
+        <NativeSelect
+          aria-label="Tag"
+          value={search.tag ?? ''}
+          onChange={(e) => onSearchChange({ tag: e.target.value || undefined, page: undefined })}
+        >
+          <option value="">All tags</option>
+          {search.tag && !tags.data?.items.some((t) => t.slug === search.tag) ? (
+            <option value={search.tag}>{search.tag}</option>
+          ) : null}
+          {tags.data?.items.map((t) => (
+            <option key={t.slug} value={t.slug}>
               {t.name}
             </option>
           ))}
@@ -168,7 +187,7 @@ export function LibraryPage({ section, search, onSearchChange }: LibraryPageProp
       {assets.isSuccess && assets.data.items.length === 0 ? (
         <EmptyState
           title={
-            search.q || search.category || search.technology
+            search.q || search.category || search.technology || search.tag
               ? 'No matches'
               : `No ${meta.label.toLowerCase()} yet`
           }
