@@ -1,3 +1,5 @@
+using CodeAtlas.Domain.Assets;
+using CodeAtlas.Domain.Classification;
 using CodeAtlas.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,6 +14,14 @@ public interface IAppDbContext
     DbSet<AppUser> AppUsers { get; }
 
     DbSet<RefreshToken> RefreshTokens { get; }
+
+    DbSet<AssetType> AssetTypes { get; }
+
+    DbSet<Technology> Technologies { get; }
+
+    DbSet<Category> Categories { get; }
+
+    DbSet<Asset> Assets { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

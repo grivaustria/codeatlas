@@ -1,4 +1,10 @@
+using CodeAtlas.Application.Common.Persistence;
+using CodeAtlas.Application.Features.Assets;
+using CodeAtlas.Application.Features.AssetTypes;
 using CodeAtlas.Application.Features.Auth;
+using CodeAtlas.Application.Features.Categories;
+using CodeAtlas.Application.Features.Dashboard;
+using CodeAtlas.Application.Features.Technologies;
 using CodeAtlas.Domain.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
@@ -19,6 +25,14 @@ public static class DependencyInjection
 
         services.AddScoped<AuthService>();
         services.AddScoped<OwnerBootstrapper>();
+
+        services.AddScoped<AssetTypeService>();
+        services.AddScoped<TechnologyService>();
+        services.AddScoped<CategoryService>();
+        services.AddScoped<AssetService>();
+        services.AddScoped<DashboardService>();
+        services.AddScoped<IDataSeeder, AssetTypeSeeder>();
+        services.AddScoped<IDataSeeder, TechnologySeeder>();
 
         return services;
     }
