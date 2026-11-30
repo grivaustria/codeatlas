@@ -60,6 +60,9 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
 
+                    b.Property<DateTime?>("LastViewedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -87,6 +90,11 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
 
                     b.Property<int?>("UpdatedBy")
                         .HasColumnType("integer");
+
+                    b.Property<int>("ViewCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.Property<string>("Visibility")
                         .IsRequired()
@@ -335,6 +343,66 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
                     b.HasIndex("UpdatedBy");
 
                     b.ToTable("AssetExample", "app");
+                });
+
+            modelBuilder.Entity("CodeAtlas.Domain.Assets.AssetFavorite", b =>
+                {
+                    b.Property<int>("AssetFavoriteId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("AssetFavoriteId"));
+
+                    b.Property<int>("AppUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AssetId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DeviceName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("IPAddress")
+                        .HasMaxLength(45)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(45)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("integer");
+
+                    b.HasKey("AssetFavoriteId");
+
+                    b.HasIndex("AppUserId");
+
+                    b.HasIndex("CreatedBy");
+
+                    b.HasIndex("Uid")
+                        .IsUnique();
+
+                    b.HasIndex("UpdatedBy");
+
+                    b.HasIndex("AssetId", "AppUserId")
+                        .IsUnique();
+
+                    b.ToTable("AssetFavorite", "app");
                 });
 
             modelBuilder.Entity("CodeAtlas.Domain.Assets.AssetFile", b =>
@@ -1096,6 +1164,33 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
                     b.Navigation("AssetVersion");
                 });
 
+            modelBuilder.Entity("CodeAtlas.Domain.Assets.AssetFavorite", b =>
+                {
+                    b.HasOne("CodeAtlas.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CodeAtlas.Domain.Assets.Asset", "Asset")
+                        .WithMany("Favorites")
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CodeAtlas.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("CodeAtlas.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Asset");
+                });
+
             modelBuilder.Entity("CodeAtlas.Domain.Assets.AssetFile", b =>
                 {
                     b.HasOne("CodeAtlas.Domain.Assets.AssetVersion", "AssetVersion")
@@ -1263,6 +1358,8 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
             modelBuilder.Entity("CodeAtlas.Domain.Assets.Asset", b =>
                 {
                     b.Navigation("AssetTags");
+
+                    b.Navigation("Favorites");
 
                     b.Navigation("Versions");
                 });
