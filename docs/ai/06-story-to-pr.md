@@ -138,7 +138,18 @@ After **each** push to a branch with an open PR:
 3. Add a PR comment: "Test results for `<shorthash>` (<date>)", the image, one line with counts and verdict.
 4. Point the description's image link at the newest screenshot and update its counts line.
 
-## 13. Clean up
+## 13. Merge the PR (only when the developer asks)
+
+The merge method is `merge.method` in `scripts/harness.config.json` (`rebase` by default: the target keeps the branch's commits as a straight line, no merge commit). The `guard-bash` hook blocks any other method.
+
+- **Before merging:** the PR is mergeable and every required check passed (`gh pr checks <n>`; Azure DevOps: the PR's policies).
+- **GitHub:** `gh pr merge <n> --rebase` (or `--squash` / `--merge` to match the setting). Delete the branch only when the developer asks.
+- **Azure DevOps:** `az repos pr update --id <n> --status completed --merge-strategy rebase` (`squash`, or `noFastForward` for `merge`).
+- **Enforce it on the remote too (once per repo, with the developer's OK; it changes repo settings):**
+  - GitHub: `gh repo edit <owner>/<repo> --enable-rebase-merge --enable-merge-commit=false --enable-squash-merge=false` (swap the flags for another method), so the web UI offers only that button.
+  - Azure DevOps: a branch policy on the target that limits merge types to the chosen one.
+
+## 14. Clean up
 
 - Remove temporary worktrees with `git worktree remove`.
 - **Prunable worktrees** (folder gone): remove one only when its branch's work is in the combined branch — check with `git cherry <combined> <branch>`; list anything missing and let the developer decide.

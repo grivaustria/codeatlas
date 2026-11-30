@@ -63,4 +63,32 @@ if (/\bgit\s+(commit|merge|cherry-pick|rebase)\b/.test(cmd)) {
   if (branch && isProtected) block(`"${branch}" is a protected branch. Work on a branch (in a worktree) instead.`);
 }
 
+// 5. Pull-request merge method (harness.config.json → merge.method: rebase | squash | merge). Only enforced when set.
+//    GitHub: `gh pr merge` must name exactly that method. Azure DevOps: completing a PR must pass the matching
+//    --merge-strategy (rebase → rebase, squash → squash, merge → noFastForward).
+const ghMerge = /\bgh\s+pr\s+merge\b/.test(cmd);
+const adoComplete = /\baz\s+repos\s+pr\s+update\b/.test(cmd) && /--status\s+completed\b/i.test(cmd);
+if (ghMerge || adoComplete) {
+  let method = '';
+  const cfg = join(root, 'scripts', 'harness.config.json');
+  if (existsSync(cfg)) {
+    try {
+      method = String(JSON.parse(readFileSync(cfg, 'utf8')).merge?.method ?? '');
+    } catch {
+      /* not enforced */
+    }
+  }
+  if (['rebase', 'squash', 'merge'].includes(method)) {
+    const howTo = `merge.method is "${method}" (scripts/harness.config.json)`;
+    if (ghMerge) {
+      const flags = { rebase: /\s(--rebase|-r)\b/, squash: /\s(--squash|-s)\b/, merge: /\s(--merge|-m)\b/ };
+      const used = Object.keys(flags).filter((m) => flags[m].test(cmd));
+      if (used.length !== 1 || used[0] !== method) block(`${howTo}: merge with \`gh pr merge <n> --${method}\` and no other method flag.`);
+    } else {
+      const strategy = { rebase: 'rebase', squash: 'squash', merge: 'noFastForward' }[method];
+      if (!new RegExp(`--merge-strategy\\s+${strategy}\\b`, 'i').test(cmd)) block(`${howTo}: complete the PR with \`--merge-strategy ${strategy}\`.`);
+    }
+  }
+}
+
 process.exit(0);
