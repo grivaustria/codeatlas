@@ -28,6 +28,28 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     public DbSet<AssetTag> AssetTags => Set<AssetTag>();
 
+    public DbSet<AssetVersion> AssetVersions => Set<AssetVersion>();
+
+    public DbSet<AssetFile> AssetFiles => Set<AssetFile>();
+
+    public DbSet<AssetDocumentation> AssetDocumentation => Set<AssetDocumentation>();
+
+    public DbSet<AssetExample> AssetExamples => Set<AssetExample>();
+
+    public DbSet<AssetDependency> AssetDependencies => Set<AssetDependency>();
+
+    public async Task ExecuteInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken = default)
+    {
+        // Through the execution strategy so a retrying provider can replay the whole unit.
+        var strategy = Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await Database.BeginTransactionAsync(cancellationToken);
+            await work(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        });
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -42,5 +64,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         }
 
         modelBuilder.ConfigureAuditColumns(linkToAppUser: true);
+
+        // jsonb only where the shape is dynamic, and only on PostgreSQL so SQLite tests still run (D-07).
+        if (Database.IsNpgsql())
+        {
+            modelBuilder.Entity<AssetExample>(e =>
+            {
+                e.Property(x => x.InputJson).HasColumnType("jsonb");
+                e.Property(x => x.ExpectedOutputJson).HasColumnType("jsonb");
+            });
+        }
     }
 }

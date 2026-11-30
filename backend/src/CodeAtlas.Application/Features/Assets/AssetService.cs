@@ -4,6 +4,7 @@ using CodeAtlas.Application.Common.Paging;
 using CodeAtlas.Application.Common.Persistence;
 using CodeAtlas.Application.Common.Responses;
 using CodeAtlas.Application.Common.Text;
+using CodeAtlas.Application.Features.Versions;
 using CodeAtlas.Domain.Assets;
 using Microsoft.EntityFrameworkCore;
 
@@ -27,7 +28,8 @@ public sealed record AssetDto(
     DateTime CreatedAt,
     DateTime? UpdatedAt,
     bool IsActive,
-    IReadOnlyList<TagRef> Tags);
+    IReadOnlyList<TagRef> Tags,
+    string? CurrentVersion);
 
 public sealed record AssetInput(
     [Required, MaxLength(120)] string Name,
@@ -54,6 +56,9 @@ public sealed class AssetQuery : PagedQuery
 
     /// <summary>Comma-separated tag slugs; an asset must carry every one of them.</summary>
     public string? Tag { get; set; }
+
+    /// <summary>Only assets whose current version has documentation (the Documentation page).</summary>
+    public bool? HasDocs { get; set; }
 
     public IReadOnlyList<string> TagSlugs =>
         (Tag ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -100,6 +105,11 @@ public sealed class AssetService(IAppDbContext db, IRequestContext request)
             rows = rows.Where(a => a.Technology != null && a.Technology.Code == query.Technology);
         }
 
+        if (query.HasDocs is true)
+        {
+            rows = rows.Where(a => a.CurrentVersion != null && a.CurrentVersion.Documentation.Any());
+        }
+
         foreach (var slug in query.TagSlugs)
         {
             rows = rows.Where(a => a.AssetTags.Any(t => t.Tag!.Slug == slug && t.Tag.IsActive));
@@ -115,7 +125,7 @@ public sealed class AssetService(IAppDbContext db, IRequestContext request)
         var page = await Project(rows.ApplySort(sort)).ToPagedAsync(query.EffectivePage, query.EffectivePageSize, cancellationToken);
         var filters = Filters.Of(
             ("search", query.Search), ("type", query.Type), ("category", query.Category), ("technology", query.Technology),
-            ("visibility", owner ? query.Visibility : AssetVisibility.Public), ("tag", query.Tag), ("isActive", active));
+            ("visibility", owner ? query.Visibility : AssetVisibility.Public), ("tag", query.Tag), ("hasDocs", query.HasDocs), ("isActive", active));
         return new ListResult<AssetDto>(page, sort.Normalized, filters);
     }
 
@@ -128,13 +138,31 @@ public sealed class AssetService(IAppDbContext db, IRequestContext request)
         return await Project(rows).SingleOrDefaultAsync(cancellationToken) ?? throw ApiException.NotFound("Asset");
     }
 
+    /// <summary>Registers the asset with an empty version 1.0.0 as its current version (FR-VER-01).</summary>
     public async Task<AssetDto> CreateAsync(AssetInput input, CancellationToken cancellationToken)
     {
         var entity = new Asset();
         await ApplyAsync(entity, input, cancellationToken);
-        db.Assets.Add(entity);
-        await db.SaveChangesAsync(cancellationToken);
+        await RegisterAsync(entity, "Registered", VersionSnapshot.Empty, new Dictionary<Guid, int>(), cancellationToken);
         return await GetAsync(entity.Uid.ToString(), cancellationToken);
+    }
+
+    /// <summary>
+    /// Inserts a new asset and its version 1.0.0 in one transaction. Asset and version reference each other,
+    /// so the current-version pointer is set by a second, direct update (the inserts carry the audit trail).
+    /// </summary>
+    public async Task RegisterAsync(
+        Asset entity, string description, VersionSnapshot snapshot, IReadOnlyDictionary<Guid, int> dependencyIds, CancellationToken cancellationToken)
+    {
+        await db.ExecuteInTransactionAsync(async ct =>
+        {
+            db.Assets.Add(entity);
+            var version = VersionService.NewVersion(entity, SemanticVersion.Initial, description, snapshot, dependencyIds);
+            db.AssetVersions.Add(version);
+            await db.SaveChangesAsync(ct);
+            await db.Assets.Where(a => a.AssetId == entity.AssetId)
+                .ExecuteUpdateAsync(set => set.SetProperty(a => a.CurrentVersionId, version.AssetVersionId), ct);
+        }, cancellationToken);
     }
 
     public async Task<AssetDto> UpdateAsync(Guid uid, AssetInput input, CancellationToken cancellationToken)
@@ -205,7 +233,8 @@ public sealed class AssetService(IAppDbContext db, IRequestContext request)
             a.UpdatedAt,
             a.IsActive,
             a.AssetTags.Where(t => t.Tag!.IsActive).OrderBy(t => t.Tag!.Name)
-                .Select(t => new TagRef(t.Tag!.Slug, t.Tag.Name)).ToList()));
+                .Select(t => new TagRef(t.Tag!.Slug, t.Tag.Name)).ToList(),
+            a.CurrentVersion == null ? null : a.CurrentVersion.Version));
 
     private async Task ApplyAsync(Asset entity, AssetInput input, CancellationToken cancellationToken)
     {
