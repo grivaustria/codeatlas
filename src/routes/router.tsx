@@ -6,8 +6,10 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import { ensureSession } from '@/api/auth';
+import type { Visibility } from '@/api/assets';
 import { NotFoundPage, RouteErrorPage } from '@/components/shared/error-pages';
 import { AppShell } from '@/layouts/app-shell';
+import type { LibrarySearch } from '@/pages/library';
 
 /** Guard for signed-in-only routes: renews the session from the refresh token, else sends to /login. */
 async function requireSession({ location }: { location: { href: string } }) {
@@ -15,16 +17,25 @@ async function requireSession({ location }: { location: { href: string } }) {
     throw redirect({ to: '/login', search: { redirect: location.href } });
 }
 
+/** Restores a session on first load (if a refresh token exists) so owner-only data appears without a click. */
+async function trySession() {
+  await ensureSession();
+}
+
+const text = (v: unknown) => (typeof v === 'string' && v.length > 0 ? v : undefined);
+const positive = (v: unknown) => (typeof v === 'number' && v > 1 ? Math.floor(v) : undefined);
+
 const rootRoute = createRootRoute({
+  beforeLoad: trySession,
   component: AppShell,
   notFoundComponent: NotFoundPage,
   errorComponent: ({ error }) => <RouteErrorPage error={error} />,
 });
 
-const homeRoute = createRoute({
+const dashboardRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  component: lazyRouteComponent(() => import('@/pages/home'), 'HomePage'),
+  component: lazyRouteComponent(() => import('@/pages/dashboard'), 'DashboardPage'),
 });
 
 const LoginPageLazy = lazyRouteComponent(() => import('@/pages/auth/login'), 'LoginPage');
@@ -51,7 +62,103 @@ const accountRoute = createRoute({
   component: lazyRouteComponent(() => import('@/pages/account'), 'AccountPage'),
 });
 
-const routeTree = rootRoute.addChildren([homeRoute, loginRoute, accountRoute]);
+const LibraryPageLazy = lazyRouteComponent(() => import('@/pages/library'), 'LibraryPage');
+
+const libraryRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/library/$section',
+  validateSearch: (search: Record<string, unknown>): LibrarySearch => ({
+    q: text(search.q),
+    category: text(search.category),
+    technology: text(search.technology),
+    sort: text(search.sort),
+    page: positive(search.page),
+    visibility:
+      search.visibility === 'Public' || search.visibility === 'Private'
+        ? (search.visibility as Visibility)
+        : undefined,
+    archived: search.archived === true ? true : undefined,
+  }),
+  component: function LibraryRoute() {
+    const { section } = libraryRoute.useParams();
+    const search = libraryRoute.useSearch();
+    const navigate = libraryRoute.useNavigate();
+    return (
+      <LibraryPageLazy
+        key={section}
+        section={section}
+        search={search}
+        onSearchChange={(patch: Partial<LibrarySearch>) =>
+          navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true })
+        }
+      />
+    );
+  },
+});
+
+const AssetFormLazy = lazyRouteComponent(() => import('@/pages/assets/form'), 'AssetFormPage');
+
+const newAssetRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/assets/new',
+  beforeLoad: requireSession,
+  validateSearch: (search: Record<string, unknown>): { type?: string } => ({
+    type: text(search.type),
+  }),
+  component: function NewAssetRoute() {
+    const { type } = newAssetRoute.useSearch();
+    return <AssetFormLazy typeCode={type} />;
+  },
+});
+
+const AssetDetailLazy = lazyRouteComponent(
+  () => import('@/pages/assets/detail'),
+  'AssetDetailPage'
+);
+
+const assetRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/assets/$slug',
+  component: function AssetRoute() {
+    const { slug } = assetRoute.useParams();
+    return <AssetDetailLazy slug={slug} />;
+  },
+});
+
+const editAssetRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/assets/$slug/edit',
+  beforeLoad: requireSession,
+  component: function EditAssetRoute() {
+    const { slug } = editAssetRoute.useParams();
+    return <AssetFormLazy key={slug} slug={slug} />;
+  },
+});
+
+const categoriesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/categories',
+  component: lazyRouteComponent(() => import('@/pages/categories'), 'CategoriesPage'),
+});
+
+const settingsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/settings',
+  beforeLoad: requireSession,
+  component: lazyRouteComponent(() => import('@/pages/settings'), 'SettingsPage'),
+});
+
+const routeTree = rootRoute.addChildren([
+  dashboardRoute,
+  loginRoute,
+  accountRoute,
+  libraryRoute,
+  newAssetRoute,
+  assetRoute,
+  editAssetRoute,
+  categoriesRoute,
+  settingsRoute,
+]);
 
 export const router = createRouter({ routeTree, defaultPreload: 'intent' });
 

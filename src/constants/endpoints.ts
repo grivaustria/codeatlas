@@ -7,4 +7,21 @@ export const ENDPOINTS = {
     me: '/api/auth/me',
   },
   health: '/api/health',
+  assetTypes: {
+    list: '/api/assetTypes',
+    item: (uid: string) => `/api/assetTypes/${uid}`,
+  },
+  technologies: {
+    list: '/api/technologies',
+    item: (uid: string) => `/api/technologies/${uid}`,
+  },
+  categories: {
+    list: '/api/categories',
+    item: (uid: string) => `/api/categories/${uid}`,
+  },
+  assets: {
+    list: '/api/assets',
+    item: (slugOrUid: string) => `/api/assets/${encodeURIComponent(slugOrUid)}`,
+  },
+  dashboard: { summary: '/api/dashboard/summary' },
 } as const;
