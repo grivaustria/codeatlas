@@ -38,6 +38,6 @@ export const NAV_ITEMS: NavItem[] = [
     comingSoon: 'Coming in Phase 5',
   },
   { label: 'Categories', to: '/categories', icon: FolderTree },
-  { label: 'Tags', to: '/tags', icon: Tags, requiresAuth: true, comingSoon: 'Coming in Phase 2' },
+  { label: 'Tags', to: '/tags', icon: Tags, requiresAuth: true },
   { label: 'Settings', to: '/settings', icon: Settings, requiresAuth: true },
 ];

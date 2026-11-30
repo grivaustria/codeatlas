@@ -1,13 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from '@tanstack/react-router';
-import type { ComponentProps } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { useForm } from 'react-hook-form';
-import { useAsset, useSaveAsset } from '@/api/assets';
+import { useAsset, useSaveAsset, useSetAssetTags } from '@/api/assets';
 import type { Asset } from '@/api/assets';
 import { useReferenceOptions } from '@/api/classification';
 import type { AssetType, Category, Technology } from '@/api/classification';
+import { useSaveTag, useTagOptions } from '@/api/tags';
+import type { Tag } from '@/api/tags';
 import { FormField } from '@/components/shared/form-field';
 import { ErrorState, LoadingState } from '@/components/shared/state-views';
+import { TagPicker } from '@/components/shared/tag-picker';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -20,9 +23,10 @@ export function AssetFormPage({ slug, typeCode }: { slug?: string; typeCode?: st
   const types = useReferenceOptions('assetTypes');
   const categories = useReferenceOptions('categories');
   const technologies = useReferenceOptions('technologies');
+  const tags = useTagOptions();
   // The selects are uncontrolled: render the form only once every option list is loaded, so the
   // default values find their options.
-  const queries = [types, categories, technologies, ...(slug ? [existing] : [])];
+  const queries = [types, categories, technologies, tags, ...(slug ? [existing] : [])];
   const failed = queries.find((q) => q.isError);
   if (failed) return <ErrorState error={failed.error} onRetry={() => failed.refetch()} />;
   if (queries.some((q) => q.isPending)) return <LoadingState />;
@@ -34,6 +38,7 @@ export function AssetFormPage({ slug, typeCode }: { slug?: string; typeCode?: st
         types: types.data!.items,
         categories: categories.data!.items,
         technologies: technologies.data!.items,
+        tags: tags.data!.items,
       }}
     />
   );
@@ -43,6 +48,7 @@ type Options = {
   types: AssetType[];
   categories: Category[];
   technologies: Technology[];
+  tags: Tag[];
 };
 
 function AssetForm({
@@ -56,6 +62,12 @@ function AssetForm({
 }) {
   const navigate = useNavigate();
   const save = useSaveAsset();
+  const saveTags = useSetAssetTags();
+  const createTag = useSaveTag();
+  const initialTags = options.tags
+    .filter((t) => asset?.tags.some((r) => r.slug === t.slug))
+    .map((t) => t.uid);
+  const [tagUids, setTagUids] = useState<string[]>(initialTags);
   const {
     register,
     handleSubmit,
@@ -82,7 +94,21 @@ function AssetForm({
           technologyCode: values.technologyCode || null,
         },
       },
-      { onSuccess: (saved) => navigate({ to: '/assets/$slug', params: { slug: saved.slug } }) }
+      {
+        onSuccess: async (saved) => {
+          const changed =
+            tagUids.length !== initialTags.length || tagUids.some((u) => !initialTags.includes(u));
+          // Tags are metadata saved separately; a failure shows below and keeps the user here.
+          if (changed) {
+            const ok = await saveTags
+              .mutateAsync({ uid: saved.uid, tagUids })
+              .then(() => true)
+              .catch(() => false);
+            if (!ok) return;
+          }
+          navigate({ to: '/assets/$slug', params: { slug: saved.slug } });
+        },
+      }
     )
   );
 
@@ -141,9 +167,19 @@ function AssetForm({
           <option value="Public">Public (anyone can read)</option>
         </SelectField>
       </div>
+      <TagPicker
+        id="tags"
+        label="Tags"
+        options={options.tags}
+        value={tagUids}
+        onChange={setTagUids}
+        onCreate={(name) => createTag.mutateAsync({ input: { name } })}
+      />
       {save.isError ? <ErrorState error={save.error} /> : null}
+      {saveTags.isError ? <ErrorState error={saveTags.error} /> : null}
+      {createTag.isError ? <ErrorState error={createTag.error} /> : null}
       <div className="flex gap-2">
-        <Button type="submit" disabled={save.isPending}>
+        <Button type="submit" disabled={save.isPending || saveTags.isPending}>
           {save.isPending ? 'Saving…' : asset ? 'Save changes' : 'Register'}
         </Button>
         <Button type="button" variant="outline" onClick={() => window.history.back()}>
