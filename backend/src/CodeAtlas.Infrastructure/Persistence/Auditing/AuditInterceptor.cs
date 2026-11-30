@@ -1,5 +1,6 @@
 using System.Text.Json;
 using CodeAtlas.Application.Common.Context;
+using CodeAtlas.Domain.Assets;
 using CodeAtlas.Domain.Auditing;
 using CodeAtlas.Domain.Common;
 using CodeAtlas.Domain.Users;
@@ -25,7 +26,13 @@ public sealed partial class AuditInterceptor(
 
     // Never copied into the audit trail. Add secret or bulky columns here.
     private static readonly HashSet<string> RedactedProperties =
-        [nameof(AppUser.PasswordHash), nameof(RefreshToken.TokenHash)];
+        [
+            nameof(AppUser.PasswordHash), nameof(RefreshToken.TokenHash),
+
+            // Bulky version content: the trail keeps SizeBytes and Sha256 instead.
+            nameof(AssetFile.Content), nameof(AssetDocumentation.Markdown), nameof(AssetExample.SampleCode),
+            nameof(AssetExample.InputJson), nameof(AssetExample.ExpectedOutputJson),
+        ];
 
     // Rotated on every login/refresh: auditing them would only add noise.
     private static readonly HashSet<Type> UnloggedEntities = [typeof(RefreshToken)];

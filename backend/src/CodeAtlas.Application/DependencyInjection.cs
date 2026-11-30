@@ -6,6 +6,7 @@ using CodeAtlas.Application.Features.Categories;
 using CodeAtlas.Application.Features.Dashboard;
 using CodeAtlas.Application.Features.Tags;
 using CodeAtlas.Application.Features.Technologies;
+using CodeAtlas.Application.Features.Versions;
 using CodeAtlas.Domain.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
@@ -32,6 +33,7 @@ public static class DependencyInjection
         services.AddScoped<CategoryService>();
         services.AddScoped<TagService>();
         services.AddScoped<AssetService>();
+        services.AddScoped<VersionService>();
         services.AddScoped<DashboardService>();
         services.AddScoped<IDataSeeder, AssetTypeSeeder>();
         services.AddScoped<IDataSeeder, TechnologySeeder>();
