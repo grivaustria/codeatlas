@@ -23,3 +23,28 @@ export async function setAssetActive(uid: string, active: boolean): Promise<Asse
   const path = `${ENDPOINTS.assets.item(uid)}/${active ? 'restore' : 'archive'}`;
   return (await apiRequest<Asset>(path, { method: 'POST', auth: true })).data;
 }
+
+export async function setAssetTags(uid: string, tagUids: string[]): Promise<Asset> {
+  return (
+    await apiRequest<Asset>(ENDPOINTS.assets.tags(uid), {
+      method: 'PUT',
+      body: { tagUids },
+      auth: true,
+    })
+  ).data;
+}
+
+export async function setAssetFavorite(uid: string, favorite: boolean): Promise<Asset> {
+  return (
+    await apiRequest<Asset>(ENDPOINTS.assets.favorite(uid), {
+      method: favorite ? 'PUT' : 'DELETE',
+      auth: true,
+    })
+  ).data;
+}
+
+/** Counts one detail-page visit; returns the new count. */
+export async function recordAssetView(uid: string): Promise<number> {
+  return (await apiRequest<number>(ENDPOINTS.assets.view(uid), { method: 'POST', auth: true }))
+    .data;
+}

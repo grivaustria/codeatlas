@@ -19,9 +19,20 @@ export const ENDPOINTS = {
     list: '/api/categories',
     item: (uid: string) => `/api/categories/${uid}`,
   },
+  tags: {
+    list: '/api/tags',
+    item: (uid: string) => `/api/tags/${uid}`,
+  },
   assets: {
     list: '/api/assets',
     item: (slugOrUid: string) => `/api/assets/${encodeURIComponent(slugOrUid)}`,
+    tags: (uid: string) => `/api/assets/${uid}/tags`,
+    favorite: (uid: string) => `/api/assets/${uid}/favorite`,
+    view: (uid: string) => `/api/assets/${uid}/view`,
+    versions: (uid: string) => `/api/assets/${uid}/versions`,
+    version: (uid: string, version: string) =>
+      `/api/assets/${uid}/versions/${encodeURIComponent(version)}`,
   },
+  search: '/api/search',
   dashboard: { summary: '/api/dashboard/summary' },
 } as const;
