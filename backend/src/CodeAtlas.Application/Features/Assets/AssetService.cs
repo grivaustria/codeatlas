@@ -29,7 +29,9 @@ public sealed record AssetDto(
     DateTime? UpdatedAt,
     bool IsActive,
     IReadOnlyList<TagRef> Tags,
-    string? CurrentVersion);
+    string? CurrentVersion,
+    int ViewCount,
+    bool IsFavorite);
 
 public sealed record AssetInput(
     [Required, MaxLength(120)] string Name,
@@ -69,7 +71,7 @@ public sealed class AssetQuery : PagedQuery
 /// Asset metadata (Phase 1). Anonymous callers only ever see active, Public assets: the filter is
 /// applied here on the server, whatever the query says (D-09).
 /// </summary>
-public sealed class AssetService(IAppDbContext db, IRequestContext request)
+public sealed class AssetService(IAppDbContext db, IRequestContext request, TimeProvider clock)
 {
     public const int MaxTags = 20;
 
@@ -213,13 +215,53 @@ public sealed class AssetService(IAppDbContext db, IRequestContext request)
         return await GetAsync(entity.Uid.ToString(), cancellationToken);
     }
 
+    /// <summary>Marks or unmarks the asset as a favorite of the signed-in owner (FR-LIB-08). Idempotent.</summary>
+    public async Task<AssetDto> SetFavoriteAsync(Guid uid, bool favorite, CancellationToken cancellationToken)
+    {
+        var userId = request.UserId ?? throw new ApiException(401, ErrorCodes.Unauthorized, "Sign in to keep favorites.");
+        var entity = await FindAsync(uid, cancellationToken);
+        var existing = await db.AssetFavorites.SingleOrDefaultAsync(f => f.AssetId == entity.AssetId && f.AppUserId == userId, cancellationToken);
+        if (favorite && existing is null)
+        {
+            db.AssetFavorites.Add(new AssetFavorite { AssetId = entity.AssetId, AppUserId = userId });
+        }
+
+        if (!favorite && existing is not null)
+        {
+            db.AssetFavorites.Remove(existing);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return await GetAsync(entity.Uid.ToString(), cancellationToken);
+    }
+
+    /// <summary>
+    /// Counts one detail-page visit (D-12). A direct update: no audit row and no <c>UpdatedAt</c> change, so a
+    /// view never shows up as a modification. Anonymous callers can only count active Public assets.
+    /// </summary>
+    public async Task<int> RecordViewAsync(Guid uid, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow().UtcDateTime;
+        var updated = await Visible().Where(a => a.Uid == uid && a.IsActive)
+            .ExecuteUpdateAsync(set => set.SetProperty(a => a.ViewCount, a => a.ViewCount + 1).SetProperty(a => a.LastViewedAt, now), cancellationToken);
+        if (updated == 0)
+        {
+            throw ApiException.NotFound("Asset");
+        }
+
+        return await db.Assets.AsNoTracking().Where(a => a.Uid == uid).Select(a => a.ViewCount).SingleAsync(cancellationToken);
+    }
+
     /// <summary>Everything for the owner; only active Public assets for anonymous callers.</summary>
     private IQueryable<Asset> Visible() =>
         request.IsSignedIn()
             ? db.Assets.AsNoTracking()
             : db.Assets.AsNoTracking().Where(a => a.IsActive && a.Visibility == AssetVisibility.Public);
 
-    internal static IQueryable<AssetDto> Project(IQueryable<Asset> rows) =>
+    private IQueryable<AssetDto> Project(IQueryable<Asset> rows) => Project(rows, request.UserId);
+
+    /// <summary>Asset rows as DTOs; <paramref name="userId"/> decides <c>isFavorite</c> (false for anonymous callers).</summary>
+    internal static IQueryable<AssetDto> Project(IQueryable<Asset> rows, int? userId) =>
         rows.Select(a => new AssetDto(
             a.Uid,
             a.Slug,
@@ -234,7 +276,9 @@ public sealed class AssetService(IAppDbContext db, IRequestContext request)
             a.IsActive,
             a.AssetTags.Where(t => t.Tag!.IsActive).OrderBy(t => t.Tag!.Name)
                 .Select(t => new TagRef(t.Tag!.Slug, t.Tag.Name)).ToList(),
-            a.CurrentVersion == null ? null : a.CurrentVersion.Version));
+            a.CurrentVersion == null ? null : a.CurrentVersion.Version,
+            a.ViewCount,
+            userId != null && a.Favorites.Any(f => f.AppUserId == userId)));
 
     private async Task ApplyAsync(Asset entity, AssetInput input, CancellationToken cancellationToken)
     {

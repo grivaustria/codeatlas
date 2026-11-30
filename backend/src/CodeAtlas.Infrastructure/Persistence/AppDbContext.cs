@@ -28,6 +28,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     public DbSet<AssetTag> AssetTags => Set<AssetTag>();
 
+    public DbSet<AssetFavorite> AssetFavorites => Set<AssetFavorite>();
+
     public DbSet<AssetVersion> AssetVersions => Set<AssetVersion>();
 
     public DbSet<AssetFile> AssetFiles => Set<AssetFile>();

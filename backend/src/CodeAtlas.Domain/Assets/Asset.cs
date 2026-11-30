@@ -46,7 +46,14 @@ public class Asset : AuditableEntity
 
     public AssetVersion? CurrentVersion { get; set; }
 
+    /// <summary>Detail-page visits (D-12); updated directly, not audited.</summary>
+    public int ViewCount { get; set; }
+
+    public DateTime? LastViewedAt { get; set; }
+
     public ICollection<AssetTag> AssetTags { get; set; } = [];
+
+    public ICollection<AssetFavorite> Favorites { get; set; } = [];
 
     public ICollection<AssetVersion> Versions { get; set; } = [];
 }
