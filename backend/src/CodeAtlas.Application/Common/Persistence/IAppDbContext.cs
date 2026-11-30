@@ -27,6 +27,8 @@ public interface IAppDbContext
 
     DbSet<AssetTag> AssetTags { get; }
 
+    DbSet<AssetFavorite> AssetFavorites { get; }
+
     DbSet<AssetVersion> AssetVersions { get; }
 
     DbSet<AssetFile> AssetFiles { get; }
