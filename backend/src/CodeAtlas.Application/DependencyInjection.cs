@@ -4,6 +4,7 @@ using CodeAtlas.Application.Features.AssetTypes;
 using CodeAtlas.Application.Features.Auth;
 using CodeAtlas.Application.Features.Categories;
 using CodeAtlas.Application.Features.Dashboard;
+using CodeAtlas.Application.Features.Tags;
 using CodeAtlas.Application.Features.Technologies;
 using CodeAtlas.Domain.Users;
 using Microsoft.AspNetCore.Identity;
@@ -29,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped<AssetTypeService>();
         services.AddScoped<TechnologyService>();
         services.AddScoped<CategoryService>();
+        services.AddScoped<TagService>();
         services.AddScoped<AssetService>();
         services.AddScoped<DashboardService>();
         services.AddScoped<IDataSeeder, AssetTypeSeeder>();

@@ -33,6 +33,10 @@ public sealed class AssetsController(AssetService service) : ApiControllerBase
     public async Task<ActionResult<ApiResponse<AssetDto>>> Update(Guid uid, AssetInput body, CancellationToken cancellationToken) =>
         Envelope(await service.UpdateAsync(uid, body, cancellationToken));
 
+    [HttpPut("{uid:guid}/tags")]
+    public async Task<ActionResult<ApiResponse<AssetDto>>> SetTags(Guid uid, AssetTagsInput body, CancellationToken cancellationToken) =>
+        Envelope(await service.SetTagsAsync(uid, body, cancellationToken));
+
     [HttpPost("{uid:guid}/archive")]
     public async Task<ActionResult<ApiResponse<AssetDto>>> Archive(Guid uid, CancellationToken cancellationToken) =>
         Envelope(await service.SetActiveAsync(uid, false, cancellationToken));
