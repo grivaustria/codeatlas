@@ -13,6 +13,8 @@ public sealed record CodeName(string Code, string Name);
 
 public sealed record UidName(Guid Uid, string Name);
 
+public sealed record TagRef(string Slug, string Name);
+
 public sealed record AssetDto(
     Guid Uid,
     string Slug,
@@ -24,7 +26,8 @@ public sealed record AssetDto(
     CodeName? Technology,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
-    bool IsActive);
+    bool IsActive,
+    IReadOnlyList<TagRef> Tags);
 
 public sealed record AssetInput(
     [Required, MaxLength(120)] string Name,
@@ -33,6 +36,8 @@ public sealed record AssetInput(
     Guid? CategoryUid,
     [MaxLength(32)] string? TechnologyCode,
     [Required, RegularExpression("^(Private|Public)$", ErrorMessage = "Use Private or Public.")] string Visibility);
+
+public sealed record AssetTagsInput([Required, MaxLength(AssetService.MaxTags)] IReadOnlyList<Guid> TagUids);
 
 public sealed class AssetQuery : PagedQuery
 {
@@ -46,6 +51,13 @@ public sealed class AssetQuery : PagedQuery
 
     /// <summary>Owner only: <c>Private</c> or <c>Public</c>.</summary>
     public string? Visibility { get; set; }
+
+    /// <summary>Comma-separated tag slugs; an asset must carry every one of them.</summary>
+    public string? Tag { get; set; }
+
+    public IReadOnlyList<string> TagSlugs =>
+        (Tag ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(t => t.ToLowerInvariant()).Distinct().ToList();
 }
 
 /// <summary>
@@ -54,6 +66,8 @@ public sealed class AssetQuery : PagedQuery
 /// </summary>
 public sealed class AssetService(IAppDbContext db, IRequestContext request)
 {
+    public const int MaxTags = 20;
+
     private static readonly SortMap<Asset> Sorts = new SortMap<Asset>("-updatedAt", a => a.AssetId)
         .Add("name", a => a.Name)
         .Add("createdAt", a => a.CreatedAt)
@@ -86,15 +100,22 @@ public sealed class AssetService(IAppDbContext db, IRequestContext request)
             rows = rows.Where(a => a.Technology != null && a.Technology.Code == query.Technology);
         }
 
+        foreach (var slug in query.TagSlugs)
+        {
+            rows = rows.Where(a => a.AssetTags.Any(t => t.Tag!.Slug == slug && t.Tag.IsActive));
+        }
+
         if (query.SearchLower.Length > 0)
         {
-            rows = rows.Where(a => a.Name.ToLower().Contains(query.SearchLower) || a.Summary.ToLower().Contains(query.SearchLower));
+            var term = query.SearchLower;
+            rows = rows.Where(a => a.Name.ToLower().Contains(term) || a.Summary.ToLower().Contains(term)
+                || a.AssetTags.Any(t => t.Tag!.IsActive && t.Tag.Name.ToLower().Contains(term)));
         }
 
         var page = await Project(rows.ApplySort(sort)).ToPagedAsync(query.EffectivePage, query.EffectivePageSize, cancellationToken);
         var filters = Filters.Of(
             ("search", query.Search), ("type", query.Type), ("category", query.Category), ("technology", query.Technology),
-            ("visibility", owner ? query.Visibility : AssetVisibility.Public), ("isActive", active));
+            ("visibility", owner ? query.Visibility : AssetVisibility.Public), ("tag", query.Tag), ("isActive", active));
         return new ListResult<AssetDto>(page, sort.Normalized, filters);
     }
 
@@ -137,6 +158,33 @@ public sealed class AssetService(IAppDbContext db, IRequestContext request)
         return await GetAsync(entity.Uid.ToString(), cancellationToken);
     }
 
+    /// <summary>
+    /// Replaces the asset's active tags with <paramref name="input"/>. Assignments of archived tags are kept
+    /// (they reappear when the tag is restored). Tags are metadata: no new version.
+    /// </summary>
+    public async Task<AssetDto> SetTagsAsync(Guid uid, AssetTagsInput input, CancellationToken cancellationToken)
+    {
+        var entity = await FindAsync(uid, cancellationToken);
+        var wanted = input.TagUids.Distinct().ToList();
+        var tags = await db.Tags.Where(t => wanted.Contains(t.Uid) && t.IsActive).ToListAsync(cancellationToken);
+        if (tags.Count != wanted.Count)
+        {
+            throw ApiException.Validation("TagUids: one or more tags do not exist or are archived.");
+        }
+
+        var current = await db.AssetTags.Where(at => at.AssetId == entity.AssetId && at.Tag!.IsActive).ToListAsync(cancellationToken);
+        var wantedIds = tags.Select(t => t.TagId).ToHashSet();
+        db.AssetTags.RemoveRange(current.Where(at => !wantedIds.Contains(at.TagId)));
+        var existing = await db.AssetTags.Where(at => at.AssetId == entity.AssetId).Select(at => at.TagId).ToListAsync(cancellationToken);
+        foreach (var tagId in wantedIds.Except(existing))
+        {
+            db.AssetTags.Add(new AssetTag { AssetId = entity.AssetId, TagId = tagId });
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return await GetAsync(entity.Uid.ToString(), cancellationToken);
+    }
+
     /// <summary>Everything for the owner; only active Public assets for anonymous callers.</summary>
     private IQueryable<Asset> Visible() =>
         request.IsSignedIn()
@@ -155,7 +203,9 @@ public sealed class AssetService(IAppDbContext db, IRequestContext request)
             a.Technology == null ? null : new CodeName(a.Technology.Code, a.Technology.Name),
             a.CreatedAt,
             a.UpdatedAt,
-            a.IsActive));
+            a.IsActive,
+            a.AssetTags.Where(t => t.Tag!.IsActive).OrderBy(t => t.Tag!.Name)
+                .Select(t => new TagRef(t.Tag!.Slug, t.Tag.Name)).ToList()));
 
     private async Task ApplyAsync(Asset entity, AssetInput input, CancellationToken cancellationToken)
     {

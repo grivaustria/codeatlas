@@ -40,4 +40,6 @@ public class Asset : AuditableEntity
     public string Summary { get; set; } = string.Empty;
 
     public string Visibility { get; set; } = AssetVisibility.Private;
+
+    public ICollection<AssetTag> AssetTags { get; set; } = [];
 }
