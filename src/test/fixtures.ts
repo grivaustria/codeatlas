@@ -1,0 +1,69 @@
+import type { Asset } from '@/api/assets';
+import type { VersionDetail } from '@/api/versions';
+
+/** An asset as the API returns it; override what a test cares about. */
+export function assetFixture(overrides: Partial<Asset> = {}): Asset {
+  return {
+    uid: 'a1',
+    slug: 'format-bytes',
+    name: 'Format bytes',
+    summary: 'Short human-readable sizes.',
+    visibility: 'Public',
+    type: { code: 'helper', name: 'Helper function' },
+    category: null,
+    technology: { code: 'typescript', name: 'TypeScript' },
+    createdAt: '2026-11-30T00:00:00Z',
+    updatedAt: null,
+    isActive: true,
+    tags: [{ slug: 'numbers', name: 'Numbers' }],
+    currentVersion: '1.0.1',
+    viewCount: 3,
+    isFavorite: false,
+    ...overrides,
+  };
+}
+
+export function versionFixture(overrides: Partial<VersionDetail> = {}): VersionDetail {
+  return {
+    version: '1.0.1',
+    changeDescription: 'Add the helper',
+    createdAt: '2026-11-30T00:00:00Z',
+    isCurrent: true,
+    files: [
+      {
+        path: 'src/format-bytes.ts',
+        language: 'typescript',
+        content: 'export const formatBytes = (n: number) => `${n} B`;',
+        sizeBytes: 50,
+        sha256: 'a'.repeat(64),
+      },
+      {
+        path: 'src/format-bytes.test.ts',
+        language: 'typescript',
+        content: "it('formats', () => {});",
+        sizeBytes: 24,
+        sha256: 'b'.repeat(64),
+      },
+    ],
+    docs: [
+      { section: 'overview', markdown: 'Turns **1024** into 1 KB.' },
+      { section: 'edgeCases', markdown: 'Negative numbers throw.' },
+    ],
+    examples: [
+      {
+        title: 'Kilobytes',
+        description: null,
+        sampleCode: 'formatBytes(1024)',
+        inputJson: '[1024]',
+        expectedOutputJson: '"1 KB"',
+      },
+    ],
+    dependencies: [{ kind: 'npm', packageName: 'clsx', versionRange: '^2.1.0', asset: null }],
+    ...overrides,
+  };
+}
+
+/** The `{ data, meta }` shape `apiRequest` resolves with. */
+export function result<T>(data: T) {
+  return { data, meta: { timestamp: '', requestId: '' } };
+}

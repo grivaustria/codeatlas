@@ -1,0 +1,75 @@
+import type { PagedParams } from '../api-types';
+
+export type VersionSummary = {
+  version: string;
+  changeDescription: string;
+  createdAt: string;
+  fileCount: number;
+  isCurrent: boolean;
+};
+
+export type VersionFile = {
+  path: string;
+  language: string;
+  /** Untrusted code: render as text only. */
+  content: string;
+  sizeBytes: number;
+  sha256: string;
+};
+
+export type VersionDoc = { section: string; markdown: string };
+
+export type VersionExample = {
+  title: string;
+  description: string | null;
+  sampleCode: string | null;
+  inputJson: string | null;
+  expectedOutputJson: string | null;
+};
+
+export type DependencyKind = 'npm' | 'nuget' | 'asset';
+
+export type VersionDependency = {
+  kind: DependencyKind;
+  packageName: string | null;
+  versionRange: string | null;
+  asset: { uid: string; slug: string; name: string } | null;
+};
+
+export type VersionDetail = {
+  version: string;
+  changeDescription: string;
+  createdAt: string;
+  isCurrent: boolean;
+  files: VersionFile[];
+  docs: VersionDoc[];
+  examples: VersionExample[];
+  dependencies: VersionDependency[];
+};
+
+export type Bump = 'patch' | 'minor' | 'major';
+
+/** A full snapshot; the server creates the next version from it (D-13). */
+export type VersionInput = {
+  bump: Bump;
+  changeDescription?: string | null;
+  /** The version the edit started from; a different current version is a 409. */
+  baseVersion: string | null;
+  files: { path: string; language?: string | null; content: string }[];
+  docs: { section: string; markdown: string }[];
+  examples: {
+    title: string;
+    description?: string | null;
+    sampleCode?: string | null;
+    inputJson?: string | null;
+    expectedOutputJson?: string | null;
+  }[];
+  dependencies: {
+    kind: DependencyKind;
+    packageName?: string | null;
+    versionRange?: string | null;
+    dependsOnAssetUid?: string | null;
+  }[];
+};
+
+export type VersionListParams = PagedParams;
