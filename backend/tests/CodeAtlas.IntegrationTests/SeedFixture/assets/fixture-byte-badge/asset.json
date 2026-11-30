@@ -1,0 +1,13 @@
+{
+  "name": "Fixture byte badge",
+  "summary": "A badge showing a file size.",
+  "type": "component",
+  "technology": "react",
+  "category": "Fixture formatting",
+  "tags": ["fixture-format"],
+  "source": "generic",
+  "dependencies": [
+    { "kind": "npm", "packageName": "react", "versionRange": "^19.0.0" },
+    { "asset": "fixture-format-bytes" }
+  ]
+}
