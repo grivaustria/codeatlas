@@ -1,7 +1,9 @@
 using CodeAtlas.Application.Common.Files;
 using CodeAtlas.Application.Common.Persistence;
+using CodeAtlas.Application.Features.Seeding;
 using CodeAtlas.Infrastructure.Persistence;
 using CodeAtlas.Infrastructure.Persistence.Auditing;
+using CodeAtlas.Infrastructure.Seeding;
 using CodeAtlas.Infrastructure.Storage;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -54,6 +56,8 @@ public static class DependencyInjection
             o.AddInterceptors(sp.GetRequiredService<AuditInterceptor>());
         });
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
+
+        services.AddSingleton<ISeedContentSource, SeedFolderReader>();
 
         services.Configure<StorageOptions>(configuration.GetSection(StorageOptions.Section));
         services.AddSingleton<IFileStorage>(sp =>

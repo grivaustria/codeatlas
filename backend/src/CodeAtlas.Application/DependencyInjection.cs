@@ -5,6 +5,7 @@ using CodeAtlas.Application.Features.Auth;
 using CodeAtlas.Application.Features.Categories;
 using CodeAtlas.Application.Features.Dashboard;
 using CodeAtlas.Application.Features.Search;
+using CodeAtlas.Application.Features.Seeding;
 using CodeAtlas.Application.Features.Tags;
 using CodeAtlas.Application.Features.Technologies;
 using CodeAtlas.Application.Features.Versions;
@@ -39,6 +40,9 @@ public static class DependencyInjection
         services.AddScoped<DashboardService>();
         services.AddScoped<IDataSeeder, AssetTypeSeeder>();
         services.AddScoped<IDataSeeder, TechnologySeeder>();
+        services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.Section));
+        services.AddScoped<ContentSeeder>();
+        services.AddScoped<IDataSeeder>(sp => sp.GetRequiredService<ContentSeeder>());
 
         return services;
     }
