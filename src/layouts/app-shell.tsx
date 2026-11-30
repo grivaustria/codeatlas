@@ -1,0 +1,81 @@
+import { Link, Outlet, useNavigate } from '@tanstack/react-router';
+import { LogIn, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { useLogout } from '@/api/auth';
+import { ThemeToggle } from '@/components/shared/theme-toggle';
+import { Button } from '@/components/ui/button';
+import { STORAGE_KEYS } from '@/constants/storage-keys';
+import { useLocalFlag } from '@/hooks/use-local-flag';
+import { useIsSignedIn } from '@/stores/auth-store';
+import { cn } from '@/utils/cn';
+import { NAV_ITEMS } from './nav-items';
+
+/** Collapsible sidebar + header + routed content. */
+export function AppShell() {
+  const [collapsed, setCollapsed] = useLocalFlag(STORAGE_KEYS.sidebarCollapsed);
+  const signedIn = useIsSignedIn();
+  const logout = useLogout();
+  const navigate = useNavigate();
+  const items = NAV_ITEMS.filter((item) => !item.requiresAuth || signedIn);
+
+  return (
+    <div className="flex min-h-screen">
+      <aside
+        aria-label="Main navigation"
+        className={cn(
+          'border-sidebar-border bg-sidebar text-sidebar-foreground flex shrink-0 flex-col border-r transition-[width]',
+          collapsed ? 'w-14' : 'w-60'
+        )}
+      >
+        <div className="flex h-14 items-center justify-between px-3">
+          {collapsed ? null : <span className="font-semibold">CodeAtlas</span>}
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
+            onClick={() => setCollapsed(!collapsed)}
+          >
+            {collapsed ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}
+          </Button>
+        </div>
+        <nav className="flex flex-col gap-1 px-2">
+          {items.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              disabled={Boolean(item.comingSoon)}
+              title={item.comingSoon ?? (collapsed ? item.label : undefined)}
+              className="hover:bg-sidebar-accent data-[status=active]:bg-sidebar-accent flex items-center gap-3 rounded-md px-2 py-2 text-sm aria-disabled:opacity-50 data-[status=active]:font-medium"
+            >
+              <item.icon className="size-4 shrink-0" aria-hidden />
+              {collapsed ? <span className="sr-only">{item.label}</span> : item.label}
+            </Link>
+          ))}
+        </nav>
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-14 items-center justify-end gap-2 border-b px-4">
+          <ThemeToggle />
+          {signedIn ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => logout.mutate(undefined, { onSettled: () => navigate({ to: '/' }) })}
+            >
+              <LogOut aria-hidden /> Sign out
+            </Button>
+          ) : (
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/login">
+                <LogIn aria-hidden /> Sign in
+              </Link>
+            </Button>
+          )}
+        </header>
+        <main className="flex-1 p-6">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

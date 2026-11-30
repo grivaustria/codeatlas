@@ -1,0 +1,128 @@
+# Backend CI (aspnet-foundation): every push/PR that touches backend/ —
+#   test      build (warnings are errors), unit + integration tests on SQLite, migration drift, vulnerable packages
+#   postgres  the same tests on a real Postgres 17, using the real migrations (one database per test class)
+#   docker    the API image still builds
+# Deploying and production migrations (`dotnet run --project src/CodeAtlas.Api -- migrate`) are added per project.
+name: Backend CI
+
+on:
+  push:
+    branches: [main, development, 'feature/*', 'bug/*', 'hotfix/*']
+    paths: ['backend/**', '.github/workflows/backend.yml']
+  pull_request:
+    paths: ['backend/**', '.github/workflows/backend.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: backend
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  test:
+    name: Build and test (SQLite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('backend/Directory.Packages.props', 'backend/**/*.csproj') }}
+
+      - name: Build (warnings are errors)
+        run: dotnet build CodeAtlas.slnx
+
+      - name: Test
+        run: dotnet test --solution CodeAtlas.slnx --no-build --report-xunit-trx --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results-sqlite
+          path: backend/TestResults/
+          if-no-files-found: ignore
+
+      - name: Migrations match the model
+        env:
+          Database__Provider: Postgres
+          ConnectionStrings__App: Host=unused;Database=unused
+        run: |
+          dotnet tool install --global dotnet-ef --version 10.0.15
+          for context in AppDbContext LogsDbContext; do
+            dotnet ef migrations has-pending-model-changes -p src/CodeAtlas.Infrastructure -s src/CodeAtlas.Api -c "$context" --no-build
+          done
+
+      - name: Vulnerable packages
+        run: |
+          dotnet list CodeAtlas.slnx package --vulnerable --include-transitive | tee vulnerable.txt
+          ! grep -q "has the following vulnerable packages" vulnerable.txt
+
+  postgres:
+    name: Test on Postgres
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_POSTGRES: Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('backend/Directory.Packages.props', 'backend/**/*.csproj') }}
+
+      - name: Build
+        run: dotnet build CodeAtlas.slnx
+
+      - name: Test
+        run: dotnet test --solution CodeAtlas.slnx --no-build --report-xunit-trx --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results-postgres
+          path: backend/TestResults/
+          if-no-files-found: ignore
+
+  docker:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image (not pushed)
+        run: docker build --tag codeatlas-api:ci .
