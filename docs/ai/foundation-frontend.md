@@ -13,7 +13,7 @@
 | shadcn/ui (new-york) + Radix | `radix-ui` ^1.4 | `components.json`; primitives in `src/components/ui/` |
 | TanStack Query | ^5 | server state; defaults in `src/api/query-client.ts` |
 | TanStack Router | ^1 | code-based routes in `src/routes/router.tsx` |
-| React Hook Form + Zod | ^7 / ^4 (`@hookform/resolvers` ^5) | every form |
+| React Hook Form + Zod | ^7 / ^4 (`@hookform/resolvers` ~5.2) | every form; resolvers ≥ 5.3 declare `ajv@8` as a peer, which breaks `npm ci` next to ESLint's `ajv@6` |
 | Zustand | ^5 | only for client state that isn't server state (the access token) |
 | Vitest + Testing Library | ^3.2 / ^16 | jsdom; tests in `src/test/` (rule E5) |
 | ESLint 9 + Prettier 3 | | `type` not `interface`, no `switch`, no `continue`, no `any` |
