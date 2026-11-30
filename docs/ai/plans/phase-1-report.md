@@ -1,6 +1,6 @@
 # Phase 1 — Foundation: report
 
-> **Status:** Done (pending owner review) · **Date:** 2026-11-30 · **Owner:** repo owner · Branch `feature/phase-1-foundation` (not merged, not pushed)
+> **Status:** Done (pending owner review) · **Date:** 2026-11-30 · **Owner:** repo owner · Branch `feature/phase-1-foundation` (pushed to the private GitHub repo; not merged)
 
 ## Implemented functionality
 
@@ -48,14 +48,15 @@ Phase 1 rows of `docs/architecture/api.md`: `/assetTypes`, `/technologies`, `/ca
 | `npm run build` | pass |
 | `npm run check:compliance` | clean (3 review notes: router mocks, reasons given) |
 | `npm run check:leaks` (34 private terms) | clean |
+| GitHub Actions (first push): Backend CI — build + tests on SQLite, **tests on Postgres 17 with the real migrations**, migration drift, vulnerable packages, Docker image; CI (ci:check, tests, build); Leak guard | pass |
 | API smoke on SQLite via HTTP: owner creates Public + Private asset; visitor sees only Public; dashboard 1 vs 2; anonymous write 401; Swagger 200 | pass |
 
 ## Known limitations
 
-- **Not verified here:** PostgreSQL itself (no Docker or Postgres on this machine): migrations applied to Postgres, `docker compose`, and the `TEST_POSTGRES` test run. CI (`backend.yml`) runs them once the repo is pushed. (R-03)
+- Postgres is verified in CI only (no Docker or Postgres on this machine); `docker compose` itself is untested here. (R-03)
 - The UI was verified by component tests, type-check and build, not by clicking through it in a browser.
 - Lists of reference data load the first 100 rows (enough for Phase 1; pickers with search come with Phase 2 if needed).
-- Not pushed: no GitHub remote yet; CI and the `LEAK_TERMS` secret are untested until it is.
+- The `LEAK_TERMS` repository secret is not set yet, so the CI leak guard passes with a notice; the local check uses the private list.
 
 ## Remaining work
 
