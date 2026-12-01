@@ -1,0 +1,25 @@
+# Phase 7 — Advanced: implementation checklist
+
+> **Status:** In progress · **Date:** 2026-12-01 · **Owner:** repo owner
+
+Scope: `roadmap.md` Phase 7 and its scope details (FR-IO-01/02/03, FR-RUN-03/04, NFR-SEC-01/02), delivered as three PRs. Owner decisions (2026-12-01): import re-sends the upload on confirm (nothing stored); the worker drives the docker CLI (no new library); SQL runs on SQLite in the container; the npm first cut is a source `.tgz` (D-43…D-50 in `docs/ai/registers.md`).
+
+## PR (a) — Import and export
+- [ ] Safe archive reader (D-45) and source file rules; malicious ZIP unit tests
+- [ ] Import preview and confirm API (D-43, D-44); integration tests
+- [ ] Version, workspace, collection and docs export API (D-46); export → import round trip
+- [ ] Import page (upload → preview → edit → confirm)
+- [ ] Export buttons (asset detail, version page, editor toolbar, assets list)
+
+## PR (b) — Execution worker
+- [ ] `ExecutionJob` / `ExecutionResult` + migration `AddExecution`; enqueue, status, cancel API (D-47)
+- [ ] Worker service, docker runner with the D-48 isolation flags; runtimes dotnet, python, sql (D-49)
+- [ ] Runtime images and the `worker-containers` CI job (C# runs isolated; timeout, network, memory, pids, output cap)
+- [ ] Run from the editor (Ctrl+Enter) with polling and Cancel
+
+## PR (c) — npm package
+- [ ] Design `docs/architecture/npm-packages.md`
+- [ ] Source package download (D-50)
+
+## Close
+- [ ] All gates green; HTTP smoke; `phase-7-report.md`; roadmap, registers, API, routes, ERD v2.5 + changelog
