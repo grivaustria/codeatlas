@@ -53,6 +53,11 @@
 | D-35 | Scratch projects are `EditorWorkspace` rows with Kind `scratch` and no asset: created with a name, template and starter files; listed, renamed, archived and restored; no Reset | 2026-12-01 | owner | FR-SCR-01 |
 | D-36 | Promote is an explicit owner action on the saved revision: in one transaction it registers the asset (usual asset fields) with version 1.0.0 = the saved drafts and turns the workspace into that asset's workspace (files, template and tabs kept); scratch is never auto-registered | 2026-12-01 | owner | FR-SCR-02 |
 | D-37 | Configuration export: Download JSON `{asset, version, props}` and Copy JSX (`<AssetName prop={…} />`, values as JSON literals) | 2026-12-01 | owner | |
+| D-38 | Create a version from the editor workspace: `POST /workspaces/{uid}/versions {revision, bump, changeDescription}` (asset workspaces only); the snapshot is the workspace's saved files plus the base version's docs, examples, dependencies and properties; needs base = current version (else 409, Reset first) and the saved revision (else 409); unchanged = 400; the workspace's base moves to the new version, drafts stay | 2026-12-01 | owner | FR-VER-01 |
+| D-39 | Files are edited only in the editor workspace: Edit content drops its Files part and sends the current version's files unchanged; it keeps docs, examples, dependencies and properties | 2026-12-01 | owner | |
+| D-40 | A change description (1–1000 characters, trimmed) is required on every owner-created version (Edit content, editor, restore); registration, promote and the seeder keep their fixed texts; existing versions are untouched | 2026-12-01 | owner | |
+| D-41 | Restore: `POST /assets/{uid}/versions/{version}/restore {bump, changeDescription}` copies that version's full snapshot into a new current version with `RestoredFromVersionId`; identical to current = 400; old versions never change | 2026-12-01 | owner | FR-VER-03 |
+| D-42 | Compare: `GET /assets/{uid}/versions/compare?from=&to=` returns entries for files, doc sections (`docs/<section>.md`) and properties (`properties.json`, canonical JSON) with status added/removed/modified/unchanged and both texts; same visibility as version reads; the UI shows a side-by-side diff with Monaco's DiffEditor (already bundled, no new library) | 2026-12-01 | owner | FR-VER-03 |
 
 ## Open questions
 
