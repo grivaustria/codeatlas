@@ -29,7 +29,8 @@ public sealed class PreviewTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.All(react.EnumerateArray(), d => Assert.Equal("react-ts", d.GetProperty("template").GetString()));
 
         var vanilla = await DataAsync(await factory.CreateClient().GetAsync(Url + "?template=vanilla-ts", Ct));
-        Assert.Equal(["clsx", "date-fns", "zod"], Names(vanilla));
+        // Other tests share this database and may add entries, so check the seeded ones are present.
+        Assert.Subset(Names(vanilla).ToHashSet(), new HashSet<string> { "clsx", "date-fns", "zod" });
     }
 
     [Fact]
