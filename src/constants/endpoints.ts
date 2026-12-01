@@ -32,6 +32,13 @@ export const ENDPOINTS = {
     versions: (uid: string) => `/api/assets/${uid}/versions`,
     version: (uid: string, version: string) =>
       `/api/assets/${uid}/versions/${encodeURIComponent(version)}`,
+    workspace: (uid: string) => `/api/assets/${uid}/workspace`,
+  },
+  workspaces: {
+    item: (uid: string) => `/api/workspaces/${uid}`,
+    files: (uid: string) => `/api/workspaces/${uid}/files`,
+    session: (uid: string) => `/api/workspaces/${uid}/session`,
+    reset: (uid: string) => `/api/workspaces/${uid}/reset`,
   },
   search: '/api/search',
   dashboard: { summary: '/api/dashboard/summary' },
