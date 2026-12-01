@@ -4,6 +4,7 @@ import { apiPaged, apiRequest } from '../client';
 import type {
   VersionDetail,
   VersionInput,
+  RestoreInput,
   VersionListParams,
   VersionSummary,
 } from './versions.types';
@@ -39,6 +40,21 @@ export async function getVersion(
 export async function createVersion(assetUid: string, input: VersionInput): Promise<VersionDetail> {
   return (
     await apiRequest<VersionDetail>(ENDPOINTS.assets.versions(assetUid), {
+      method: 'POST',
+      body: input,
+      auth: true,
+    })
+  ).data;
+}
+
+/** Copies `version` into a new current version (D-41). */
+export async function restoreVersion(
+  assetUid: string,
+  version: string,
+  input: RestoreInput
+): Promise<VersionDetail> {
+  return (
+    await apiRequest<VersionDetail>(ENDPOINTS.assets.restore(assetUid, version), {
       method: 'POST',
       body: input,
       auth: true,

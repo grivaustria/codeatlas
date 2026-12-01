@@ -33,6 +33,8 @@ export const ENDPOINTS = {
     version: (uid: string, version: string) =>
       `/api/assets/${uid}/versions/${encodeURIComponent(version)}`,
     workspace: (uid: string) => `/api/assets/${uid}/workspace`,
+    restore: (uid: string, version: string) => `/api/assets/${uid}/versions/${version}/restore`,
+    compare: (uid: string) => `/api/assets/${uid}/versions/compare`,
   },
   workspaces: {
     list: '/api/workspaces',
