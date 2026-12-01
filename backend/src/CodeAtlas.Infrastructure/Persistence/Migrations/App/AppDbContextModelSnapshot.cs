@@ -674,6 +674,9 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
                     b.Property<int>("Patch")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("RestoredFromVersionId")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("Uid")
                         .HasColumnType("uuid");
 
@@ -692,6 +695,8 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
                     b.HasKey("AssetVersionId");
 
                     b.HasIndex("CreatedBy");
+
+                    b.HasIndex("RestoredFromVersionId");
 
                     b.HasIndex("Uid")
                         .IsUnique();
@@ -1733,12 +1738,19 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
                         .HasForeignKey("CreatedBy")
                         .OnDelete(DeleteBehavior.NoAction);
 
+                    b.HasOne("CodeAtlas.Domain.Assets.AssetVersion", "RestoredFromVersion")
+                        .WithMany()
+                        .HasForeignKey("RestoredFromVersionId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("CodeAtlas.Domain.Users.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UpdatedBy")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Asset");
+
+                    b.Navigation("RestoredFromVersion");
                 });
 
             modelBuilder.Entity("CodeAtlas.Domain.Classification.AssetType", b =>

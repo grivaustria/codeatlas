@@ -18,6 +18,12 @@ public sealed class VersionsController(VersionService service) : ApiControllerBa
         return Paged(result.Page, result.Sort, result.Filters);
     }
 
+    // Anonymous (D-09): comparing two Public versions shows only what reading them already shows.
+    [HttpGet("compare")]
+    [AllowAnonymous]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<VersionDiffEntryDto>>>> Compare(Guid uid, [FromQuery] CompareQuery query, CancellationToken cancellationToken) =>
+        Envelope(await service.CompareAsync(uid, query, cancellationToken));
+
     // Anonymous (D-09): source, docs and examples of Public assets are the point of the public library.
     [HttpGet("{version}")]
     [AllowAnonymous]
@@ -27,4 +33,9 @@ public sealed class VersionsController(VersionService service) : ApiControllerBa
     [HttpPost]
     public async Task<ActionResult<ApiResponse<VersionDetailDto>>> Create(Guid uid, VersionInput body, CancellationToken cancellationToken) =>
         Created(await service.CreateAsync(uid, body, cancellationToken));
+
+    /// <summary>Restores a version as a new current one (D-41).</summary>
+    [HttpPost("{version}/restore")]
+    public async Task<ActionResult<ApiResponse<VersionDetailDto>>> Restore(Guid uid, string version, RestoreInput body, CancellationToken cancellationToken) =>
+        Created(await service.RestoreAsync(uid, version, body, cancellationToken));
 }
