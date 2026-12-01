@@ -11,6 +11,7 @@ import {
 } from 'react';
 import type { PanelImperativeHandle } from 'react-resizable-panels';
 import { useStore } from 'zustand';
+import type { VersionProperty } from '@/api/versions';
 import type { Workspace, WorkspaceSaveInput, WorkspaceSessionInput } from '@/api/workspaces';
 import { LoadingState } from '@/components/shared/state-views';
 import type { PreviewTemplate } from '@/components/preview/preview-files';
@@ -78,6 +79,8 @@ export type WorkspaceEditorProps = {
   onTemplateChange: (template: PreviewTemplate | null) => Promise<unknown>;
   /** The preview frame; defaults to the lazy Sandpack frame (tests pass a plain one). */
   previewFrame?: ComponentType<PreviewFrameProps>;
+  /** The base version's properties: controls in the preview's Props panel (D-33). */
+  properties?: VersionProperty[];
 };
 
 /** Preview errors and blocked packages as problems, next to the editor's diagnostics. */
@@ -111,6 +114,7 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
     banner,
     surface: Surface = MonacoSurface,
     previewFrame,
+    properties,
   } = props;
   const [store] = useState(() => createWorkspaceStore(workspace));
   const layout = useStore(store, (s) => s.layout);
@@ -297,6 +301,7 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
                 <EditorPreview
                   runKey={runKey}
                   ranFiles={ranFiles}
+                  properties={properties}
                   frame={previewFrame}
                   onConsole={setConsoleLines}
                   onStatus={setStatus}
