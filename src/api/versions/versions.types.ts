@@ -110,3 +110,6 @@ export type VersionInput = {
 };
 
 export type VersionListParams = PagedParams;
+
+/** Restore a version as a new current one (D-41); the description is required (D-40). */
+export type RestoreInput = { bump: Bump; changeDescription: string };

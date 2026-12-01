@@ -165,7 +165,15 @@ function AssetContent({
   const active = tab === 'tests' && tests.length === 0 ? 'overview' : tab;
 
   const panel = () => {
-    if (active === 'history') return <HistoryTab assetUid={asset.uid} />;
+    if (active === 'history')
+      return (
+        <HistoryTab
+          assetUid={asset.uid}
+          slug={asset.slug}
+          currentVersion={asset.currentVersion}
+          canRestore={signedIn}
+        />
+      );
     if (active === 'overview') return <OverviewPanel asset={asset} version={version.data} />;
     if (!asset.currentVersion) return <EmptyState title="No versions yet" />;
     if (version.isPending) return <LoadingState />;
