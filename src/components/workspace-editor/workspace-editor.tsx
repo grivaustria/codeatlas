@@ -11,8 +11,14 @@ import {
 } from 'react';
 import type { PanelImperativeHandle } from 'react-resizable-panels';
 import { useStore } from 'zustand';
-import type { VersionProperty } from '@/api/versions';
-import type { Workspace, WorkspaceSaveInput, WorkspaceSessionInput } from '@/api/workspaces';
+import type { VersionDetail, VersionProperty } from '@/api/versions';
+import type {
+  Workspace,
+  WorkspaceSaveInput,
+  WorkspaceSessionInput,
+  WorkspaceVersionInput,
+} from '@/api/workspaces';
+import { SaveVersionDialog } from '@/components/shared/save-version-dialog';
 import { LoadingState } from '@/components/shared/state-views';
 import type { PreviewTemplate } from '@/components/preview/preview-files';
 import type {
@@ -68,6 +74,8 @@ export type WorkspaceEditorProps = {
   onSave: (input: WorkspaceSaveInput) => Promise<Workspace>;
   /** UI state, already debounced here (D-21). */
   onSessionChange: (input: WorkspaceSessionInput) => void;
+  /** Creates a version from the saved drafts (D-38); absent for scratch projects. */
+  onCreateVersion?: (input: WorkspaceVersionInput) => Promise<VersionDetail>;
   /** Discards the drafts on the server; resolves with the fresh workspace. Absent for scratch (no Reset). */
   onReset?: () => Promise<Workspace>;
   onDirtyChange?: (dirty: boolean) => void;
@@ -175,18 +183,30 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
     };
   }, [store]);
 
+  /** Saves the drafts; resolves true when nothing is left unsaved. */
   const save = useCallback(async () => {
     const state = store.getState();
-    if (saving || !isWorkspaceDirty(state)) return;
+    if (!isWorkspaceDirty(state)) return true;
+    if (saving) return false;
     setSaving(true);
     try {
       store.getState().markSaved(await callbacks.current.onSave(toSaveInput(state)));
+      return true;
     } catch {
       // The caller shows the error (banner); the buffers stay dirty.
+      return false;
     } finally {
       setSaving(false);
     }
   }, [store, saving]);
+
+  const [versionOpen, setVersionOpen] = useState(false);
+  const [createdVersion, setCreatedVersion] = useState<string | null>(null);
+  // Create version works on the saved drafts (D-38): save first, then ask for the bump and description.
+  const startVersion = useCallback(async () => {
+    if (!callbacks.current.onCreateVersion) return;
+    if (await save()) setVersionOpen(true);
+  }, [save]);
 
   const reset = useCallback(async () => {
     const onReset = callbacks.current.onReset;
@@ -215,8 +235,9 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
       format: () => commands?.format(),
       quickOpen: () => setQuickOpen(true),
       run,
+      createVersion: () => void startVersion(),
     }),
-    [save, commands, run]
+    [save, commands, run, startVersion]
   );
   const problems = [...diagnostics, ...previewProblems(previewError, blocked)];
   const revealProblem = (d: Diagnostic) => {
@@ -244,6 +265,11 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
         onKeyDown={onKeyDown}
       >
         {banner}
+        {createdVersion ? (
+          <p role="status" className="bg-muted border-b px-3 py-1.5 text-sm">
+            Version {createdVersion} created. Saved versions never change.
+          </p>
+        ) : null}
         <EditorToolbar
           dirty={dirty}
           saving={saving}
@@ -252,6 +278,7 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
           onSave={() => void save()}
           onTogglePanel={togglePanel}
           onReset={workspace.kind === 'scratch' ? undefined : () => void reset()}
+          onCreateVersion={props.onCreateVersion ? () => void startVersion() : undefined}
           baseVersion={workspace.baseVersion}
           onRun={run}
           onTemplateChange={changeTemplate}
@@ -329,6 +356,23 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
         </ResizablePanelGroup>
         <QuickOpenDialog open={quickOpen} onOpenChange={setQuickOpen} />
       </div>
+      {props.onCreateVersion ? (
+        <SaveVersionDialog
+          open={versionOpen}
+          onOpenChange={setVersionOpen}
+          baseVersion={workspace.baseVersion}
+          title="Create a version"
+          intro="Your saved files become the next version; documentation, examples, dependencies and properties carry over from the current one."
+          confirmLabel="Create version"
+          onSubmit={(choice) =>
+            callbacks.current.onCreateVersion!({ ...choice, revision: store.getState().revision })
+          }
+          onSaved={(version) => {
+            setVersionOpen(false);
+            setCreatedVersion(version.version);
+          }}
+        />
+      ) : null}
     </WorkspaceStoreContext.Provider>
   );
 }

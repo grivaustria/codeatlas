@@ -1,7 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { assetKeys } from '../assets/assets.keys';
+import { dashboardKeys } from '../dashboard/dashboard.keys';
+import { versionKeys } from '../versions/versions.keys';
 import {
   createScratch,
+  createWorkspaceVersion,
   promoteScratch,
   renameScratch,
   resetWorkspace,
@@ -17,6 +20,7 @@ import type {
   Workspace,
   WorkspaceSaveInput,
   WorkspaceSessionInput,
+  WorkspaceVersionInput,
 } from './workspaces.types';
 
 function useStoreWorkspace() {
@@ -106,6 +110,25 @@ export function usePromoteScratch() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: workspaceKeys.all }),
         queryClient.invalidateQueries({ queryKey: assetKeys.all }),
+      ]),
+  });
+}
+
+/**
+ * Saves the drafts as the asset's next version (D-38). The workspace is refetched so the editor sees its new
+ * base version; histories and asset metadata change too.
+ */
+export function useCreateWorkspaceVersion() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ uid, input }: { uid: string; input: WorkspaceVersionInput }) =>
+      createWorkspaceVersion(uid, input),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: workspaceKeys.all }),
+        queryClient.invalidateQueries({ queryKey: versionKeys.all }),
+        queryClient.invalidateQueries({ queryKey: assetKeys.all }),
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
       ]),
   });
 }
