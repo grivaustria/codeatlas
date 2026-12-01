@@ -39,6 +39,11 @@ export const ENDPOINTS = {
     files: (uid: string) => `/api/workspaces/${uid}/files`,
     session: (uid: string) => `/api/workspaces/${uid}/session`,
     reset: (uid: string) => `/api/workspaces/${uid}/reset`,
+    template: (uid: string) => `/api/workspaces/${uid}/template`,
+  },
+  previewDependencies: {
+    list: '/api/preview-dependencies',
+    item: (uid: string) => `/api/preview-dependencies/${uid}`,
   },
   search: '/api/search',
   dashboard: { summary: '/api/dashboard/summary' },
