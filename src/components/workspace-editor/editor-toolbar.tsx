@@ -11,6 +11,7 @@ import {
   Settings,
   Undo2,
   WandSparkles,
+  GitCommitVertical,
 } from 'lucide-react';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import {
@@ -46,6 +47,8 @@ type EditorToolbarProps = {
   onTogglePanel: (panel: PanelId) => void;
   /** Absent for scratch projects, which have no version to reset to. */
   onReset?: () => void;
+  /** Save, then create a version (Ctrl+Shift+S); absent for scratch projects (D-38). */
+  onCreateVersion?: () => void;
   baseVersion: string | null;
   onRun: () => void;
   /** null = infer the template from the files. */
@@ -72,7 +75,7 @@ function Group({ children, label }: { children: ReactNode; label: string }) {
   );
 }
 
-/** Save, Run (Ctrl+Enter), preview template, Format, Undo/Redo, Find, panel toggles, Download, Reset and settings (FR-EDIT-03). */
+/** Save, Create version (Ctrl+Shift+S), Run (Ctrl+Enter), preview template, Format, Undo/Redo, Find, panel toggles, Download, Reset and settings (FR-EDIT-03). */
 export function EditorToolbar(props: EditorToolbarProps) {
   const { dirty, saving, commands, panels, onSave, onTogglePanel, onReset, baseVersion } = props;
   const { onRun, onTemplateChange } = props;
@@ -99,6 +102,18 @@ export function EditorToolbar(props: EditorToolbarProps) {
           <Save aria-hidden />
           {saving ? 'Saving…' : 'Save'}
         </Button>
+        {props.onCreateVersion ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={props.onCreateVersion}
+            disabled={saving}
+            title="Save, then create a version (Ctrl+Shift+S)"
+          >
+            <GitCommitVertical aria-hidden />
+            Create version…
+          </Button>
+        ) : null}
         <Button size="sm" variant="outline" onClick={onRun} title="Run the preview (Ctrl+Enter)">
           <Play aria-hidden />
           Run

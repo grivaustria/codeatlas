@@ -100,6 +100,9 @@ export function MonacoPane({ onReady, onDiagnostics, shortcuts }: EditorSurfaceP
     editorRef.current = editor;
     const { KeyMod, KeyCode } = monaco;
     editor.addCommand(KeyMod.CtrlCmd | KeyCode.KeyS, () => handlers.current.shortcuts.save());
+    editor.addCommand(KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyS, () =>
+      handlers.current.shortcuts.createVersion()
+    );
     editor.addCommand(KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyF, () =>
       handlers.current.shortcuts.format()
     );

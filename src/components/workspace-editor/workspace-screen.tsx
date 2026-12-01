@@ -2,6 +2,7 @@ import { useBlocker } from '@tanstack/react-router';
 import { Info } from 'lucide-react';
 import { useRef, type ReactNode } from 'react';
 import {
+  useCreateWorkspaceVersion,
   useResetWorkspace,
   useSaveWorkspaceFiles,
   useSaveWorkspaceSession,
@@ -35,6 +36,7 @@ export function WorkspaceScreen(props: WorkspaceScreenProps) {
   const saveSession = useSaveWorkspaceSession();
   const reset = useResetWorkspace();
   const setTemplate = useSetWorkspaceTemplate();
+  const createVersion = useCreateWorkspaceVersion();
   const dirty = useRef(false);
 
   useBlocker({
@@ -90,6 +92,11 @@ export function WorkspaceScreen(props: WorkspaceScreenProps) {
           onSave={(input) => saveFiles.mutateAsync({ uid: workspace.uid, input })}
           onSessionChange={(input) => saveSession.mutate({ uid: workspace.uid, input })}
           onReset={workspace.kind === 'asset' ? () => reset.mutateAsync(workspace.uid) : undefined}
+          onCreateVersion={
+            workspace.kind === 'asset'
+              ? (input) => createVersion.mutateAsync({ uid: workspace.uid, input })
+              : undefined
+          }
           onDirtyChange={(value) => {
             dirty.current = value;
             onDirtyChange?.(value);
