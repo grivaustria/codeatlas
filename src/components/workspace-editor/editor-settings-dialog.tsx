@@ -69,6 +69,14 @@ export function EditorSettingsDialog({ open, onOpenChange }: EditorSettingsDialo
             checked={settings.minimap}
             onChange={(event) => setSettings({ minimap: event.target.checked })}
           />
+          <Label htmlFor="editor-auto-refresh">Refresh the preview on every edit</Label>
+          <input
+            id="editor-auto-refresh"
+            type="checkbox"
+            className="size-4"
+            checked={settings.autoRefresh}
+            onChange={(event) => setSettings({ autoRefresh: event.target.checked })}
+          />
         </div>
       </DialogContent>
     </Dialog>

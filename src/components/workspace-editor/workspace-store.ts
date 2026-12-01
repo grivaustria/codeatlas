@@ -51,6 +51,8 @@ export type WorkspaceState = {
   activePath: string | null;
   layout: WorkspaceLayout;
   settings: EditorSettings;
+  /** The preview template the owner chose (D-26); null = inferred from the files. */
+  template: Workspace['template'];
   load: (workspace: Workspace) => void;
   markSaved: (workspace: Workspace) => void;
   setContent: (path: string, content: string) => void;
@@ -62,6 +64,7 @@ export type WorkspaceState = {
   closeTab: (path: string) => void;
   setLayout: (layout: WorkspaceLayout) => void;
   setSettings: (settings: Partial<EditorSettings>) => void;
+  setTemplate: (template: Workspace['template']) => void;
 };
 
 type Data = Pick<WorkspaceState, 'files' | 'folders' | 'openTabs' | 'activePath'>;
@@ -104,8 +107,10 @@ export function createWorkspaceStore(workspace: Workspace) {
       ...fromServer(workspace),
       layout: workspace.session?.layout ?? {},
       settings: normalizeSettings(workspace.settings),
+      template: workspace.template,
 
-      load: (w) => set({ ...fromServer(w), settings: normalizeSettings(w.settings) }),
+      load: (w) =>
+        set({ ...fromServer(w), settings: normalizeSettings(w.settings), template: w.template }),
 
       // Buffers stay as they are: edits typed while the save was running remain dirty.
       markSaved: (w) =>
@@ -184,6 +189,8 @@ export function createWorkspaceStore(workspace: Workspace) {
         }),
 
       setLayout: (layout) => set((s) => ({ layout: { ...s.layout, ...layout } })),
+
+      setTemplate: (template) => set({ template }),
 
       setSettings: (settings) =>
         set((s) => ({ settings: normalizeSettings({ ...s.settings, ...settings }) })),
