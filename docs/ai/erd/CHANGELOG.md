@@ -6,7 +6,7 @@ The only record of ERD versions, authors and dates. Rules and the update procedu
 
 | Module | Version | Since set |
 |---|---|---|
-| `codeatlas.md` | v2.2 | 4 |
+| `codeatlas.md` | v2.3 | 5 |
 
 ## Set 1 — 2026-11-30 20:30 +08:00 — repo owner — source rev `docs/specs/srs.md` (2026-11-30)
 
@@ -35,5 +35,13 @@ Unchanged modules: none (single module). Plans citing v2.0: none.
 | `codeatlas.md` | v2.1 → v2.2 | New table `PreviewDependency` (D-28); `EditorWorkspace.Template` values fixed to react-ts, vanilla-ts, static (D-26) | MINOR (additive) |
 
 Unchanged modules: none (single module). Plans citing v2.1: none.
+
+## Set 5 — 2026-12-01 23:00 +08:00 — repo owner — source rev Phase 5 (migration `AddAssetProperties`)
+
+| Module | From → To | Change | Type |
+|---|---|---|---|
+| `codeatlas.md` | v2.2 → v2.3 | `AssetProperty` built (D-31, D-32: columns, jsonb on Postgres only, cascade); `EditorWorkspace.Kind` scratch in use (D-35, D-36), no column change | MINOR (additive) |
+
+Unchanged modules: none (single module). Plans citing v2.2: none.
 
 ## Checks

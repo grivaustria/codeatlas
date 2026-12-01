@@ -25,9 +25,9 @@ The brief suggested `src/features/<feature>/`. CodeAtlas keeps the harness layou
 | `assets` | `assets` (list per type: components, utilities, hooks, snippets), `assets/detail` | 1 (metadata) → 2 |
 | `asset-types`, `technologies`, `categories` | `settings/asset-types`, `settings/technologies`, `categories` | 1 |
 | `tags`, `versions`, `search` (and `assets` extended: tags, favorite, view) | `tags`, `documentation`, `assets/detail` (tabs), `assets/content` (editor + save-version dialog), Ctrl+K | 2 (compare/restore UI: 6) |
-| `workspaces` (open, save drafts, session, reset) | `assets/workspace` (route `/assets/$slug/workspace`, opened from asset detail); Scratch reuses the editor in Phase 5 | 3 |
+| `workspaces` (open, save drafts, session, reset; scratch list, create, rename, archive/restore, promote) | `assets/workspace` (route `/assets/$slug/workspace`) and `scratch/workspace` (route `/scratch/$uid`) through the shared `WorkspaceScreen`; `scratch` (route `/scratch`) | 3, 5 |
 | `preview` (allow-list API; previews themselves call no API) | `components/preview/` (builder, bundler guard, lazy Sandpack frame, panel) in the editor's right panel and the asset Preview tab; Settings → Preview packages | 4–5 |
-| `scratch` | `scratch` | 5 |
+| (no API) `components/configuration/` | property kinds and values schema, `ConfigPanel`, viewports, export; used by the asset Preview tab and the editor's Props panel; Edit content → Properties | 5 |
 | `execution` | editor bottom panel | 7 |
 
 ## 3. State
