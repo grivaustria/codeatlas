@@ -104,8 +104,21 @@ The planned `GET/PUT /assets/{uid}/versions/{version}/properties` was replaced b
 | POST | `/workspaces/{uid}/versions` | owner | `{ revision, bump, changeDescription }` | 201 `VersionDetail`: the saved drafts plus the base version's docs, examples, dependencies and properties (D-38); 409 stale revision or a newer current version (Reset first); 400 unchanged, scratch workspace or no description |
 | GET | `/assets/{uid}/versions`, `/assets/{uid}/versions/{version}` (extended) | anon (Public) / owner | | items and details carry `restoredFrom` (a version or null) |
 
+## Phase 7a — Import and export
+
+| Method | Path | Auth | Body / query | Returns |
+|---|---|---|---|---|
+| POST | `/imports/preview` | owner | multipart `files` (one ZIP, one `codeatlas.json`, or up to 50 source files; 10 MB) | `{ candidates: [{ index, fingerprint, name, summary, typeCode, technologyCode, categoryUid, categoryName, visibility, tags, suggestedSlug, slugTaken, files: [{ path, language, sizeBytes }], docSections, exampleCount, dependencyCount, propertyCount, warnings, errors }], warnings }`; writes nothing (D-43); 400 rejected archive (D-45); 413 `REQUEST_TOO_LARGE` / `FILE_TOO_LARGE` |
+| POST | `/imports` | owner | multipart `files` (the same upload) + `choices` = JSON `{ items: [{ index, fingerprint, name, summary, typeCode, technologyCode, categoryUid, visibility }] }` | 201 `{ assets: [{ uid, slug, name, version }] }`, each at 1.0.0 "Imported", all or none; 409 the upload differs from the preview (fingerprint); 400 invalid choice or candidate with errors |
+| GET | `/assets/{uid}/versions/{version}/export` | anon (Public) / owner | `part=all` (default) or `docs` | `application/zip`: `codeatlas.json` + `files/…` + `docs/<section>.md` (D-46), or the docs only; 404 hidden asset or unknown version |
+| GET | `/workspaces/{uid}/export` | owner | | `application/zip` of the saved files (unsaved drafts are not included) |
+| POST | `/exports/assets` | owner | `{ uids: [1..100] }` | `application/zip`, one `<slug>/` folder per asset's current version |
+
+Manifest `codeatlas.json`: `{ format: "codeatlas-asset", formatVersion: 1, name, summary, type, technology, category, visibility, tags[], version, dependencies[{ kind, packageName, versionRange, assetSlug }], properties[], examples[], docs[]?, files[]? }`. Asset dependencies travel by slug and are dropped with a warning when the slug does not exist in the importing library. Downloads use `apiDownload` (`src/api/client.ts`, D-51).
+
 ## Later phases (planned contract)
 
 | Phase | Endpoints |
 |---|---|
-| 7 | `/execution/jobs` (POST enqueue), `/execution/jobs/{uid}` (GET status + result); `/import/files`, `/import/zip`, `/import/json` (multipart, validated); `/export/assets/{uid}`, `/export/collections` (ZIP/JSON) |
+| 7b | `POST /workspaces/{uid}/runs`, `POST /assets/{uid}/versions/{v}/runs`, `GET /runs/{uid}`, `POST /runs/{uid}/cancel` (D-47) |
+| 7c | `GET /assets/{uid}/versions/{v}/npm-package` (D-50) |

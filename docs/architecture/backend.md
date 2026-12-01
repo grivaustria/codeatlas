@@ -33,7 +33,7 @@ Feature folders (Application/Features): `Auth`, `AssetTypes`, `Technologies`, `C
 
 ## 4. Storage of code
 
-Source files are rows (`AssetFile.Content`, `WorkspaceFile.Content`), not blobs: they are small, need diffing and search, and must version atomically with their asset. Uploaded binaries (images for docs, ZIP imports) go through `IFileStorage` (Phase 7). Code is data: never compiled, evaluated or executed by the API (D-06).
+Source files are rows (`AssetFile.Content`, `WorkspaceFile.Content`), not blobs: they are small, need diffing and search, and must version atomically with their asset. Imports are stateless (D-43): uploads are read in memory and never stored; binary uploads (images for docs) would go through `IFileStorage` when a feature needs them. Code is data: never compiled, evaluated or executed by the API (D-06).
 
 ## 5. Execution (Phase 7)
 

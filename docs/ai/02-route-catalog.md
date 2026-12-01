@@ -1,6 +1,6 @@
 # Route catalog / UI screen inventory
 
-> Owner: repo owner. Measured on 2026-12-01 (Phase 6). Routes are declared only in `src/routes/router.tsx`; sidebar entries in `src/layouts/nav-items.ts`. Every data screen renders loading, empty, error and success states.
+> Owner: repo owner. Measured on 2026-12-01 (Phase 7a). Routes are declared only in `src/routes/router.tsx`; sidebar entries in `src/layouts/nav-items.ts`. Every data screen renders loading, empty, error and success states.
 
 | Route | Screen | Access | Main parts | Phase |
 |---|---|---|---|---|
@@ -18,6 +18,7 @@
 | `/tags` | Tags | owner | search, paged list with asset counts, create/rename dialog, archive/restore, show archived | 2 |
 | `/documentation?asset=` | Documentation | anon (Public) / owner | searchable, paged list of assets with docs; the selected asset's docs rendered; link to the asset | 2 |
 | `/assets/$slug/workspace` | Editor (asset drafts) | owner | lazy `WorkspaceEditor`: explorer (create/rename/delete files and folders, keyboard tree), Monaco tabs with unsaved dots, live preview of the buffers (viewport presets, Props panel from the base version's properties, template select, auto refresh setting, starter entry file), Problems | Console tabs with a preview status chip, toolbar (Save, Create version… (Ctrl+Shift+S: saves, then bump and required description; asset workspaces only), Run (Ctrl+Enter), Format, Undo/Redo, Find, panel toggles, Download active file, Reset, settings), Ctrl+S / Ctrl+Shift+F / Ctrl+P / Ctrl+Enter; tabs, active file, layout and settings restored from the server; stale-version and save-conflict notices; unsaved-changes guard | 3–6 |
+| `/import` | Import | owner | file picker / drop zone (ZIP, `codeatlas.json` or source files) → Preview import → one card per candidate (include checkbox, name, summary, type, technology, category, visibility; files, docs, warnings, errors) → Import N assets → links to the new assets; sidebar item and dashboard quick action | 7 |
 | `/scratch` | Scratch Workspace | owner | scratch projects list (name, template, files, updated; show archived), New scratch project dialog (name, template, starter file), rename, archive/restore, Promote to asset dialog (asset fields) | 5 |
 | `/scratch/$uid` | Editor (scratch project) | owner | the shared editor (same panels, preview and viewports as the asset editor; no Reset), Promote to asset in the header (asks to save first) | 5 |
 | (dialog) Ctrl+K | Command palette | anon / owner | `/search` across names, summaries, tags and docs (the hint shows where it matched), navigation commands | 2 |
