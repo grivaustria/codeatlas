@@ -5,6 +5,7 @@ import {
   buildPreview,
   findEntry,
   GENERATED_ENTRY,
+  GENERATED_PROPS,
   inferTemplate,
 } from '@/components/preview/preview-files';
 
@@ -91,15 +92,28 @@ describe('preview builder', () => {
     expect(setup.blocked).toEqual(['lodash']);
   });
 
-  it('holds only the given files plus the generated entry (isolation, D-30)', () => {
+  it('holds only the given files plus the generated entry and props (isolation, D-30)', () => {
     const sources = { 'src/App.tsx': 'export default () => null;', 'src/a.css': '.a{}' };
-    const setup = buildPreview(sources, 'react-ts', allowList);
+    const setup = buildPreview(sources, 'react-ts', allowList, { title: 'Hi' });
     expect(Object.keys(setup.files).sort()).toEqual([
       GENERATED_ENTRY,
+      GENERATED_PROPS,
       '/src/App.tsx',
       '/src/a.css',
     ]);
     expect(JSON.stringify(setup)).not.toMatch(/token|localStorage|sessionStorage/i);
+  });
+
+  it('passes configuration values to the React preview as JSON data (D-33)', () => {
+    const sources = { 'preview.tsx': 'export default (p: { title: string }) => p.title;' };
+    const setup = buildPreview(sources, 'react-ts', allowList, { title: 'Hi', count: 2 });
+    expect(JSON.parse(setup.files[GENERATED_PROPS])).toEqual({ title: 'Hi', count: 2 });
+    expect(setup.files[GENERATED_ENTRY]).toContain("import props from './props.json';");
+    expect(setup.files[GENERATED_ENTRY]).toContain('<Preview {...props} />');
+    expect(buildPreview(sources, 'react-ts', allowList).files[GENERATED_PROPS]).toBe('{}');
+    expect(
+      buildPreview({ 'index.ts': '' }, 'vanilla-ts', allowList, { a: 1 }).files[GENERATED_PROPS]
+    ).toBeUndefined();
   });
 
   it('reports a missing entry and leaves static previews without packages', () => {

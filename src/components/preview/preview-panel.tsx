@@ -27,6 +27,10 @@ export type PreviewPanelProps = {
   sources: Record<string, string>;
   template: PreviewTemplate;
   runKey: number;
+  /** Configuration values passed to the React preview as props (D-33). */
+  props?: Record<string, unknown>;
+  /** Frame width in px for a viewport preset; null or undefined = the panel's width (D-34). */
+  width?: number | null;
   /** When given, a missing entry offers "Create preview file". */
   onCreateEntry?: (path: string, content: string) => void;
   onConsole?: (lines: ConsoleLine[]) => void;
@@ -41,6 +45,7 @@ export type PreviewPanelProps = {
 /** A live preview of `sources` in a separate-origin frame (FR-RUN-01/02, D-25…D-30). */
 export function PreviewPanel(props: PreviewPanelProps) {
   const { sources, template, runKey, onCreateEntry, frame: Frame = DefaultFrame } = props;
+  const { props: values, width } = props;
   const needsPackages = template !== 'static';
   const allowList = usePreviewDependencies(needsPackages ? template : undefined, needsPackages);
   const bundler = resolveBundler(import.meta.env.VITE_SANDPACK_BUNDLER_URL, window.location.origin);
@@ -49,9 +54,10 @@ export function PreviewPanel(props: PreviewPanelProps) {
       buildPreview(
         sources,
         template,
-        (allowList.data ?? []).filter((d) => d.isActive)
+        (allowList.data ?? []).filter((d) => d.isActive),
+        values
       ),
-    [sources, template, allowList.data]
+    [sources, template, allowList.data, values]
   );
   const callbacks = useRef(props);
   // Stable for the frame's lifetime: a frame may report from effects keyed on these handlers.
@@ -122,15 +128,21 @@ export function PreviewPanel(props: PreviewPanelProps) {
           add them in Settings → Preview packages.
         </p>
       ) : null}
-      <div className="min-h-0 flex-1">
-        <Frame
-          setup={setup}
-          bundlerURL={bundler.url}
-          runKey={runKey}
-          onConsole={onConsole}
-          onStatus={onStatus}
-          onError={onError}
-        />
+      <div className="min-h-0 flex-1 overflow-x-auto">
+        <div
+          data-testid="preview-viewport"
+          className="mx-auto h-full"
+          style={width ? { width: `${width}px` } : undefined}
+        >
+          <Frame
+            setup={setup}
+            bundlerURL={bundler.url}
+            runKey={runKey}
+            onConsole={onConsole}
+            onStatus={onStatus}
+            onError={onError}
+          />
+        </div>
       </div>
     </div>
   );
