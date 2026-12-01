@@ -1,0 +1,31 @@
+import { useCallback, type KeyboardEvent } from 'react';
+import type { ShortcutHandlers } from './editor-surface';
+
+function combo(event: KeyboardEvent): string {
+  const mod = event.ctrlKey || event.metaKey ? 'Mod+' : '';
+  const shift = event.shiftKey ? 'Shift+' : '';
+  return `${mod}${shift}${event.key.length === 1 ? event.key.toUpperCase() : event.key}`;
+}
+
+/**
+ * Editor shortcuts while focus is anywhere inside the editor (FR-EDIT-03). Monaco forwards the same
+ * keys itself when it has focus. Ctrl+Enter is reserved for Run (Phase 4) and does nothing yet.
+ */
+export function useEditorShortcuts(handlers: ShortcutHandlers) {
+  return useCallback(
+    (event: KeyboardEvent) => {
+      const actions: Record<string, () => void> = {
+        'Mod+S': handlers.save,
+        'Mod+Shift+F': handlers.format,
+        'Mod+P': handlers.quickOpen,
+        'Mod+Enter': () => undefined,
+      };
+      const action = actions[combo(event)];
+      if (action) {
+        event.preventDefault();
+        action();
+      }
+    },
+    [handlers]
+  );
+}
