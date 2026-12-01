@@ -178,6 +178,29 @@ const categoriesRoute = createRoute({
   component: lazyRouteComponent(() => import('@/pages/categories'), 'CategoriesPage'),
 });
 
+const DocumentationLazy = lazyRouteComponent(
+  () => import('@/pages/documentation'),
+  'DocumentationPage'
+);
+
+const documentationRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/documentation',
+  validateSearch: (search: Record<string, unknown>): { asset?: string } => ({
+    asset: text(search.asset),
+  }),
+  component: function DocumentationRoute() {
+    const { asset } = documentationRoute.useSearch();
+    const navigate = documentationRoute.useNavigate();
+    return (
+      <DocumentationLazy
+        asset={asset}
+        onSelect={(slug: string) => navigate({ search: { asset: slug } })}
+      />
+    );
+  },
+});
+
 const tagsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/tags',
@@ -202,6 +225,7 @@ const routeTree = rootRoute.addChildren([
   editAssetRoute,
   assetContentRoute,
   categoriesRoute,
+  documentationRoute,
   tagsRoute,
   settingsRoute,
 ]);

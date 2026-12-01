@@ -1,7 +1,8 @@
 import { useNavigate } from '@tanstack/react-router';
 import { FileCode2, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useAssets } from '@/api/assets';
+import { useSearch } from '@/api/search';
+import type { SearchMatch } from '@/api/search';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { NAV_ITEMS } from '@/layouts/nav-items';
@@ -16,7 +17,14 @@ type Command = {
   params?: Record<string, string>;
 };
 
-/** Ctrl+K / ⌘K: jump to a page or search assets by name and summary. */
+const MATCH_HINT: Record<SearchMatch, string> = {
+  name: '',
+  summary: ' · summary',
+  tag: ' · tag',
+  docs: ' · docs',
+};
+
+/** Ctrl+K / ⌘K: jump to a page or search assets by name, summary, tag and documentation (FR-NAV-02). */
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [term, setTerm] = useState('');
@@ -24,7 +32,7 @@ export function CommandPalette() {
   const navigate = useNavigate();
   const signedIn = useIsSignedIn();
   const debounced = useDebouncedValue(term.trim(), 200);
-  const assets = useAssets({ search: debounced, pageSize: 8 }, open && debounced.length >= 2);
+  const hits = useSearch(debounced, open && debounced.length >= 2);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -42,18 +50,18 @@ export function CommandPalette() {
     const pages = NAV_ITEMS.filter((i) => !i.comingSoon && (!i.requiresAuth || signedIn))
       .filter((i) => i.label.toLowerCase().includes(lower))
       .map((i) => ({ id: `nav:${i.to}`, label: i.label, hint: 'Page', to: i.to }));
-    const found = debounced.length >= 2 ? (assets.data?.items ?? []) : [];
+    const found = debounced.length >= 2 ? (hits.data ?? []) : [];
     return [
-      ...found.map((a) => ({
-        id: a.uid,
-        label: a.name,
-        hint: a.type.name,
+      ...found.map(({ asset, matchedIn }) => ({
+        id: asset.uid,
+        label: asset.name,
+        hint: asset.type.name + MATCH_HINT[matchedIn],
         to: '/assets/$slug',
-        params: { slug: a.slug },
+        params: { slug: asset.slug },
       })),
       ...pages,
     ];
-  }, [term, debounced, assets.data, signedIn]);
+  }, [term, debounced, hits.data, signedIn]);
 
   const go = (command: Command | undefined) => {
     if (!command) return;
@@ -75,7 +83,7 @@ export function CommandPalette() {
             aria-expanded
             aria-controls="command-results"
             aria-label="Search assets and pages"
-            placeholder="Search assets or pages…"
+            placeholder="Search names, tags, docs or pages…"
             className="h-12 flex-1 bg-transparent text-sm outline-none"
             value={term}
             onChange={(e) => {

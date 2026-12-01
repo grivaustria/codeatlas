@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { classificationKeys } from '../classification/classification.keys';
 import { dashboardKeys } from '../dashboard/dashboard.keys';
+import { searchKeys } from '../search/search.keys';
 import { tagKeys } from '../tags/tags.keys';
 import {
   recordAssetView,
@@ -20,6 +21,7 @@ function useInvalidateLibrary() {
     // Category asset counts change with assets.
     queryClient.invalidateQueries({ queryKey: classificationKeys.kind('categories') });
     queryClient.invalidateQueries({ queryKey: tagKeys.all });
+    queryClient.invalidateQueries({ queryKey: searchKeys.all });
   };
 }
 

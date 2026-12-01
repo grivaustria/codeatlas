@@ -41,6 +41,8 @@ const summary = {
     },
   ],
   recentlyModified: [],
+  favorites: [],
+  frequentlyAccessed: [],
 };
 
 beforeEach(() => request.mockReset());
@@ -59,6 +61,21 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('link', { name: 'Data table' })).toBeInTheDocument();
     expect(screen.getByText('Nothing here yet')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Register asset/ })).not.toBeInTheDocument();
+  });
+
+  it('shows frequently accessed assets to everyone and favorites only to the owner', async () => {
+    const frequent = { ...summary, frequentlyAccessed: summary.recentlyAdded };
+    request.mockResolvedValue({ data: frequent, meta: { timestamp: '', requestId: 'r' } });
+    const { unmount } = renderWithQuery(<DashboardPage />);
+    expect(await screen.findByRole('heading', { name: 'Frequently accessed' })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Data table' })).toHaveLength(2);
+    expect(screen.queryByRole('heading', { name: 'Favorites' })).not.toBeInTheDocument();
+    unmount();
+
+    useAuthStore.getState().setAccessToken('token');
+    renderWithQuery(<DashboardPage />);
+    expect(await screen.findByRole('heading', { name: 'Favorites' })).toBeInTheDocument();
+    expect(screen.getByText('Star an asset on its page to keep it here.')).toBeInTheDocument();
   });
 
   it('offers registration to the signed-in owner', async () => {
