@@ -25,6 +25,11 @@ public class AssetVersion : AuditableEntity
 
     public string ChangeDescription { get; set; } = string.Empty;
 
+    /// <summary>Set when this version was created by restoring an older one (D-41).</summary>
+    public int? RestoredFromVersionId { get; set; }
+
+    public AssetVersion? RestoredFromVersion { get; set; }
+
     public ICollection<AssetFile> Files { get; set; } = [];
 
     public ICollection<AssetDocumentation> Documentation { get; set; } = [];
