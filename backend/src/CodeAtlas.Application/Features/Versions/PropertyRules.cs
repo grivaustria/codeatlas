@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using CodeAtlas.Application.Common.Text;
 using CodeAtlas.Domain.Assets;
 
 namespace CodeAtlas.Application.Features.Versions;
@@ -313,9 +314,10 @@ public static partial class PropertyRules
             ? o.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.String).Select(e => e.GetString()!).ToHashSet(StringComparer.Ordinal)
             : [];
 
-    private static string? Serialize(JsonElement? element) => element is { } e ? JsonSerializer.Serialize(e) : null;
+    // Canonical text: jsonb reorders keys, so stored and new values only compare equal in this form.
+    private static string? Serialize(JsonElement? element) => element is { } e ? CanonicalJson.Write(e) : null;
 
-    private static string? Compact(string? json) => Serialize(Element(json));
+    private static string? Compact(string? json) => CanonicalJson.Normalize(json);
 
     [GeneratedRegex("^[A-Za-z_$][A-Za-z0-9_$]{0,63}$")]
     private static partial Regex Identifier();
