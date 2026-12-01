@@ -24,7 +24,7 @@ The brief suggested `src/features/<feature>/`. CodeAtlas keeps the harness layou
 | `dashboard` | `dashboard` | 1 |
 | `assets` | `assets` (list per type: components, utilities, hooks, snippets), `assets/detail` | 1 (metadata) → 2 |
 | `asset-types`, `technologies`, `categories` | `settings/asset-types`, `settings/technologies`, `categories` | 1 |
-| `tags`, `documentation`, `versions` | `tags`, asset detail tabs | 2, 6 |
+| `tags`, `versions`, `search` (and `assets` extended: tags, favorite, view) | `tags`, `documentation`, `assets/detail` (tabs), `assets/content` (editor + save-version dialog), Ctrl+K | 2 (compare/restore UI: 6) |
 | `editor` (workspaces, files, sessions) | `editor/:workspaceUid`, embedded in asset detail | 3 |
 | `preview` (no API: Sandpack/iframe) | editor right panel, asset preview tab | 4–5 |
 | `scratch` | `scratch` | 5 |

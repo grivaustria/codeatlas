@@ -13,7 +13,7 @@ backend/
 └── tests/CodeAtlas.UnitTests, CodeAtlas.IntegrationTests
 ```
 
-Feature folders (Application/Features): `Auth`, `AssetTypes`, `Technologies`, `Categories`, `Assets`, `Dashboard` (Phase 1); `Tags`, `Versions`, `Documentation`, `Favorites` (Phase 2); `Workspaces` (Phase 3); `Execution` (Phase 7); `ImportExport` (Phase 7).
+Feature folders (Application/Features): `Auth`, `AssetTypes`, `Technologies`, `Categories`, `Assets`, `Dashboard` (Phase 1); `Tags`, `Versions` (snapshots incl. files, docs, examples, dependencies), `Search`, `Seeding` (content seeder, D-17) (Phase 2; favorites and view counts live in `Assets`); `Workspaces` (Phase 3); `Execution` (Phase 7); `ImportExport` (Phase 7).
 
 ## 2. Rules for features
 

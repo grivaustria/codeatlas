@@ -46,7 +46,7 @@ Design intent for the whole schema (all phases). The server code wins where they
 | | Slug | UQ (active) | varchar(80) | |
 | | Description | | varchar(500) | nullable |
 | | SortOrder | | int | |
-| Tag | TagId | PK | int | Phase 2 |
+| Tag | TagId | PK | int | Phase 2 (built: migration `AddTags`) |
 | | Name | | varchar(50) | |
 | | Slug | UQ (active) | varchar(50) | |
 
@@ -62,13 +62,13 @@ Design intent for the whole schema (all phases). The server code wins where they
 | | Slug | UQ (active) | varchar(140) | generated from Name, unique |
 | | Summary | | varchar(500) | |
 | | Visibility | | varchar(16) | `Private` \| `Public` |
-| | CurrentVersionId | FK | int | → AssetVersion, nullable (Phase 2) |
-| | ViewCount / LastViewedAt | | int / timestamptz | Phase 2 |
-| AssetTag | AssetTagId | PK | int | Phase 2; UQ (AssetId, TagId) |
+| | CurrentVersionId | FK | int | → AssetVersion, nullable, no action; always the latest version (D-13); set by a direct update on register |
+| | ViewCount / LastViewedAt | | int (default 0) / timestamptz | Phase 2; updated directly, not audited (D-12) |
+| AssetTag | AssetTagId | PK | int | Phase 2; UQ (AssetId, TagId); hard-deleted when unassigned |
 | | AssetId / TagId | FK | int | cascade / restrict |
-| AssetFavorite | AssetFavoriteId | PK | int | Phase 2; UQ (AssetId, AppUserId) |
-| | AssetId / AppUserId | FK | int | |
-| AssetVersion | AssetVersionId | PK | int | Phase 2; immutable once created |
+| AssetFavorite | AssetFavoriteId | PK | int | Phase 2; UQ (AssetId, AppUserId); hard-deleted when unfavorited |
+| | AssetId / AppUserId | FK | int | cascade / cascade |
+| AssetVersion | AssetVersionId | PK | int | Phase 2; immutable once created; index (AssetId, Major, Minor, Patch) |
 | | AssetId | FK | int | → Asset, cascade |
 | | Version | UQ (AssetId, Version) | varchar(32) | semver `1.2.3` |
 | | Major / Minor / Patch | | int | for ordering |
@@ -78,15 +78,15 @@ Design intent for the whole schema (all phases). The server code wins where they
 | | AssetVersionId | FK | int | cascade |
 | | Path | | varchar(260) | `src/data-table.tsx`; validated, no `..` |
 | | Language | | varchar(32) | |
-| | Content | | text | untrusted code, stored as data |
+| | Content | | text | untrusted code, stored as data; redacted in the audit log (SizeBytes and Sha256 stay) |
 | | SizeBytes / Sha256 | | int / char(64) | |
 | AssetDocumentation | AssetDocumentationId | PK | int | Phase 2; UQ (AssetVersionId, Section) |
-| | Section | | varchar(32) | overview, purpose, installation, dependencies, configuration, usage, examples, limitations, changelog |
-| | Markdown | | text | sanitized when rendered |
+| | Section | | varchar(32) | overview, purpose, installation, dependencies, configuration, usage, api, examples, edgeCases, limitations, changelog (D-14) |
+| | Markdown | | text | sanitized when rendered; redacted in the audit log |
 | AssetExample | AssetExampleId | PK | int | Phase 2 |
 | | AssetVersionId | FK | int | |
-| | Title, Description, Code | | | |
-| | InputJson / ExpectedOutputJson | | jsonb | helper input/output examples |
+| | Title, Description, SampleCode | | varchar(120), varchar(1000), text | `SampleCode` (not `Code`: the audit redaction set is keyed by property name, and `Code` is a classification column) |
+| | InputJson / ExpectedOutputJson | | jsonb (text on SQLite) | helper input/output examples, compacted, never evaluated |
 | | SortOrder | | int | |
 | AssetProperty | AssetPropertyId | PK | int | Phase 5; UQ (AssetVersionId, Name) |
 | | Name, Label | | varchar(64) | |
@@ -94,7 +94,7 @@ Design intent for the whole schema (all phases). The server code wins where they
 | | SchemaJson | | jsonb | options, min/max, item schema, … |
 | | DefaultValueJson | | jsonb | |
 | | IsRequired / SortOrder | | bool / int | |
-| AssetDependency | AssetDependencyId | PK | int | Phase 2 |
+| AssetDependency | AssetDependencyId | PK | int | Phase 2; index (AssetVersionId) |
 | | AssetVersionId | FK | int | |
 | | Kind | | varchar(16) | npm, nuget, asset |
 | | PackageName / VersionRange | | varchar(214) / varchar(64) | npm/nuget |
