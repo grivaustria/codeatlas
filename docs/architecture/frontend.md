@@ -24,7 +24,7 @@ The brief suggested `src/features/<feature>/`. CodeAtlas keeps the harness layou
 | `dashboard` | `dashboard` | 1 |
 | `assets` | `assets` (list per type: components, utilities, hooks, snippets), `assets/detail` | 1 (metadata) → 2 |
 | `asset-types`, `technologies`, `categories` | `settings/asset-types`, `settings/technologies`, `categories` | 1 |
-| `tags`, `versions`, `search` (and `assets` extended: tags, favorite, view) | `tags`, `documentation`, `assets/detail` (tabs), `assets/content` (editor + save-version dialog), Ctrl+K | 2 (compare/restore UI: 6) |
+| `tags`, `versions`, `search` (and `assets` extended: tags, favorite, view) | `tags`, `documentation`, `assets/detail` (tabs, history with restore), `assets/content` (editor + save-version dialog), `assets/version` (route `/assets/$slug/versions/$version`), `assets/compare` (route `/assets/$slug/compare`, lazy Monaco diff in `components/version-diff/`), Ctrl+K | 2, 6 |
 | `workspaces` (open, save drafts, session, reset; scratch list, create, rename, archive/restore, promote) | `assets/workspace` (route `/assets/$slug/workspace`) and `scratch/workspace` (route `/scratch/$uid`) through the shared `WorkspaceScreen`; `scratch` (route `/scratch`) | 3, 5 |
 | `preview` (allow-list API; previews themselves call no API) | `components/preview/` (builder, bundler guard, lazy Sandpack frame, panel) in the editor's right panel and the asset Preview tab; Settings → Preview packages | 4–5 |
 | (no API) `components/configuration/` | property kinds and values schema, `ConfigPanel`, viewports, export; used by the asset Preview tab and the editor's Props panel; Edit content → Properties | 5 |

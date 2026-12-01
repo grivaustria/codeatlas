@@ -8,7 +8,7 @@ CodeAtlas ("Your engineering knowledge, organized and reusable") is a personal e
 
 - **Accepted against:** `docs/specs/srs.md`. Requirement IDs look like `FR-LIB-01`, `NFR-SEC-01`.
 - **Work items:** GitHub Issues (`tracker.kind`); references look like `#123`. Phases and checklists live in `docs/ai/plans/`.
-- **Current scope:** Phase 5 — Configuration playground is done (`docs/ai/plans/phase-5-report.md`); Phase 6 — Version management is next and needs its own approved plan (`docs/ai/plans/roadmap.md`). Do not build later-phase modules (version compare/restore UI, execution workers, import/export) unless the plan for that phase is approved.
+- **Current scope:** Phase 6 — Version management is done (`docs/ai/plans/phase-6-report.md`); Phase 7 — Advanced is next and needs its own approved plan (`docs/ai/plans/roadmap.md`). Do not build later-phase modules (import/export, npm package generation, execution workers) unless the plan for that phase is approved.
 - **Owner:** the repo owner (solo developer); domain expert: the owner. On any business-rule ambiguity, stop and ask; never invent a rule.
 - **Branches:** work branch `feature/<topic>` from `development`, in a git worktree. Never commit directly to `main` or `development` (enforced: `guard-bash` hook). Version branches `release/vX.Y.Z` are frozen release snapshots: never commit to them (skill `release-versioning`).
 - **Commits and pushes:** only when the developer asks. AI attribution trailers in commits/PRs: not allowed.

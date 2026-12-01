@@ -94,9 +94,18 @@ Previews themselves call no API: the browser hands the files to the bundler's fr
 
 The planned `GET/PUT /assets/{uid}/versions/{version}/properties` was replaced by properties inside the version snapshot (D-31): versions stay immutable.
 
+## Phase 6
+
+| Method | Path | Auth | Body / query | Returns |
+|---|---|---|---|---|
+| POST | `/assets/{uid}/versions` (changed) | owner | `changeDescription` now required, 1–1000 characters (D-40) | 400 `VALIDATION_ERROR` naming `ChangeDescription` when blank |
+| POST | `/assets/{uid}/versions/{version}/restore` | owner | `{ bump, changeDescription }` | 201 `VersionDetail` with `restoredFrom`; the old version's full snapshot as the new current version (D-41); 400 when identical to the current one; 404 unknown version |
+| GET | `/assets/{uid}/versions/compare` | anon (Public) / owner | `from`, `to` (semver or `current`, different) | `[{ path, kind: file / doc / properties, status: added / removed / modified / unchanged, fromText, toText }]`: files by path, then `docs/<section>.md`, then `properties.json` (D-42); 400 same version; 404 unknown version or hidden asset |
+| POST | `/workspaces/{uid}/versions` | owner | `{ revision, bump, changeDescription }` | 201 `VersionDetail`: the saved drafts plus the base version's docs, examples, dependencies and properties (D-38); 409 stale revision or a newer current version (Reset first); 400 unchanged, scratch workspace or no description |
+| GET | `/assets/{uid}/versions`, `/assets/{uid}/versions/{version}` (extended) | anon (Public) / owner | | items and details carry `restoredFrom` (a version or null) |
+
 ## Later phases (planned contract)
 
 | Phase | Endpoints |
 |---|---|
-| 6 | `/assets/{uid}/versions/compare?from=&to=` (file diff); `/assets/{uid}/versions/{version}/restore` (creates a new version) |
 | 7 | `/execution/jobs` (POST enqueue), `/execution/jobs/{uid}` (GET status + result); `/import/files`, `/import/zip`, `/import/json` (multipart, validated); `/export/assets/{uid}`, `/export/collections` (ZIP/JSON) |

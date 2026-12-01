@@ -6,7 +6,7 @@ The only record of ERD versions, authors and dates. Rules and the update procedu
 
 | Module | Version | Since set |
 |---|---|---|
-| `codeatlas.md` | v2.3 | 5 |
+| `codeatlas.md` | v2.4 | 6 |
 
 ## Set 1 — 2026-11-30 20:30 +08:00 — repo owner — source rev `docs/specs/srs.md` (2026-11-30)
 
@@ -43,5 +43,13 @@ Unchanged modules: none (single module). Plans citing v2.1: none.
 | `codeatlas.md` | v2.2 → v2.3 | `AssetProperty` built (D-31, D-32: columns, jsonb on Postgres only, cascade); `EditorWorkspace.Kind` scratch in use (D-35, D-36), no column change | MINOR (additive) |
 
 Unchanged modules: none (single module). Plans citing v2.2: none.
+
+## Set 6 — 2026-12-01 23:30 +08:00 — repo owner — source rev Phase 6 (migration `AddRestoredFromVersion`)
+
+| Module | From → To | Change | Type |
+|---|---|---|---|
+| `codeatlas.md` | v2.3 → v2.4 | `AssetVersion.RestoredFromVersionId` built (self-FK, nullable, no action, index; D-41); `ChangeDescription` rule noted (D-40) | MINOR (additive) |
+
+Unchanged modules: none (single module). Plans citing v2.3: none.
 
 ## Checks

@@ -72,8 +72,8 @@ Design intent for the whole schema (all phases). The server code wins where they
 | | AssetId | FK | int | → Asset, cascade |
 | | Version | UQ (AssetId, Version) | varchar(32) | semver `1.2.3` |
 | | Major / Minor / Patch | | int | for ordering |
-| | ChangeDescription | | varchar(1000) | |
-| | RestoredFromVersionId | FK | int | → AssetVersion, nullable (Phase 6) |
+| | ChangeDescription | | varchar(1000) | required for owner-created versions since Phase 6 (D-40); fixed texts for register, promote and seed |
+| | RestoredFromVersionId | FK | int | → AssetVersion, nullable, no action on delete; set by restore (Phase 6, built, D-41); indexed |
 | AssetFile | AssetFileId | PK | int | Phase 2; UQ (AssetVersionId, Path) |
 | | AssetVersionId | FK | int | cascade |
 | | Path | | varchar(260) | `src/data-table.tsx`; validated, no `..` |
