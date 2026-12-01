@@ -1,5 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { resetWorkspace, saveWorkspaceFiles, saveWorkspaceSession } from './workspaces.api';
+import {
+  resetWorkspace,
+  saveWorkspaceFiles,
+  saveWorkspaceSession,
+  setWorkspaceTemplate,
+} from './workspaces.api';
 import { workspaceKeys } from './workspaces.keys';
 import type { Workspace, WorkspaceSaveInput, WorkspaceSessionInput } from './workspaces.types';
 
@@ -27,6 +32,16 @@ export function useSaveWorkspaceSession() {
   return useMutation({
     mutationFn: ({ uid, input }: { uid: string; input: WorkspaceSessionInput }) =>
       saveWorkspaceSession(uid, input),
+  });
+}
+
+/** Sets the preview template (D-26); `null` lets the editor infer it. */
+export function useSetWorkspaceTemplate() {
+  const store = useStoreWorkspace();
+  return useMutation({
+    mutationFn: ({ uid, template }: { uid: string; template: Workspace['template'] }) =>
+      setWorkspaceTemplate(uid, template),
+    onSuccess: store,
   });
 }
 

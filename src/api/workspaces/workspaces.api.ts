@@ -49,6 +49,19 @@ export async function saveWorkspaceSession(
   ).data;
 }
 
+export async function setWorkspaceTemplate(
+  uid: string,
+  template: Workspace['template']
+): Promise<Workspace> {
+  return (
+    await apiRequest<Workspace>(ENDPOINTS.workspaces.template(uid), {
+      method: 'PUT',
+      body: { template },
+      auth: true,
+    })
+  ).data;
+}
+
 export async function resetWorkspace(uid: string): Promise<Workspace> {
   return (
     await apiRequest<Workspace>(ENDPOINTS.workspaces.reset(uid), { method: 'POST', auth: true })

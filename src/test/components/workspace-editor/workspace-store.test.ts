@@ -29,7 +29,13 @@ describe('workspace store', () => {
     expect(state.openTabs).toEqual(['src/lib/units.ts', 'README.md']);
     expect(state.activePath).toBe('README.md');
     expect(state.layout.columns?.preview).toBe(0);
-    expect(state.settings).toEqual({ fontSize: 28, tabSize: 4, wordWrap: true, minimap: false });
+    expect(state.settings).toEqual({
+      fontSize: 28,
+      tabSize: 4,
+      wordWrap: true,
+      minimap: false,
+      autoRefresh: true,
+    });
     expect(isWorkspaceDirty(state)).toBe(false);
   });
 
