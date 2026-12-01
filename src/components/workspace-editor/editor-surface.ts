@@ -1,5 +1,5 @@
 // The contract between the editor shell and its code surface. The default surface is the lazy Monaco
-// pane; tests pass a plain one through `renderEditor` so nothing but `@/api/client` is mocked (E3).
+// pane; tests pass a plain one through the `surface` prop so nothing but `@/api/client` is mocked (E3).
 
 export type DiagnosticSeverity = 'error' | 'warning' | 'info';
 

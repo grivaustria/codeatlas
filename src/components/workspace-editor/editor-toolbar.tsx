@@ -1,0 +1,184 @@
+import {
+  Download,
+  PanelBottom,
+  PanelLeft,
+  PanelRight,
+  Play,
+  Redo2,
+  RotateCcw,
+  Save,
+  Search,
+  Settings,
+  Undo2,
+  WandSparkles,
+} from 'lucide-react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { baseName } from '@/utils/workspace-tree';
+import type { EditorCommands } from './editor-surface';
+import { EditorSettingsDialog } from './editor-settings-dialog';
+import { useWorkspace } from './workspace-store';
+
+export type PanelId = 'explorer' | 'preview' | 'bottom';
+
+type EditorToolbarProps = {
+  dirty: boolean;
+  saving: boolean;
+  commands: EditorCommands | null;
+  /** Which collapsible panels are open. */
+  panels: Record<PanelId, boolean>;
+  onSave: () => void;
+  onTogglePanel: (panel: PanelId) => void;
+  onReset: () => void;
+  baseVersion: string | null;
+};
+
+function ToolButton({
+  label,
+  children,
+  ...props
+}: ComponentProps<typeof Button> & { label: string }) {
+  return (
+    <Button variant="ghost" size="sm" aria-label={label} title={label} {...props}>
+      {children}
+    </Button>
+  );
+}
+
+function Group({ children, label }: { children: ReactNode; label: string }) {
+  return (
+    <div role="group" aria-label={label} className="flex items-center gap-0.5 border-r pr-1">
+      {children}
+    </div>
+  );
+}
+
+/** Downloads one file as text; nothing is executed (D-24). */
+function downloadFile(path: string, content: string) {
+  const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = baseName(path);
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/** Save, Run (Phase 4), Format, Undo/Redo, Find, panel toggles, Download, Reset and settings (FR-EDIT-03). */
+export function EditorToolbar(props: EditorToolbarProps) {
+  const { dirty, saving, commands, panels, onSave, onTogglePanel, onReset, baseVersion } = props;
+  const activePath = useWorkspace((s) => s.activePath);
+  const activeContent = useWorkspace((s) => (s.activePath ? s.files[s.activePath] : undefined));
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const toggles: { id: PanelId; label: string; icon: typeof PanelLeft }[] = [
+    { id: 'explorer', label: 'Explorer', icon: PanelLeft },
+    { id: 'preview', label: 'Preview', icon: PanelRight },
+    { id: 'bottom', label: 'Problems panel', icon: PanelBottom },
+  ];
+
+  return (
+    <div
+      role="toolbar"
+      aria-label="Editor"
+      className="flex flex-wrap items-center gap-1 border-b px-2 py-1"
+    >
+      <Group label="File">
+        <Button size="sm" onClick={onSave} disabled={!dirty || saving}>
+          <Save aria-hidden />
+          {saving ? 'Saving…' : 'Save'}
+        </Button>
+        <Button size="sm" variant="outline" disabled aria-describedby="run-phase">
+          <Play aria-hidden />
+          Run
+        </Button>
+        <Badge id="run-phase" variant="muted">
+          Phase 4
+        </Badge>
+      </Group>
+      <Group label="Edit">
+        <ToolButton
+          label="Format (Ctrl+Shift+F)"
+          disabled={!commands}
+          onClick={() => commands?.format()}
+        >
+          <WandSparkles aria-hidden />
+        </ToolButton>
+        <ToolButton label="Undo" disabled={!commands} onClick={() => commands?.undo()}>
+          <Undo2 aria-hidden />
+        </ToolButton>
+        <ToolButton label="Redo" disabled={!commands} onClick={() => commands?.redo()}>
+          <Redo2 aria-hidden />
+        </ToolButton>
+        <ToolButton label="Find" disabled={!commands} onClick={() => commands?.find()}>
+          <Search aria-hidden />
+        </ToolButton>
+      </Group>
+      <Group label="Panels">
+        {toggles.map(({ id, label, icon: Icon }) => (
+          <ToolButton
+            key={id}
+            label={label}
+            aria-pressed={panels[id]}
+            onClick={() => onTogglePanel(id)}
+          >
+            <Icon aria-hidden />
+          </ToolButton>
+        ))}
+      </Group>
+      <div className="flex items-center gap-0.5">
+        <ToolButton
+          label="Download the active file"
+          disabled={!activePath || activeContent === undefined}
+          onClick={() => activePath && downloadFile(activePath, activeContent ?? '')}
+        >
+          <Download aria-hidden />
+        </ToolButton>
+        <ToolButton label="Reset to the current version" onClick={() => setConfirmReset(true)}>
+          <RotateCcw aria-hidden />
+        </ToolButton>
+        <ToolButton label="Editor settings" onClick={() => setSettingsOpen(true)}>
+          <Settings aria-hidden />
+        </ToolButton>
+      </div>
+
+      <EditorSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
+      <Dialog open={confirmReset} onOpenChange={setConfirmReset}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reset the drafts?</DialogTitle>
+            <DialogDescription>
+              {baseVersion
+                ? 'All drafts, saved or not, are replaced by the files of the current version.'
+                : 'All drafts, saved or not, are removed: this asset has no version yet.'}{' '}
+              Saved versions are not affected.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmReset(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setConfirmReset(false);
+                onReset();
+              }}
+            >
+              Reset drafts
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
