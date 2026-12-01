@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Eye } from 'lucide-react';
+import { Eye, GitCompare } from 'lucide-react';
 import { useState } from 'react';
 import { useVersions } from '@/api/versions';
 import { Pager } from '@/components/shared/pager';
@@ -28,9 +28,18 @@ export function HistoryTab({ assetUid, slug, currentVersion, canRestore }: Histo
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-muted-foreground text-sm">
-        Versions are immutable: every save, and every restore, adds one.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-muted-foreground text-sm">
+          Versions are immutable: every save, and every restore, adds one.
+        </p>
+        {versions.data.totalCount > 1 ? (
+          <Button size="sm" variant="outline" asChild>
+            <Link to="/assets/$slug/compare" params={{ slug }}>
+              <GitCompare aria-hidden /> Compare versions
+            </Link>
+          </Button>
+        ) : null}
+      </div>
       <ol className="divide-y rounded-lg border">
         {versions.data.items.map((v) => (
           <li key={v.version} className="flex flex-wrap items-center gap-3 p-3 text-sm">
@@ -54,6 +63,18 @@ export function HistoryTab({ assetUid, slug, currentVersion, canRestore }: Histo
                   <Eye aria-hidden /> View
                 </Link>
               </Button>
+              {v.isCurrent ? null : (
+                <Button size="sm" variant="ghost" asChild>
+                  <Link
+                    to="/assets/$slug/compare"
+                    params={{ slug }}
+                    search={{ from: v.version, to: 'current' }}
+                    aria-label={`Compare version ${v.version} with the current one`}
+                  >
+                    <GitCompare aria-hidden /> Compare
+                  </Link>
+                </Button>
+              )}
               {canRestore && !v.isCurrent ? (
                 <RestoreVersion
                   assetUid={assetUid}

@@ -111,5 +111,17 @@ export type VersionInput = {
 
 export type VersionListParams = PagedParams;
 
+export type DiffStatus = 'added' | 'removed' | 'modified' | 'unchanged';
+
+/** One compared entry (D-42): a file, a documentation section (`docs/<section>.md`) or `properties.json`. */
+export type VersionDiffEntry = {
+  path: string;
+  kind: 'file' | 'doc' | 'properties';
+  status: DiffStatus;
+  /** Untrusted text: shown, never run. Null when the entry is not in that version. */
+  fromText: string | null;
+  toText: string | null;
+};
+
 /** Restore a version as a new current one (D-41); the description is required (D-40). */
 export type RestoreInput = { bump: Bump; changeDescription: string };

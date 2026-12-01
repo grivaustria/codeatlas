@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useIsSignedIn } from '@/stores/auth-store';
-import { getVersion, listVersions } from './versions.api';
+import { compareVersions, getVersion, listVersions } from './versions.api';
 import { versionKeys } from './versions.keys';
 import type { VersionListParams } from './versions.types';
 
@@ -21,5 +21,15 @@ export function useVersion(assetUid: string | undefined, version = 'current', en
     queryKey: versionKeys.detail(assetUid ?? '', version, signedIn),
     queryFn: ({ signal }) => getVersion(assetUid!, version, signal),
     enabled: Boolean(assetUid) && enabled,
+  });
+}
+
+/** The entries that differ between two versions (D-42); disabled until both are chosen and differ. */
+export function useVersionCompare(assetUid: string | undefined, from: string, to: string) {
+  const signedIn = useIsSignedIn();
+  return useQuery({
+    queryKey: versionKeys.compare(assetUid ?? '', from, to, signedIn),
+    queryFn: ({ signal }) => compareVersions(assetUid!, from, to, signal),
+    enabled: Boolean(assetUid) && Boolean(from) && Boolean(to) && from !== to,
   });
 }
