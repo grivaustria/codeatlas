@@ -13,7 +13,11 @@ import {
   WandSparkles,
 } from 'lucide-react';
 import { useState, type ComponentProps, type ReactNode } from 'react';
-import { Badge } from '@/components/ui/badge';
+import {
+  isPreviewTemplate,
+  PREVIEW_TEMPLATES,
+  type PreviewTemplate,
+} from '@/components/preview/preview-files';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -23,6 +27,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { NativeSelect } from '@/components/ui/native-select';
 import { baseName } from '@/utils/workspace-tree';
 import type { EditorCommands } from './editor-surface';
 import { EditorSettingsDialog } from './editor-settings-dialog';
@@ -40,6 +45,9 @@ type EditorToolbarProps = {
   onTogglePanel: (panel: PanelId) => void;
   onReset: () => void;
   baseVersion: string | null;
+  onRun: () => void;
+  /** null = infer the template from the files. */
+  onTemplateChange: (template: PreviewTemplate | null) => void;
 };
 
 function ToolButton({
@@ -72,9 +80,11 @@ function downloadFile(path: string, content: string) {
   URL.revokeObjectURL(url);
 }
 
-/** Save, Run (Phase 4), Format, Undo/Redo, Find, panel toggles, Download, Reset and settings (FR-EDIT-03). */
+/** Save, Run (Ctrl+Enter), preview template, Format, Undo/Redo, Find, panel toggles, Download, Reset and settings (FR-EDIT-03). */
 export function EditorToolbar(props: EditorToolbarProps) {
   const { dirty, saving, commands, panels, onSave, onTogglePanel, onReset, baseVersion } = props;
+  const { onRun, onTemplateChange } = props;
+  const template = useWorkspace((s) => s.template);
   const activePath = useWorkspace((s) => s.activePath);
   const activeContent = useWorkspace((s) => (s.activePath ? s.files[s.activePath] : undefined));
   const [confirmReset, setConfirmReset] = useState(false);
@@ -97,13 +107,25 @@ export function EditorToolbar(props: EditorToolbarProps) {
           <Save aria-hidden />
           {saving ? 'Saving…' : 'Save'}
         </Button>
-        <Button size="sm" variant="outline" disabled aria-describedby="run-phase">
+        <Button size="sm" variant="outline" onClick={onRun} title="Run the preview (Ctrl+Enter)">
           <Play aria-hidden />
           Run
         </Button>
-        <Badge id="run-phase" variant="muted">
-          Phase 4
-        </Badge>
+        <NativeSelect
+          aria-label="Preview template"
+          className="h-8 w-auto"
+          value={template ?? 'auto'}
+          onChange={(event) =>
+            onTemplateChange(isPreviewTemplate(event.target.value) ? event.target.value : null)
+          }
+        >
+          <option value="auto">Template: automatic</option>
+          {PREVIEW_TEMPLATES.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.label}
+            </option>
+          ))}
+        </NativeSelect>
       </Group>
       <Group label="Edit">
         <ToolButton

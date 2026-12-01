@@ -1,9 +1,10 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, apiRequest } from '@/api/client';
 import type { Workspace } from '@/api/workspaces';
 import { AssetWorkspacePage } from '@/pages/assets/workspace';
+import { PlainFrame } from '@/test/components/preview/plain-frame';
 import { PlainSurface } from '@/test/components/workspace-editor/plain-surface';
 import { assetFixture, result, workspaceFixture } from '@/test/fixtures';
 import { renderWithQuery } from '@/test/render-with-query';
@@ -32,13 +33,16 @@ function mockApi(workspace: Workspace = restored, onSave?: () => Promise<unknown
     if (path === '/api/workspaces/w1/files' && onSave) return onSave() as never;
     if (path === '/api/workspaces/w1/files') return result({ ...workspace, revision: 2 });
     if (path === '/api/workspaces/w1/session') return result(workspace.session);
+    if (path === '/api/preview-dependencies') return result([]);
     if (options?.method) throw new Error(`Unexpected ${options.method} ${path}`);
     return result(assetFixture());
   });
 }
 
 const renderPage = () =>
-  renderWithQuery(<AssetWorkspacePage slug="format-bytes" surface={PlainSurface} />);
+  renderWithQuery(
+    <AssetWorkspacePage slug="format-bytes" surface={PlainSurface} previewFrame={PlainFrame} />
+  );
 
 /** jsdom: the panel library cancels pointerdown on zero-size boxes, so focus directly (see editor test). */
 async function typeInto(element: HTMLTextAreaElement, text: string) {
@@ -58,7 +62,11 @@ describe('AssetWorkspacePage', () => {
     expect(await screen.findByLabelText('Code of src/lib/units.ts')).toHaveValue(
       'export const units = [];'
     );
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['units.ts', 'README.md']);
+    expect(
+      within(screen.getByRole('tablist', { name: 'Open files' }))
+        .getAllByRole('tab')
+        .map((t) => t.textContent)
+    ).toEqual(['units.ts', 'README.md']);
     expect(screen.getByRole('button', { name: 'Explorer' })).toHaveAttribute(
       'aria-pressed',
       'false'

@@ -1,0 +1,115 @@
+import {
+  SandpackPreview,
+  SandpackProvider,
+  useSandpack,
+  useSandpackConsole,
+} from '@codesandbox/sandpack-react';
+import { useEffect, useRef } from 'react';
+import type { ConsoleLevel, ConsoleLine, PreviewFrameProps, PreviewStatus } from './preview-types';
+
+// Loaded only when a preview shows (NFR-PERF-02). The preview runs inside Sandpack's iframe on the
+// bundler's origin (D-25, D-26); this component hands it the files and nothing else (D-30).
+
+const LEVELS: Record<string, ConsoleLevel> = {
+  log: 'log',
+  info: 'info',
+  debug: 'log',
+  warn: 'warn',
+  error: 'error',
+};
+
+function textOf(data: unknown[] | undefined): string {
+  return (data ?? [])
+    .map((item) => (typeof item === 'string' ? item : JSON.stringify(item)))
+    .join(' ');
+}
+
+const STATUS: Record<string, PreviewStatus> = {
+  initial: 'loading',
+  idle: 'loading',
+  running: 'running',
+  timeout: 'timeout',
+  done: 'ready',
+};
+
+type ReporterProps = Pick<PreviewFrameProps, 'runKey' | 'onConsole' | 'onStatus' | 'onError'>;
+
+/** Forwards Sandpack's console, status and errors to the host, and restarts on Run. */
+function Reporter({ runKey, onConsole, onStatus, onError }: ReporterProps) {
+  const { sandpack } = useSandpack();
+  const { logs } = useSandpackConsole({ resetOnPreviewRestart: true, maxMessageCount: 200 });
+  const callbacks = useRef({ onConsole, onStatus, onError });
+  const firstRun = useRef(runKey);
+  const { error, status, runSandpack } = sandpack;
+
+  useEffect(() => {
+    callbacks.current = { onConsole, onStatus, onError };
+  });
+
+  useEffect(() => {
+    const lines: ConsoleLine[] = logs
+      .filter((entry) => entry.method !== 'clear')
+      .map((entry) => ({
+        id: entry.id,
+        level: LEVELS[entry.method] ?? 'log',
+        text: textOf(entry.data),
+      }));
+    callbacks.current.onConsole(lines);
+  }, [logs]);
+
+  useEffect(() => {
+    callbacks.current.onStatus(error ? 'error' : (STATUS[status] ?? 'loading'));
+    callbacks.current.onError(
+      error
+        ? {
+            message: error.message,
+            path: error.path?.replace(/^\//, ''),
+            line: error.line,
+            column: error.column,
+          }
+        : null
+    );
+  }, [error, status]);
+
+  useEffect(() => {
+    if (runKey !== firstRun.current) void runSandpack();
+  }, [runKey, runSandpack]);
+
+  return null;
+}
+
+export function SandpackFrame({
+  setup,
+  bundlerURL,
+  runKey,
+  onConsole,
+  onStatus,
+  onError,
+}: PreviewFrameProps) {
+  return (
+    <SandpackProvider
+      template={setup.template}
+      files={setup.files}
+      customSetup={{ dependencies: setup.dependencies, entry: setup.entry ?? undefined }}
+      options={{
+        bundlerURL,
+        autorun: true,
+        autoReload: true,
+        recompileMode: 'delayed',
+        recompileDelay: 500,
+        initMode: 'immediate',
+      }}
+      className="h-full"
+    >
+      <SandpackPreview
+        className="h-full"
+        style={{ height: '100%' }}
+        showOpenInCodeSandbox={false}
+        showOpenNewtab={false}
+        showRefreshButton={false}
+        showSandpackErrorOverlay
+      />
+      <Reporter runKey={runKey} onConsole={onConsole} onStatus={onStatus} onError={onError} />
+    </SandpackProvider>
+  );
+}

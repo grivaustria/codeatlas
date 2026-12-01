@@ -8,6 +8,7 @@ import {
   useResetWorkspace,
   useSaveWorkspaceFiles,
   useSaveWorkspaceSession,
+  useSetWorkspaceTemplate,
 } from '@/api/workspaces';
 import type { Workspace } from '@/api/workspaces';
 import { ApiError } from '@/api/client';
@@ -22,10 +23,12 @@ type AssetWorkspacePageProps = {
   slug: string;
   /** The code surface; the route leaves it unset (Monaco). Tests pass a plain one. */
   surface?: WorkspaceEditorProps['surface'];
+  /** The preview frame; the route leaves it unset (Sandpack). Tests pass a plain one. */
+  previewFrame?: WorkspaceEditorProps['previewFrame'];
 };
 
 /** Owner editor for an asset's drafts (FR-EDIT-01…04). Saving keeps drafts; versions come in Phase 6. */
-export function AssetWorkspacePage({ slug, surface }: AssetWorkspacePageProps) {
+export function AssetWorkspacePage({ slug, surface, previewFrame }: AssetWorkspacePageProps) {
   const asset = useAsset(slug);
   const workspace = useAssetWorkspace(asset.data?.uid);
   const [loadCount, setLoadCount] = useState(0);
@@ -43,6 +46,7 @@ export function AssetWorkspacePage({ slug, surface }: AssetWorkspacePageProps) {
       asset={asset.data}
       workspace={workspace.data}
       surface={surface}
+      previewFrame={previewFrame}
       onReload={async () => {
         await workspace.refetch();
         setLoadCount((c) => c + 1);
@@ -55,13 +59,16 @@ type WorkspaceScreenProps = {
   asset: Asset;
   workspace: Workspace;
   surface: WorkspaceEditorProps['surface'];
+  previewFrame: WorkspaceEditorProps['previewFrame'];
   onReload: () => Promise<void>;
 };
 
-function WorkspaceScreen({ asset, workspace, surface, onReload }: WorkspaceScreenProps) {
+function WorkspaceScreen(props: WorkspaceScreenProps) {
+  const { asset, workspace, surface, previewFrame, onReload } = props;
   const saveFiles = useSaveWorkspaceFiles();
   const saveSession = useSaveWorkspaceSession();
   const reset = useResetWorkspace();
+  const setTemplate = useSetWorkspaceTemplate();
   const dirty = useRef(false);
 
   useBlocker({
@@ -102,6 +109,7 @@ function WorkspaceScreen({ asset, workspace, surface, onReload }: WorkspaceScree
       ) : null}
       {saveFiles.isError && !conflict ? <ErrorState error={saveFiles.error} /> : null}
       {reset.isError ? <ErrorState error={reset.error} /> : null}
+      {setTemplate.isError ? <ErrorState error={setTemplate.error} /> : null}
     </>
   );
 
@@ -115,7 +123,8 @@ function WorkspaceScreen({ asset, workspace, surface, onReload }: WorkspaceScree
         </Button>
         <h1 className="text-lg font-semibold">Editor</h1>
         <p className="text-muted-foreground text-sm">
-          Save keeps drafts only; saved versions do not change.
+          Save keeps drafts only; saved versions do not change. The preview runs your edits on a
+          separate bundler origin (CodeSandbox's by default), never inside this app.
         </p>
       </div>
       <div className="min-h-0 flex-1">
@@ -129,6 +138,8 @@ function WorkspaceScreen({ asset, workspace, surface, onReload }: WorkspaceScree
           }}
           banner={banner}
           surface={surface}
+          previewFrame={previewFrame}
+          onTemplateChange={(template) => setTemplate.mutateAsync({ uid: workspace.uid, template })}
         />
       </div>
     </div>
