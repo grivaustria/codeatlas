@@ -17,6 +17,8 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 - Configuration playground (Phase 5): property schemas (8 kinds) saved with each version and edited in Edit content → Properties; live controls beside the preview (asset Preview tab and the editor's Props panel) that re-render it; responsive viewports; Download JSON and Copy JSX export; Configuration tab on asset detail.
 - Scratch Workspace (Phase 5): private multi-file scratch projects in the shared editor (create from a template, rename, archive/restore, no Reset) and Promote to asset, which registers version 1.0.0 from the saved files and turns the project into the asset's workspace; sidebar item and dashboard quick action.
 - Version management (Phase 6): Create version from the editor (Ctrl+Shift+S; saves the drafts, then bump and a required description); version detail pages; restore an old version as a new one ("restored from" in the history); compare any two versions (files, documentation, properties) in a side-by-side or inline diff.
+- Import (Phase 7a): upload a project ZIP, a CodeAtlas export, a `codeatlas.json` or loose source files; the server checks them (hostile ZIPs rejected) and shows what it would create; adjust each candidate, then confirm to register them at 1.0.0 in one step. Sidebar item and dashboard quick action.
+- Export (Phase 7a): Download ZIP and Docs ZIP for any version (visitors for Public assets), Download the project as a ZIP from the editor, and Export this page on library lists; exports re-import losslessly.
 
 ### Changed
 - Every new version needs a change description (Edit content, editor, restore).
