@@ -104,17 +104,21 @@ Design intent for the whole schema (all phases). The server code wins where they
 
 | Table | Column | Key | Type | Note |
 |---|---|---|---|---|
-| EditorWorkspace | EditorWorkspaceId | PK | int | Phase 3 |
+| EditorWorkspace | EditorWorkspaceId | PK | int | Phase 3 (built); one active asset workspace per asset: filtered UQ (AssetId) where AssetId is not null and IsActive (D-20) |
 | | Name | | varchar(120) | |
-| | Kind | | varchar(16) | scratch, asset |
-| | AssetId / BaseVersionId | FK | int | nullable; working copy of a version |
-| | Template | | varchar(32) | react-ts, vanilla, node, … |
-| | SettingsJson | | jsonb | editor settings, preview config |
-| WorkspaceFile | WorkspaceFileId | PK | int | UQ (EditorWorkspaceId, Path) |
-| | Path, Language, Content, SortOrder | | | |
-| WorkspaceSession | WorkspaceSessionId | PK | int | UQ (EditorWorkspaceId, AppUserId) |
-| | OpenTabsJson / LayoutJson | | jsonb | restored on reopen |
-| | ActiveFilePath, LastOpenedAt | | | |
+| | Kind | | varchar(16) | scratch, asset (only asset until Phase 5) |
+| | AssetId / BaseVersionId | FK | int | nullable; AssetId cascade, BaseVersionId no action; the version the drafts were copied from |
+| | Template | | varchar(32) | react-ts, vanilla, node, … (nullable; chosen in Phase 4) |
+| | SettingsJson | | jsonb | editor settings (D-22); text on SQLite; written without audit with the session (D-21) |
+| | Revision | | int | default 0; concurrency token, bumped on each draft save; stale save = 409 (D-20) |
+| WorkspaceFile | WorkspaceFileId | PK | int | UQ (EditorWorkspaceId, Path); cascade; hard-deleted when removed from the drafts |
+| | Path, Language, Content, SortOrder | | varchar(260), varchar(32), text, int | Content redacted in the audit log |
+| | SizeBytes / Sha256 | | int / char(64) | |
+| WorkspaceFolder | WorkspaceFolderId | PK | int | Phase 3 (D-23); UQ (EditorWorkspaceId, Path); empty folders only |
+| | Path | | varchar(260) | |
+| WorkspaceSession | WorkspaceSessionId | PK | int | UQ (EditorWorkspaceId, AppUserId); AppUserId cascade |
+| | OpenTabsJson / LayoutJson | | jsonb | restored on reopen; updates skip the audit trail (D-21) |
+| | ActiveFilePath, LastOpenedAt | | varchar(260), timestamp | |
 | ExecutionJob | ExecutionJobId | PK | bigint | Phase 7 |
 | | EditorWorkspaceId / AssetVersionId | FK | int | one of them |
 | | Runtime | | varchar(32) | dotnet, python, sql, node |
@@ -128,4 +132,4 @@ Design intent for the whole schema (all phases). The server code wins where they
 
 ## Links
 
-AppUser 1—* RefreshToken · AssetType 1—* Asset · Category 1—* Asset · Category 1—* Category (parent) · Technology 1—* Asset · Asset 1—* AssetVersion · Asset 1—1 AssetVersion (current) · AssetVersion 1—* AssetFile / AssetDocumentation / AssetExample / AssetProperty / AssetDependency · Asset *—* Tag (AssetTag) · Asset *—* AppUser (AssetFavorite) · EditorWorkspace 1—* WorkspaceFile · EditorWorkspace 1—* WorkspaceSession · EditorWorkspace 1—* ExecutionJob · ExecutionJob 1—1 ExecutionResult · every table *—1 AppUser (CreatedBy, UpdatedBy).
+AppUser 1—* RefreshToken · AssetType 1—* Asset · Category 1—* Asset · Category 1—* Category (parent) · Technology 1—* Asset · Asset 1—* AssetVersion · Asset 1—1 AssetVersion (current) · AssetVersion 1—* AssetFile / AssetDocumentation / AssetExample / AssetProperty / AssetDependency · Asset *—* Tag (AssetTag) · Asset *—* AppUser (AssetFavorite) · EditorWorkspace 1—* WorkspaceFile · EditorWorkspace 1—* WorkspaceFolder · EditorWorkspace 1—* WorkspaceSession · Asset 1—0..1 EditorWorkspace (active) · EditorWorkspace 1—* ExecutionJob · ExecutionJob 1—1 ExecutionResult · every table *—1 AppUser (CreatedBy, UpdatedBy).

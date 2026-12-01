@@ -54,11 +54,24 @@ Registering an asset (`POST /assets`) now also creates version 1.0.0 ("Registere
 
 **Limits per version:** 50 files of at most 256 KB, docs at most 128 KB per section, 30 examples (code and JSON at most 64 KB each), 50 dependencies; the whole request stays under the 1 MB body limit. Paths: relative, `[A-Za-z0-9._@-/]`, no `.`/`..`/empty segments, no drive letters, at most 260 characters, unique ignoring case.
 
+## Phase 3
+
+Owner only (sign-in required): drafts are never public. Saving a workspace never creates a version (D-20); versions from a workspace arrive in Phase 6.
+
+| Method | Path | Auth | Body / query | Returns |
+|---|---|---|---|---|
+| POST | `/assets/{uid}/workspace` | owner | | `Workspace` `{ uid, name, kind, assetUid, assetSlug, baseVersion, currentVersion, revision, files[{path,language,content,sizeBytes,sha256}], folders[], settings?, session?{openTabs[],activeFilePath,layout,lastOpenedAt} }`; opens the asset's workspace, creating it from the current version on first use (idempotent) |
+| GET | `/workspaces/{uid}` | owner | | `Workspace` |
+| PUT | `/workspaces/{uid}/files` | owner | `{ revision, files[{path,content,language?}], folders[] }` (the whole draft set) | `Workspace`; 400 `VALIDATION_ERROR` (paths, sizes, a path both file and folder, limits); 409 `CONFLICT` when `revision` is stale; an unchanged set is a no-op (same revision) |
+| PUT | `/workspaces/{uid}/session` | owner | `{ openTabs[], activeFilePath?, layout?, settings? }` (`layout`, `settings`: JSON objects up to 8 KB) | `WorkspaceSession`; tabs of unknown files are dropped; no audit row (D-21); `settings` unchanged when omitted |
+| POST | `/workspaces/{uid}/reset` | owner | | `Workspace`; drafts replaced by the current version's files, `baseVersion` moves to it |
+
+**Limits per workspace:** the version file limits (50 files, 256 KB each, same path rules), 100 empty folders, 30 open tabs. `currentVersion` newer than `baseVersion` means a version was saved after the drafts were copied; the editor offers Reset.
+
 ## Later phases (planned contract)
 
 | Phase | Endpoints |
 |---|---|
-| 3 | `/workspaces` (GET list, POST create from asset version or template); `/workspaces/{uid}` (GET with files); `/workspaces/{uid}/files` (PUT batch save: upserts, renames, deletes); `/workspaces/{uid}/session` (GET/PUT open tabs, layout) |
-| 5 | `/assets/{uid}/versions/{version}/properties` (GET/PUT schema); `/workspaces/{uid}/promote` (scratch → asset) |
+| 5 | `/assets/{uid}/versions/{version}/properties` (GET/PUT schema); `/workspaces` (GET list, POST create a scratch workspace from a template); `/workspaces/{uid}/promote` (scratch → asset) |
 | 6 | `/assets/{uid}/versions/compare?from=&to=` (file diff); `/assets/{uid}/versions/{version}/restore` (creates a new version) |
 | 7 | `/execution/jobs` (POST enqueue), `/execution/jobs/{uid}` (GET status + result); `/import/files`, `/import/zip`, `/import/json` (multipart, validated); `/export/assets/{uid}`, `/export/collections` (ZIP/JSON) |

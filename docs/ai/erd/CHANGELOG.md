@@ -6,7 +6,7 @@ The only record of ERD versions, authors and dates. Rules and the update procedu
 
 | Module | Version | Since set |
 |---|---|---|
-| `codeatlas.md` | v2.0 | 2 |
+| `codeatlas.md` | v2.1 | 3 |
 
 ## Set 1 — 2026-11-30 20:30 +08:00 — repo owner — source rev `docs/specs/srs.md` (2026-11-30)
 
@@ -19,5 +19,13 @@ Initial design: identity/audit (foundation), classification, assets and versions
 | `codeatlas.md` | v1.0 → v2.0 | `AssetExample.Code` renamed `SampleCode` before it was ever built; doc sections gain `api` and `edgeCases` (D-14); Phase 2 tables marked built with their notes (indexes, delete behaviour, audit redaction, D-12/D-13) | MAJOR (rename) |
 
 Unchanged modules: none (single module). Plans citing v1.0: none.
+
+## Set 3 — 2026-12-01 18:00 +08:00 — repo owner — source rev Phase 3 (migration `AddWorkspaces`)
+
+| Module | From → To | Change | Type |
+|---|---|---|---|
+| `codeatlas.md` | v2.0 → v2.1 | New table `WorkspaceFolder` (D-23); `EditorWorkspace.Revision` (concurrency token, D-20); `WorkspaceFile.SizeBytes`/`Sha256`; filtered unique index on `EditorWorkspace.AssetId`; editor tables marked built with delete behaviour and audit notes (D-21, D-22) | MINOR (additive) |
+
+Unchanged modules: none (single module). Plans citing v2.0: none.
 
 ## Checks

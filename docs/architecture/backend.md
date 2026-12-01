@@ -6,14 +6,14 @@ Builds on `docs/ai/foundation-aspnet.md` (layers, envelope, paging, audit, auth,
 
 ```
 backend/
-├── src/CodeAtlas.Domain/          Assets/, Classification/, Editor/ (Phase 3), Execution/ (Phase 7), Users/, Common/
+├── src/CodeAtlas.Domain/          Assets/, Classification/, Workspaces/ (Phase 3), Execution/ (Phase 7), Users/, Common/
 ├── src/CodeAtlas.Application/     Features/<Feature>/ (DTOs, query, service, seeder) + Common/
 ├── src/CodeAtlas.Infrastructure/  Persistence/ (AppDbContext, Configurations/, Migrations/), Storage/, Execution/ (Phase 7)
 ├── src/CodeAtlas.Api/             Controllers/ (thin), Middleware/, Extensions/
 └── tests/CodeAtlas.UnitTests, CodeAtlas.IntegrationTests
 ```
 
-Feature folders (Application/Features): `Auth`, `AssetTypes`, `Technologies`, `Categories`, `Assets`, `Dashboard` (Phase 1); `Tags`, `Versions` (snapshots incl. files, docs, examples, dependencies), `Search`, `Seeding` (content seeder, D-17) (Phase 2; favorites and view counts live in `Assets`); `Workspaces` (Phase 3); `Execution` (Phase 7); `ImportExport` (Phase 7).
+Feature folders (Application/Features): `Auth`, `AssetTypes`, `Technologies`, `Categories`, `Assets`, `Dashboard` (Phase 1); `Tags`, `Versions` (snapshots incl. files, docs, examples, dependencies), `Search`, `Seeding` (content seeder, D-17) (Phase 2; favorites and view counts live in `Assets`); `Workspaces` (Phase 3: open-or-create per asset, whole-set draft saves with a revision concurrency token, unaudited session writes, reset; D-20…D-23); `Execution` (Phase 7); `ImportExport` (Phase 7).
 
 ## 2. Rules for features
 

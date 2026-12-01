@@ -25,7 +25,7 @@ The brief suggested `src/features/<feature>/`. CodeAtlas keeps the harness layou
 | `assets` | `assets` (list per type: components, utilities, hooks, snippets), `assets/detail` | 1 (metadata) → 2 |
 | `asset-types`, `technologies`, `categories` | `settings/asset-types`, `settings/technologies`, `categories` | 1 |
 | `tags`, `versions`, `search` (and `assets` extended: tags, favorite, view) | `tags`, `documentation`, `assets/detail` (tabs), `assets/content` (editor + save-version dialog), Ctrl+K | 2 (compare/restore UI: 6) |
-| `editor` (workspaces, files, sessions) | `editor/:workspaceUid`, embedded in asset detail | 3 |
+| `workspaces` (open, save drafts, session, reset) | `assets/workspace` (route `/assets/$slug/workspace`, opened from asset detail); Scratch reuses the editor in Phase 5 | 3 |
 | `preview` (no API: Sandpack/iframe) | editor right panel, asset preview tab | 4–5 |
 | `scratch` | `scratch` | 5 |
 | `execution` | editor bottom panel | 7 |
@@ -34,11 +34,13 @@ The brief suggested `src/features/<feature>/`. CodeAtlas keeps the harness layou
 
 - **Server state:** TanStack Query only. Keys per module (`assetKeys.list(params)`, `assetKeys.detail(uid)`); mutations invalidate `keys.all` of their module plus `dashboardKeys.all`.
 - **URL state:** list filters, page and sort live in the route search params (`validateSearch`), so lists are shareable and survive reloads.
-- **Client state:** the access token (Zustand). The editor (Phase 3) adds one store for open tabs, dirty buffers and layout, persisted to `WorkspaceSession` on the server, not browser storage. No other global state without a decision in `registers.md`.
+- **Client state:** the access token (Zustand). The editor (Phase 3) adds one store per editor instance (`components/workspace-editor/workspace-store.ts`, provided by context) for buffers, open tabs, layout and settings, persisted to `WorkspaceSession` on the server, not browser storage. No other global state without a decision in `registers.md`.
 
 ## 4. Editor engine (Phase 3+)
 
 One `<WorkspaceEditor>` used by every asset type, the asset detail page and Scratch: file tree, Monaco with one model per file (`file:///workspace/<path>` URIs so TS module resolution works), tabs, toolbar, resizable panels. The asset-type differences are data (template, preview kind, property schema), not separate editors. Monaco and Sandpack are lazy-loaded chunks used only on editor/preview routes (NFR-PERF-02).
+
+Built in Phase 3 (`src/components/workspace-editor/`): `@monaco-editor/react` on the local `monaco-editor` bundle with Vite `?worker` workers and React types fed to the TS worker (D-18); panels from `react-resizable-panels` via `components/ui/resizable.tsx`, layout as `{ panelId: percent }` (D-19); the code surface is a `surface` prop (default: the lazy Monaco pane), so tests run the real shell with a plain textarea surface. Ctrl+S, Ctrl+Shift+F and Ctrl+P work in the whole editor (Monaco forwards them); Ctrl+Enter is reserved for Run (Phase 4). While Monaco has focus its own chords (Ctrl+K …) win over the app's Ctrl+K palette.
 
 ## 5. Theming and layout
 
