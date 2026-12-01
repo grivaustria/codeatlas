@@ -1,12 +1,23 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { assetKeys } from '../assets/assets.keys';
 import {
+  createScratch,
+  promoteScratch,
+  renameScratch,
   resetWorkspace,
+  setScratchActive,
   saveWorkspaceFiles,
   saveWorkspaceSession,
   setWorkspaceTemplate,
 } from './workspaces.api';
 import { workspaceKeys } from './workspaces.keys';
-import type { Workspace, WorkspaceSaveInput, WorkspaceSessionInput } from './workspaces.types';
+import type {
+  PromoteInput,
+  ScratchCreateInput,
+  Workspace,
+  WorkspaceSaveInput,
+  WorkspaceSessionInput,
+} from './workspaces.types';
 
 function useStoreWorkspace() {
   const queryClient = useQueryClient();
@@ -14,6 +25,7 @@ function useStoreWorkspace() {
     if (workspace.assetUid) {
       queryClient.setQueryData(workspaceKeys.forAsset(workspace.assetUid), workspace);
     }
+    queryClient.setQueryData(workspaceKeys.item(workspace.uid), workspace);
   };
 }
 
@@ -49,4 +61,51 @@ export function useSetWorkspaceTemplate() {
 export function useResetWorkspace() {
   const store = useStoreWorkspace();
   return useMutation({ mutationFn: (uid: string) => resetWorkspace(uid), onSuccess: store });
+}
+
+/** Creates a scratch project with its starter files (D-35). */
+export function useCreateScratch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: ScratchCreateInput) => createScratch(input),
+    onSuccess: (workspace) => {
+      queryClient.setQueryData(workspaceKeys.item(workspace.uid), workspace);
+      return queryClient.invalidateQueries({ queryKey: workspaceKeys.all });
+    },
+  });
+}
+
+export function useRenameScratch() {
+  const queryClient = useQueryClient();
+  const store = useStoreWorkspace();
+  return useMutation({
+    mutationFn: ({ uid, name }: { uid: string; name: string }) => renameScratch(uid, name),
+    onSuccess: (workspace) => {
+      store(workspace);
+      return queryClient.invalidateQueries({ queryKey: workspaceKeys.scratch(false) });
+    },
+  });
+}
+
+export function useSetScratchActive() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ uid, active }: { uid: string; active: boolean }) =>
+      setScratchActive(uid, active),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: workspaceKeys.all }),
+  });
+}
+
+/** Promotes a scratch project to an asset (D-36): the asset lists and workspaces change. */
+export function usePromoteScratch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ uid, input }: { uid: string; input: PromoteInput }) =>
+      promoteScratch(uid, input),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: workspaceKeys.all }),
+        queryClient.invalidateQueries({ queryKey: assetKeys.all }),
+      ]),
+  });
 }

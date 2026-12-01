@@ -1,6 +1,10 @@
 import { ENDPOINTS } from '@/constants/endpoints';
 import { apiRequest } from '../client';
+import type { Asset } from '../assets/assets.types';
 import type {
+  PromoteInput,
+  ScratchCreateInput,
+  ScratchSummary,
   Workspace,
   WorkspaceSaveInput,
   WorkspaceSession,
@@ -57,6 +61,56 @@ export async function setWorkspaceTemplate(
     await apiRequest<Workspace>(ENDPOINTS.workspaces.template(uid), {
       method: 'PUT',
       body: { template },
+      auth: true,
+    })
+  ).data;
+}
+
+/** Scratch projects (D-35); `archived` lists archived ones instead. */
+export async function listScratch(
+  archived: boolean,
+  signal?: AbortSignal
+): Promise<ScratchSummary[]> {
+  return (
+    await apiRequest<ScratchSummary[]>(ENDPOINTS.workspaces.list, {
+      query: { archived },
+      auth: true,
+      signal,
+    })
+  ).data;
+}
+
+export async function createScratch(input: ScratchCreateInput): Promise<Workspace> {
+  return (
+    await apiRequest<Workspace>(ENDPOINTS.workspaces.list, {
+      method: 'POST',
+      body: input,
+      auth: true,
+    })
+  ).data;
+}
+
+export async function renameScratch(uid: string, name: string): Promise<Workspace> {
+  return (
+    await apiRequest<Workspace>(ENDPOINTS.workspaces.name(uid), {
+      method: 'PUT',
+      body: { name },
+      auth: true,
+    })
+  ).data;
+}
+
+export async function setScratchActive(uid: string, active: boolean): Promise<ScratchSummary> {
+  const path = active ? ENDPOINTS.workspaces.restore(uid) : ENDPOINTS.workspaces.archive(uid);
+  return (await apiRequest<ScratchSummary>(path, { method: 'POST', auth: true })).data;
+}
+
+/** Registers a new asset from the saved scratch files (D-36); resolves with the asset. */
+export async function promoteScratch(uid: string, input: PromoteInput): Promise<Asset> {
+  return (
+    await apiRequest<Asset>(ENDPOINTS.workspaces.promote(uid), {
+      method: 'POST',
+      body: input,
       auth: true,
     })
   ).data;

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from '@tanstack/react-router';
-import { useState, type ComponentProps } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useAsset, useSaveAsset, useSetAssetTags } from '@/api/assets';
 import type { Asset } from '@/api/assets';
@@ -8,14 +8,11 @@ import { useReferenceOptions } from '@/api/classification';
 import type { AssetType, Category, Technology } from '@/api/classification';
 import { useSaveTag, useTagOptions } from '@/api/tags';
 import type { Tag } from '@/api/tags';
-import { FormField } from '@/components/shared/form-field';
 import { ErrorState, LoadingState } from '@/components/shared/state-views';
 import { TagPicker } from '@/components/shared/tag-picker';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { NativeSelect } from '@/components/ui/native-select';
-import { Textarea } from '@/components/ui/textarea';
-import { assetSchema, type AssetValues } from './asset-schema';
+import { AssetFields } from './asset-fields';
+import { assetSchema, toAssetInput, type AssetValues } from './asset-schema';
 
 /** Create (no slug) or edit (slug) an asset's metadata. */
 export function AssetFormPage({ slug, typeCode }: { slug?: string; typeCode?: string }) {
@@ -88,11 +85,7 @@ function AssetForm({
     save.mutate(
       {
         uid: asset?.uid,
-        input: {
-          ...values,
-          categoryUid: values.categoryUid || null,
-          technologyCode: values.technologyCode || null,
-        },
+        input: toAssetInput(values),
       },
       {
         onSuccess: async (saved) => {
@@ -117,56 +110,7 @@ function AssetForm({
       <h1 className="text-2xl font-semibold">
         {asset ? `Edit ${asset.name}` : 'Register an asset'}
       </h1>
-      <FormField id="name" label="Name" error={errors.name} {...register('name')} />
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="summary">Summary</Label>
-        <Textarea
-          id="summary"
-          aria-invalid={errors.summary ? true : undefined}
-          aria-describedby={errors.summary ? 'summary-error' : undefined}
-          {...register('summary')}
-        />
-        {errors.summary ? (
-          <p id="summary-error" role="alert" className="text-destructive text-xs">
-            {errors.summary.message}
-          </p>
-        ) : null}
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField
-          id="typeCode"
-          label="Type"
-          error={errors.typeCode?.message}
-          {...register('typeCode')}
-        >
-          <option value="">Choose a type…</option>
-          {options.types.map((t) => (
-            <option key={t.code} value={t.code}>
-              {t.name}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField id="technologyCode" label="Technology" {...register('technologyCode')}>
-          <option value="">None</option>
-          {options.technologies.map((t) => (
-            <option key={t.code} value={t.code}>
-              {t.name}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField id="categoryUid" label="Category" {...register('categoryUid')}>
-          <option value="">None</option>
-          {options.categories.map((c) => (
-            <option key={c.uid} value={c.uid}>
-              {c.parentName ? `${c.parentName} / ${c.name}` : c.name}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField id="visibility" label="Visibility" {...register('visibility')}>
-          <option value="Private">Private (only you)</option>
-          <option value="Public">Public (anyone can read)</option>
-        </SelectField>
-      </div>
+      <AssetFields register={register} errors={errors} options={options} />
       <TagPicker
         id="tags"
         label="Tags"
@@ -187,32 +131,5 @@ function AssetForm({
         </Button>
       </div>
     </form>
-  );
-}
-
-type SelectFieldProps = ComponentProps<typeof NativeSelect> & {
-  id: string;
-  label: string;
-  error?: string;
-};
-
-function SelectField({ id, label, error, children, ...select }: SelectFieldProps) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <NativeSelect
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        {...select}
-      >
-        {children}
-      </NativeSelect>
-      {error ? (
-        <p id={`${id}-error`} role="alert" className="text-destructive text-xs">
-          {error}
-        </p>
-      ) : null}
-    </div>
   );
 }

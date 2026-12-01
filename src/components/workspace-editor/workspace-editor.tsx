@@ -67,8 +67,8 @@ export type WorkspaceEditorProps = {
   onSave: (input: WorkspaceSaveInput) => Promise<Workspace>;
   /** UI state, already debounced here (D-21). */
   onSessionChange: (input: WorkspaceSessionInput) => void;
-  /** Discards the drafts on the server; resolves with the fresh workspace. */
-  onReset: () => Promise<Workspace>;
+  /** Discards the drafts on the server; resolves with the fresh workspace. Absent for scratch (no Reset). */
+  onReset?: () => Promise<Workspace>;
   onDirtyChange?: (dirty: boolean) => void;
   /** Shown above the toolbar (stale-version or error notices). */
   banner?: ReactNode;
@@ -185,8 +185,10 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
   }, [store, saving]);
 
   const reset = useCallback(async () => {
+    const onReset = callbacks.current.onReset;
+    if (!onReset) return;
     try {
-      store.getState().load(await callbacks.current.onReset());
+      store.getState().load(await onReset());
     } catch {
       // The caller shows the error.
     }
@@ -245,7 +247,7 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
           panels={panels}
           onSave={() => void save()}
           onTogglePanel={togglePanel}
-          onReset={() => void reset()}
+          onReset={workspace.kind === 'scratch' ? undefined : () => void reset()}
           baseVersion={workspace.baseVersion}
           onRun={run}
           onTemplateChange={changeTemplate}

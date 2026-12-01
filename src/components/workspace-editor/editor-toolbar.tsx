@@ -44,7 +44,8 @@ type EditorToolbarProps = {
   panels: Record<PanelId, boolean>;
   onSave: () => void;
   onTogglePanel: (panel: PanelId) => void;
-  onReset: () => void;
+  /** Absent for scratch projects, which have no version to reset to. */
+  onReset?: () => void;
   baseVersion: string | null;
   onRun: () => void;
   /** null = infer the template from the files. */
@@ -156,9 +157,11 @@ export function EditorToolbar(props: EditorToolbarProps) {
         >
           <Download aria-hidden />
         </ToolButton>
-        <ToolButton label="Reset to the current version" onClick={() => setConfirmReset(true)}>
-          <RotateCcw aria-hidden />
-        </ToolButton>
+        {onReset ? (
+          <ToolButton label="Reset to the current version" onClick={() => setConfirmReset(true)}>
+            <RotateCcw aria-hidden />
+          </ToolButton>
+        ) : null}
         <ToolButton label="Editor settings" onClick={() => setSettingsOpen(true)}>
           <Settings aria-hidden />
         </ToolButton>
@@ -184,7 +187,7 @@ export function EditorToolbar(props: EditorToolbarProps) {
               variant="destructive"
               onClick={() => {
                 setConfirmReset(false);
-                onReset();
+                onReset?.();
               }}
             >
               Reset drafts

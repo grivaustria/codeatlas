@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { AssetInput } from '@/api/assets';
 
 /** Mirrors the backend AssetInput rules. */
 export const assetSchema = z.object({
@@ -15,3 +16,12 @@ export const assetSchema = z.object({
 });
 
 export type AssetValues = z.infer<typeof assetSchema>;
+
+/** Valid form values as the request body: empty selects become null. */
+export function toAssetInput(values: AssetValues): AssetInput {
+  return {
+    ...values,
+    categoryUid: values.categoryUid || null,
+    technologyCode: values.technologyCode || null,
+  };
+}
