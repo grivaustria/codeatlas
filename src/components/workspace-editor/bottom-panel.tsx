@@ -3,15 +3,18 @@ import type { ConsoleLevel, ConsoleLine, PreviewStatus } from '@/components/prev
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/utils/cn';
 import { DiagnosticsPanel } from './diagnostics-panel';
+import { RunOutput, type ServerRunControls } from './run-output';
 import type { Diagnostic } from './editor-surface';
 
-type Tab = 'problems' | 'console';
+type Tab = 'problems' | 'console' | 'run';
 
 type BottomPanelProps = {
   problems: Diagnostic[];
   console: ConsoleLine[];
   status: PreviewStatus;
   onSelectProblem: (problem: Diagnostic) => void;
+  /** Server-side runs (C#, Python, SQL; D-47): adds the Run tab. */
+  serverRun?: ServerRunControls;
 };
 
 const STATUS_LABELS: Record<PreviewStatus, string> = {
@@ -29,12 +32,21 @@ const LEVEL_TONES: Record<ConsoleLevel, string> = {
   error: 'text-destructive',
 };
 
-/** Problems (compile diagnostics, preview errors, blocked packages) and the preview console (FR-RUN-03). */
-export function BottomPanel({ problems, console, status, onSelectProblem }: BottomPanelProps) {
+/** Problems (compile diagnostics, preview errors, blocked packages), the preview console and server runs (FR-RUN-03). */
+export function BottomPanel(props: BottomPanelProps) {
+  const { problems, console, status, onSelectProblem, serverRun } = props;
   const [tab, setTab] = useState<Tab>('problems');
+  // A new run (or a run starting) brings its tab forward: state adjusted during render, no effect.
+  const runKey = serverRun?.run?.uid ?? (serverRun?.starting ? 'starting' : null);
+  const [seenRun, setSeenRun] = useState(runKey);
+  if (runKey !== seenRun) {
+    setSeenRun(runKey);
+    if (runKey) setTab('run');
+  }
   const tabs: { id: Tab; label: string }[] = [
     { id: 'problems', label: `Problems (${problems.length})` },
     { id: 'console', label: `Console (${console.length})` },
+    ...(serverRun ? [{ id: 'run' as const, label: 'Run' }] : []),
   ];
 
   return (
@@ -68,7 +80,9 @@ export function BottomPanel({ problems, console, status, onSelectProblem }: Bott
         </Badge>
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
-        {tab === 'problems' ? (
+        {tab === 'run' && serverRun ? (
+          <RunOutput controls={serverRun} />
+        ) : tab === 'problems' ? (
           <DiagnosticsPanel diagnostics={problems} onSelect={onSelectProblem} />
         ) : console.length === 0 ? (
           <p className="text-muted-foreground p-3 text-sm">No console output yet.</p>

@@ -11,6 +11,7 @@ import {
 } from 'react';
 import type { PanelImperativeHandle } from 'react-resizable-panels';
 import { useStore } from 'zustand';
+import { serverRuntime } from '@/utils/server-runtime';
 import type { VersionDetail, VersionProperty } from '@/api/versions';
 import type {
   Workspace,
@@ -43,6 +44,7 @@ import {
   ROW_IDS,
 } from './panel-layout';
 import { QuickOpenDialog } from './quick-open-dialog';
+import type { ServerRunControls } from './run-output';
 import { useEditorShortcuts } from './use-editor-shortcuts';
 import {
   createWorkspaceStore,
@@ -78,6 +80,8 @@ export type WorkspaceEditorProps = {
   onCreateVersion?: (input: WorkspaceVersionInput) => Promise<VersionDetail>;
   /** Downloads the saved files as a ZIP (D-46); the editor saves unsaved drafts first. Rejects on failure. */
   onExportZip?: () => Promise<unknown>;
+  /** Server-side runs (D-47): Run sends C#, Python and SQL projects to the worker instead of the preview. */
+  serverRun?: ServerRunControls;
   /** Discards the drafts on the server; resolves with the fresh workspace. Absent for scratch (no Reset). */
   onReset?: () => Promise<Workspace>;
   onDirtyChange?: (dirty: boolean) => void;
@@ -231,11 +235,25 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
     }
   }, [store]);
 
-  // Run: show the current buffers (also when auto refresh is off) and restart the frame.
+  // Server-side run (D-47): the worker runs the saved files, so save first, then queue and show the Run tab.
+  const runOnServer = useCallback(async () => {
+    const serverRun = callbacks.current.serverRun;
+    if (!serverRun || !(await save())) return;
+    if (bottomRef.current?.isCollapsed()) bottomRef.current.expand();
+    await serverRun.onStart().catch(() => undefined);
+  }, [save]);
+
+  // Run: C#, Python and SQL go to the worker; everything else shows the current buffers in the preview
+  // (also when auto refresh is off) and restarts the frame.
   const run = useCallback(() => {
-    setRanFiles(store.getState().files);
+    const files = store.getState().files;
+    if (callbacks.current.serverRun && serverRuntime(Object.keys(files))) {
+      void runOnServer();
+      return;
+    }
+    setRanFiles(files);
     setRunKey((key) => key + 1);
-  }, [store]);
+  }, [store, runOnServer]);
 
   const changeTemplate = (template: PreviewTemplate | null) => {
     store.getState().setTemplate(template);
@@ -365,6 +383,7 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
               console={consoleLines}
               status={status}
               onSelectProblem={revealProblem}
+              serverRun={props.serverRun}
             />
           </ResizablePanel>
         </ResizablePanelGroup>
