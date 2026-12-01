@@ -1,7 +1,7 @@
 import { importedPackages } from './import-scan';
 
-// Turns workspace or version files into a Sandpack setup (D-26…D-28). Pure: the result holds only the
-// given files plus one generated entry, never app data or tokens (D-30).
+// Turns workspace or version files into a Sandpack setup (D-26…D-28, D-33). Pure: the result holds only
+// the given files plus the generated entry and props file, never app data or tokens (D-30).
 
 export type PreviewTemplate = 'react-ts' | 'vanilla-ts' | 'static';
 
@@ -14,6 +14,8 @@ export const PREVIEW_TEMPLATES: { id: PreviewTemplate; label: string }[] = [
 export type AllowedPackage = { packageName: string; versionRange: string };
 
 export const GENERATED_ENTRY = '/__codeatlas/index.tsx';
+/** The configuration values as JSON data; a control change rewrites only this file (D-33). */
+export const GENERATED_PROPS = '/__codeatlas/props.json';
 const TAILWIND = '@tailwindcss/browser';
 const REACT_DEFAULTS: Record<string, string> = { react: '^19.0.0', 'react-dom': '^19.0.0' };
 
@@ -76,9 +78,10 @@ function reactEntry(entryPath: string, tailwind: boolean): string {
     "import { StrictMode } from 'react';",
     "import { createRoot } from 'react-dom/client';",
     `import Preview from '${target}';`,
+    "import props from './props.json';",
     '',
     "const host = document.getElementById('root') ?? document.body.appendChild(document.createElement('div'));",
-    'createRoot(host).render(<StrictMode><Preview /></StrictMode>);',
+    'createRoot(host).render(<StrictMode><Preview {...props} /></StrictMode>);',
     '',
   ]
     .filter((line, i) => i > 0 || line)
@@ -88,7 +91,8 @@ function reactEntry(entryPath: string, tailwind: boolean): string {
 export function buildPreview(
   sources: Record<string, string>,
   template: PreviewTemplate,
-  allowList: readonly AllowedPackage[]
+  allowList: readonly AllowedPackage[],
+  props: Record<string, unknown> = {}
 ): PreviewSetup {
   const paths = Object.keys(sources);
   const files = Object.fromEntries(Object.entries(sources).map(([p, c]) => [`/${p}`, c]));
@@ -122,7 +126,11 @@ export function buildPreview(
   if (!entryPath) return { template, files, entry: null, dependencies, blocked };
   return {
     template,
-    files: { ...files, [GENERATED_ENTRY]: reactEntry(entryPath, tailwind) },
+    files: {
+      ...files,
+      [GENERATED_ENTRY]: reactEntry(entryPath, tailwind),
+      [GENERATED_PROPS]: JSON.stringify(props),
+    },
     entry: GENERATED_ENTRY,
     dependencies,
     blocked,
