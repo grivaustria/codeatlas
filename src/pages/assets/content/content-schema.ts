@@ -2,6 +2,13 @@ import { z } from 'zod';
 import { DOC_SECTIONS } from '@/constants/doc-sections';
 import { normalizePath, pathProblem } from '@/utils/asset-path';
 import type { SnapshotBody } from '@/utils/version-input';
+import {
+  checkPropertyRows,
+  MAX_PROPERTIES,
+  propertyRowSchema,
+  toPropertyBody,
+  toPropertyRow,
+} from './property-form';
 
 // Mirrors the server's snapshot rules (VersionSnapshot, AssetPath). The server checks again.
 
@@ -75,6 +82,7 @@ export const contentSchema = z
     ),
     examples: z.array(exampleSchema).max(MAX_EXAMPLES, `At most ${MAX_EXAMPLES} examples.`),
     dependencies: z.array(dependencySchema).max(MAX_DEPENDENCIES, `At most ${MAX_DEPENDENCIES}.`),
+    properties: z.array(propertyRowSchema).max(MAX_PROPERTIES, `At most ${MAX_PROPERTIES}.`),
   })
   .superRefine((value, ctx) => {
     const seen = new Set<string>();
@@ -118,6 +126,9 @@ export const contentSchema = z
         at(d.kind === 'asset' ? 'dependsOnAssetUid' : 'packageName', 'Listed twice.');
       keys.add(key);
     });
+    checkPropertyRows(value.properties, (i, field, message) =>
+      ctx.addIssue({ code: 'custom', path: ['properties', i, field], message })
+    );
   });
 
 export type ContentValues = z.infer<typeof contentSchema>;
@@ -151,6 +162,7 @@ export function toFormValues(
       dependsOnAssetUid: d.dependsOnAssetUid ?? '',
       assetLabel: d.dependsOnAssetUid ? (assetNames[d.dependsOnAssetUid] ?? '') : '',
     })),
+    properties: (body.properties ?? []).map(toPropertyRow),
   };
 }
 
@@ -180,5 +192,6 @@ export function toSnapshotBodyFromForm(values: ContentValues): SnapshotBody {
             versionRange: blank(d.versionRange.trim()),
           }
     ),
+    properties: values.properties.map(toPropertyBody),
   };
 }
