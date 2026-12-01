@@ -1,4 +1,5 @@
 using CodeAtlas.Application.Common.Persistence;
+using CodeAtlas.Application.Features.ImportExport;
 using CodeAtlas.Application.Features.Assets;
 using CodeAtlas.Application.Features.AssetTypes;
 using CodeAtlas.Application.Features.Auth;
@@ -42,6 +43,7 @@ public static class DependencyInjection
         services.AddScoped<DashboardService>();
         services.AddScoped<WorkspaceService>();
         services.AddScoped<PreviewDependencyService>();
+        services.AddScoped<ImportService>();
         services.AddScoped<IDataSeeder, AssetTypeSeeder>();
         services.AddScoped<IDataSeeder, TechnologySeeder>();
         services.AddScoped<IDataSeeder, PreviewDependencySeeder>();
