@@ -3,6 +3,7 @@ using CodeAtlas.Application.Common.Context;
 using CodeAtlas.Domain.Assets;
 using CodeAtlas.Domain.Auditing;
 using CodeAtlas.Domain.Common;
+using CodeAtlas.Domain.Execution;
 using CodeAtlas.Domain.Users;
 using CodeAtlas.Domain.Workspaces;
 using Microsoft.EntityFrameworkCore;
@@ -36,6 +37,9 @@ public sealed partial class AuditInterceptor(
 
             // Editor UI state and settings (D-21, D-22): noise, not history. WorkspaceFile.Content shares the Content name.
             nameof(WorkspaceSession.OpenTabsJson), nameof(WorkspaceSession.LayoutJson), nameof(EditorWorkspace.SettingsJson),
+
+            // Run input and output (D-47): untrusted and bulky; the trail keeps status, runtime and timings.
+            nameof(ExecutionJob.FilesJson), nameof(ExecutionResult.Stdout), nameof(ExecutionResult.Stderr), nameof(ExecutionResult.TestsJson),
         ];
 
     // Rotated on every login/refresh: auditing them would only add noise.

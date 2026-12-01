@@ -1,5 +1,6 @@
 using CodeAtlas.Domain.Assets;
 using CodeAtlas.Domain.Classification;
+using CodeAtlas.Domain.Execution;
 using CodeAtlas.Domain.Preview;
 using CodeAtlas.Domain.Users;
 using CodeAtlas.Domain.Workspaces;
@@ -52,6 +53,10 @@ public interface IAppDbContext
     DbSet<WorkspaceSession> WorkspaceSessions { get; }
 
     DbSet<PreviewDependency> PreviewDependencies { get; }
+
+    DbSet<ExecutionJob> ExecutionJobs { get; }
+
+    DbSet<ExecutionResult> ExecutionResults { get; }
 
     /// <summary>Runs <paramref name="work"/> (which may call SaveChanges several times) in one transaction.</summary>
     Task ExecuteInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken = default);

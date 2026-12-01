@@ -1000,6 +1000,191 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
                     b.ToTable("Technology", "app");
                 });
 
+            modelBuilder.Entity("CodeAtlas.Domain.Execution.ExecutionJob", b =>
+                {
+                    b.Property<long>("ExecutionJobId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("ExecutionJobId"));
+
+                    b.Property<int?>("AssetVersionId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("CancelRequested")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("CpuLimit")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("numeric(4,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DeviceName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<int?>("EditorWorkspaceId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("EntryPath")
+                        .HasMaxLength(260)
+                        .HasColumnType("character varying(260)");
+
+                    b.Property<string>("FilesJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("IPAddress")
+                        .HasMaxLength(45)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(45)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("MemoryLimitMb")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("QueuedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Runtime")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<int>("TimeoutMs")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("WorkerName")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.HasKey("ExecutionJobId");
+
+                    b.HasIndex("AssetVersionId");
+
+                    b.HasIndex("EditorWorkspaceId");
+
+                    b.HasIndex("Uid")
+                        .IsUnique();
+
+                    b.HasIndex("UpdatedBy");
+
+                    b.HasIndex("CreatedBy", "Status");
+
+                    b.HasIndex("Status", "QueuedAt");
+
+                    b.ToTable("ExecutionJob", "app");
+                });
+
+            modelBuilder.Entity("CodeAtlas.Domain.Execution.ExecutionResult", b =>
+                {
+                    b.Property<long>("ExecutionResultId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("ExecutionResultId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DeviceName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<int>("DurationMs")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("ExecutionJobId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("ExitCode")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("IPAddress")
+                        .HasMaxLength(45)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(45)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Stderr")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("StderrTruncated")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Stdout")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("StdoutTruncated")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("TestsJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ExecutionResultId");
+
+                    b.HasIndex("CreatedBy");
+
+                    b.HasIndex("ExecutionJobId")
+                        .IsUnique();
+
+                    b.HasIndex("Uid")
+                        .IsUnique();
+
+                    b.HasIndex("UpdatedBy");
+
+                    b.ToTable("ExecutionResult", "app");
+                });
+
             modelBuilder.Entity("CodeAtlas.Domain.Preview.PreviewDependency", b =>
                 {
                     b.Property<int>("PreviewDependencyId")
@@ -1812,6 +1997,54 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
                         .OnDelete(DeleteBehavior.NoAction);
                 });
 
+            modelBuilder.Entity("CodeAtlas.Domain.Execution.ExecutionJob", b =>
+                {
+                    b.HasOne("CodeAtlas.Domain.Assets.AssetVersion", "AssetVersion")
+                        .WithMany()
+                        .HasForeignKey("AssetVersionId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("CodeAtlas.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("CodeAtlas.Domain.Workspaces.EditorWorkspace", "EditorWorkspace")
+                        .WithMany()
+                        .HasForeignKey("EditorWorkspaceId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("CodeAtlas.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("AssetVersion");
+
+                    b.Navigation("EditorWorkspace");
+                });
+
+            modelBuilder.Entity("CodeAtlas.Domain.Execution.ExecutionResult", b =>
+                {
+                    b.HasOne("CodeAtlas.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("CodeAtlas.Domain.Execution.ExecutionJob", "ExecutionJob")
+                        .WithOne("Result")
+                        .HasForeignKey("CodeAtlas.Domain.Execution.ExecutionResult", "ExecutionJobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CodeAtlas.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("ExecutionJob");
+                });
+
             modelBuilder.Entity("CodeAtlas.Domain.Preview.PreviewDependency", b =>
                 {
                     b.HasOne("CodeAtlas.Domain.Users.AppUser", null)
@@ -1975,6 +2208,11 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
                     b.Navigation("Files");
 
                     b.Navigation("Properties");
+                });
+
+            modelBuilder.Entity("CodeAtlas.Domain.Execution.ExecutionJob", b =>
+                {
+                    b.Navigation("Result");
                 });
 
             modelBuilder.Entity("CodeAtlas.Domain.Workspaces.EditorWorkspace", b =>

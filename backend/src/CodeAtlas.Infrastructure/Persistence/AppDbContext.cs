@@ -1,6 +1,7 @@
 using CodeAtlas.Application.Common.Persistence;
 using CodeAtlas.Domain.Assets;
 using CodeAtlas.Domain.Classification;
+using CodeAtlas.Domain.Execution;
 using CodeAtlas.Domain.Preview;
 using CodeAtlas.Domain.Users;
 using CodeAtlas.Domain.Workspaces;
@@ -53,6 +54,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<WorkspaceSession> WorkspaceSessions => Set<WorkspaceSession>();
 
     public DbSet<PreviewDependency> PreviewDependencies => Set<PreviewDependency>();
+
+    public DbSet<ExecutionJob> ExecutionJobs => Set<ExecutionJob>();
+
+    public DbSet<ExecutionResult> ExecutionResults => Set<ExecutionResult>();
 
     public async Task ExecuteInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken = default)
     {
@@ -107,6 +112,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 e.Property(x => x.OpenTabsJson).HasColumnType("jsonb");
                 e.Property(x => x.LayoutJson).HasColumnType("jsonb");
             });
+            modelBuilder.Entity<ExecutionResult>().Property(x => x.TestsJson).HasColumnType("jsonb");
         }
     }
 }
