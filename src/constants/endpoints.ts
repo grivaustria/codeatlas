@@ -41,6 +41,7 @@ export const ENDPOINTS = {
     archive: (uid: string) => `/api/workspaces/${uid}/archive`,
     restore: (uid: string) => `/api/workspaces/${uid}/restore`,
     promote: (uid: string) => `/api/workspaces/${uid}/promote`,
+    versions: (uid: string) => `/api/workspaces/${uid}/versions`,
     files: (uid: string) => `/api/workspaces/${uid}/files`,
     session: (uid: string) => `/api/workspaces/${uid}/session`,
     reset: (uid: string) => `/api/workspaces/${uid}/reset`,

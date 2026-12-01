@@ -6,6 +6,8 @@ export type VersionSummary = {
   createdAt: string;
   fileCount: number;
   isCurrent: boolean;
+  /** The version this one was restored from (D-41). */
+  restoredFrom: string | null;
 };
 
 export type VersionFile = {
@@ -66,6 +68,7 @@ export type VersionDetail = {
   changeDescription: string;
   createdAt: string;
   isCurrent: boolean;
+  restoredFrom: string | null;
   files: VersionFile[];
   docs: VersionDoc[];
   examples: VersionExample[];

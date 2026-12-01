@@ -5,7 +5,7 @@ import { useMemo, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useAsset } from '@/api/assets';
 import type { Asset } from '@/api/assets';
-import { useVersion } from '@/api/versions';
+import { useCreateVersion, useVersion } from '@/api/versions';
 import type { VersionDetail } from '@/api/versions';
 import { SaveVersionDialog } from '@/components/shared/save-version-dialog';
 import { ErrorState, LoadingState } from '@/components/shared/state-views';
@@ -68,6 +68,7 @@ function ContentEditor({ asset, version, initialPart, initialSection }: ContentE
   const navigate = useNavigate();
   const [part, setPart] = useState<ContentPart>(initialPart);
   const [pending, setPending] = useState<SnapshotBody | null>(null);
+  const createVersion = useCreateVersion();
   const leaving = useRef(false);
   const defaults = useMemo(() => {
     const names = Object.fromEntries(
@@ -157,9 +158,17 @@ function ContentEditor({ asset, version, initialPart, initialSection }: ContentE
       <SaveVersionDialog
         open={pending !== null}
         onOpenChange={(open) => (open ? null : setPending(null))}
-        assetUid={asset.uid}
         baseVersion={version?.version ?? null}
-        body={() => pending ?? toSnapshotBody(undefined)}
+        onSubmit={(choice) =>
+          createVersion.mutateAsync({
+            assetUid: asset.uid,
+            input: {
+              ...(pending ?? toSnapshotBody(undefined)),
+              ...choice,
+              baseVersion: version?.version ?? null,
+            },
+          })
+        }
         onSaved={() => {
           leaving.current = true;
           setPending(null);

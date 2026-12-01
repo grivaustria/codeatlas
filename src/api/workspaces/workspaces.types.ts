@@ -70,6 +70,13 @@ export type ScratchCreateInput = {
   files: { path: string; content: string }[];
 };
 
+/** A version from the saved drafts (D-38); the description is required (D-40). */
+export type WorkspaceVersionInput = {
+  revision: number;
+  bump: 'patch' | 'minor' | 'major';
+  changeDescription: string;
+};
+
 /** Promote a scratch project (D-36): the saved revision and the new asset's fields. */
 export type PromoteInput = { revision: number; asset: AssetInput };
 

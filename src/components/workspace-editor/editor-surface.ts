@@ -28,6 +28,8 @@ export type ShortcutHandlers = {
   quickOpen: () => void;
   /** Ctrl+Enter: rebuild and restart the preview. */
   run: () => void;
+  /** Ctrl+Shift+S: save the drafts, then create a version (asset workspaces, D-38). */
+  createVersion: () => void;
 };
 
 export type EditorSurfaceProps = {
