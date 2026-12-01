@@ -40,6 +40,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     public DbSet<AssetExample> AssetExamples => Set<AssetExample>();
 
+    public DbSet<AssetProperty> AssetProperties => Set<AssetProperty>();
+
     public DbSet<AssetDependency> AssetDependencies => Set<AssetDependency>();
 
     public DbSet<EditorWorkspace> EditorWorkspaces => Set<EditorWorkspace>();
@@ -86,6 +88,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             {
                 e.Property(x => x.InputJson).HasColumnType("jsonb");
                 e.Property(x => x.ExpectedOutputJson).HasColumnType("jsonb");
+            });
+            modelBuilder.Entity<AssetProperty>(e =>
+            {
+                e.Property(x => x.SchemaJson).HasColumnType("jsonb");
+                e.Property(x => x.DefaultValueJson).HasColumnType("jsonb");
             });
             modelBuilder.Entity<EditorWorkspace>().Property(x => x.SettingsJson).HasColumnType("jsonb");
             modelBuilder.Entity<WorkspaceSession>(e =>
