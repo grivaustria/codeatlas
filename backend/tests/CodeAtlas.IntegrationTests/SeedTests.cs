@@ -38,6 +38,10 @@ public sealed class SeedTests
         var assetDependency = badgeVersion.GetProperty("dependencies").EnumerateArray().Single(d => d.GetProperty("kind").GetString() == "asset");
         Assert.Equal("fixture-format-bytes", assetDependency.GetProperty("asset").GetProperty("slug").GetString());
 
+        // Dependencies resolve across levels whatever the folder order (size label → byte badge → format bytes).
+        var label = await DataAsync(await owner.GetAsync("/api/assets/fixture-a-size-label", Ct));
+        Assert.Equal("1.0.0", label.GetProperty("currentVersion").GetString());
+
         Assert.Equal(0, (await DataAsync(await factory.CreateClient().GetAsync("/api/assets?search=fixture", Ct))).GetArrayLength());
 
         // A second run (e.g. the next `migrate`) creates nothing and leaves the owner's edits alone.
