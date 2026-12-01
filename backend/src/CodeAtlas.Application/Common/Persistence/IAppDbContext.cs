@@ -39,6 +39,8 @@ public interface IAppDbContext
 
     DbSet<AssetExample> AssetExamples { get; }
 
+    DbSet<AssetProperty> AssetProperties { get; }
+
     DbSet<AssetDependency> AssetDependencies { get; }
 
     DbSet<EditorWorkspace> EditorWorkspaces { get; }
