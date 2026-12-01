@@ -188,6 +188,29 @@ const assetWorkspaceRoute = createRoute({
   },
 });
 
+const scratchRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/scratch',
+  beforeLoad: requireSession,
+  component: lazyRouteComponent(() => import('@/pages/scratch'), 'ScratchPage'),
+});
+
+// The scratch editor shares the lazy editor chunk with the asset editor (NFR-PERF-02).
+const ScratchWorkspaceLazy = lazyRouteComponent(
+  () => import('@/pages/scratch/workspace'),
+  'ScratchWorkspacePage'
+);
+
+const scratchWorkspaceRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/scratch/$uid',
+  beforeLoad: requireSession,
+  component: function ScratchWorkspaceRoute() {
+    const { uid } = scratchWorkspaceRoute.useParams();
+    return <ScratchWorkspaceLazy key={uid} uid={uid} />;
+  },
+});
+
 const categoriesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/categories',
@@ -241,6 +264,8 @@ const routeTree = rootRoute.addChildren([
   editAssetRoute,
   assetContentRoute,
   assetWorkspaceRoute,
+  scratchRoute,
+  scratchWorkspaceRoute,
   categoriesRoute,
   documentationRoute,
   tagsRoute,

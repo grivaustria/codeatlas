@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Plus } from 'lucide-react';
+import { Plus, SquareTerminal } from 'lucide-react';
 import { useDashboardSummary } from '@/api/dashboard';
 import { AssetRows } from '@/components/shared/asset-rows';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/state-views';
@@ -22,11 +22,18 @@ export function DashboardPage() {
           </p>
         </div>
         {signedIn ? (
-          <Button asChild>
-            <Link to="/assets/new">
-              <Plus aria-hidden /> Register asset
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" asChild>
+              <Link to="/scratch">
+                <SquareTerminal aria-hidden /> Open Scratch Workspace
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link to="/assets/new">
+                <Plus aria-hidden /> Register asset
+              </Link>
+            </Button>
+          </div>
         ) : null}
       </div>
 
