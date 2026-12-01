@@ -93,10 +93,14 @@ public static class RuntimeCatalog
         new RuntimeLimits(TimeoutMs: 120_000, MemoryMb: 1024, Cpus: 2m, Pids: 512),
         "app/src");
 
+    /// <summary>
+    /// Python: <c>-E -s</c> ignore PYTHON* variables and user site-packages; not <c>-I</c>, which would also drop the
+    /// script's folder from the import path and break imports between the project's own files.
+    /// </summary>
     public static readonly RuntimeDefinition Python = new(
         ExecutionRuntime.Python,
         PythonImage,
-        "set -e; mkdir -p /work/home; tar -x -C /work; cd /work/src; exec python -I -B \"$1\"",
+        "set -e; mkdir -p /work/home; tar -x -C /work; cd /work/src; exec python -E -s -B \"$1\"",
         With(new Dictionary<string, string> { ["PYTHONDONTWRITEBYTECODE"] = "1", ["PYTHONUNBUFFERED"] = "1" }),
         [],
         new RuntimeLimits(TimeoutMs: 15_000, MemoryMb: 256, Cpus: 1m, Pids: 64),
