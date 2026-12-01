@@ -1,7 +1,8 @@
 import { useDownloadExport } from '@/api/import-export';
+import { useCancelRun, useRun, useStartWorkspaceRun } from '@/api/runs';
 import { useBlocker } from '@tanstack/react-router';
 import { Info } from 'lucide-react';
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import {
   useCreateWorkspaceVersion,
   useResetWorkspace,
@@ -39,6 +40,10 @@ export function WorkspaceScreen(props: WorkspaceScreenProps) {
   const setTemplate = useSetWorkspaceTemplate();
   const createVersion = useCreateWorkspaceVersion();
   const exportZip = useDownloadExport();
+  const [runUid, setRunUid] = useState<string | null>(null);
+  const startRun = useStartWorkspaceRun();
+  const cancelRun = useCancelRun();
+  const currentRun = useRun(runUid);
   const dirty = useRef(false);
 
   useBlocker({
@@ -100,6 +105,19 @@ export function WorkspaceScreen(props: WorkspaceScreenProps) {
               ? (input) => createVersion.mutateAsync({ uid: workspace.uid, input })
               : undefined
           }
+          serverRun={{
+            run: currentRun.data ?? null,
+            starting: startRun.isPending,
+            error: startRun.error ?? currentRun.error ?? cancelRun.error,
+            onStart: async () => {
+              startRun.reset();
+              const run = await startRun.mutateAsync(workspace.uid);
+              setRunUid(run.uid);
+            },
+            onCancel: () => {
+              if (runUid) cancelRun.mutate(runUid);
+            },
+          }}
           onExportZip={() =>
             exportZip.mutateAsync({
               kind: 'workspace',

@@ -117,7 +117,12 @@ export function EditorToolbar(props: EditorToolbarProps) {
             Create version…
           </Button>
         ) : null}
-        <Button size="sm" variant="outline" onClick={onRun} title="Run the preview (Ctrl+Enter)">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={onRun}
+          title="Run (Ctrl+Enter): the preview, or the server for C#, Python and SQL"
+        >
           <Play aria-hidden />
           Run
         </Button>
