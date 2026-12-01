@@ -1,23 +1,12 @@
-import { Link, useBlocker } from '@tanstack/react-router';
-import { ArrowLeft, Info } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { ArrowLeft } from 'lucide-react';
+import { useState } from 'react';
 import { useAsset } from '@/api/assets';
-import type { Asset } from '@/api/assets';
-import {
-  useAssetWorkspace,
-  useResetWorkspace,
-  useSaveWorkspaceFiles,
-  useSaveWorkspaceSession,
-  useSetWorkspaceTemplate,
-} from '@/api/workspaces';
-import type { Workspace } from '@/api/workspaces';
-import { ApiError } from '@/api/client';
+import { useAssetWorkspace } from '@/api/workspaces';
 import { ErrorState, LoadingState } from '@/components/shared/state-views';
 import { Button } from '@/components/ui/button';
-import {
-  WorkspaceEditor,
-  type WorkspaceEditorProps,
-} from '@/components/workspace-editor/workspace-editor';
+import type { WorkspaceEditorProps } from '@/components/workspace-editor/workspace-editor';
+import { WorkspaceScreen } from '@/components/workspace-editor/workspace-screen';
 
 type AssetWorkspacePageProps = {
   slug: string;
@@ -43,7 +32,6 @@ export function AssetWorkspacePage({ slug, surface, previewFrame }: AssetWorkspa
     <WorkspaceScreen
       // A reload replaces the editor (and its buffers) with the server's drafts.
       key={`${workspace.data.uid}-${loadCount}`}
-      asset={asset.data}
       workspace={workspace.data}
       surface={surface}
       previewFrame={previewFrame}
@@ -51,97 +39,20 @@ export function AssetWorkspacePage({ slug, surface, previewFrame }: AssetWorkspa
         await workspace.refetch();
         setLoadCount((c) => c + 1);
       }}
-    />
-  );
-}
-
-type WorkspaceScreenProps = {
-  asset: Asset;
-  workspace: Workspace;
-  surface: WorkspaceEditorProps['surface'];
-  previewFrame: WorkspaceEditorProps['previewFrame'];
-  onReload: () => Promise<void>;
-};
-
-function WorkspaceScreen(props: WorkspaceScreenProps) {
-  const { asset, workspace, surface, previewFrame, onReload } = props;
-  const saveFiles = useSaveWorkspaceFiles();
-  const saveSession = useSaveWorkspaceSession();
-  const reset = useResetWorkspace();
-  const setTemplate = useSetWorkspaceTemplate();
-  const dirty = useRef(false);
-
-  useBlocker({
-    shouldBlockFn: () =>
-      dirty.current && !window.confirm('Leave without saving? Unsaved drafts will be lost.'),
-    enableBeforeUnload: () => dirty.current,
-  });
-
-  const conflict = saveFiles.error instanceof ApiError && saveFiles.error.status === 409;
-  const stale =
-    workspace.currentVersion !== null && workspace.currentVersion !== workspace.baseVersion;
-
-  const banner = (
-    <>
-      {stale ? (
-        <div role="status" className="bg-muted flex items-center gap-2 border-b px-3 py-2 text-sm">
-          <Info className="size-4 shrink-0" aria-hidden />
-          Version {workspace.currentVersion} is newer than these drafts (based on{' '}
-          {workspace.baseVersion ?? 'no version'}). Use Reset to load it.
-        </div>
-      ) : null}
-      {conflict ? (
-        <div role="alert" className="flex flex-wrap items-center gap-2 border-b px-3 py-2 text-sm">
-          <span className="text-destructive">
-            These drafts were saved somewhere else after you opened them.
-          </span>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              if (window.confirm('Reload the saved drafts? Your unsaved changes here are lost.'))
-                void onReload();
-            }}
-          >
-            Reload drafts
+      header={
+        <>
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/assets/$slug" params={{ slug: asset.data.slug }}>
+              <ArrowLeft aria-hidden /> {asset.data.name}
+            </Link>
           </Button>
-        </div>
-      ) : null}
-      {saveFiles.isError && !conflict ? <ErrorState error={saveFiles.error} /> : null}
-      {reset.isError ? <ErrorState error={reset.error} /> : null}
-      {setTemplate.isError ? <ErrorState error={setTemplate.error} /> : null}
-    </>
-  );
-
-  return (
-    <div className="flex h-[calc(100dvh-6.5rem)] min-h-[32rem] flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <Button variant="ghost" size="sm" asChild>
-          <Link to="/assets/$slug" params={{ slug: asset.slug }}>
-            <ArrowLeft aria-hidden /> {asset.name}
-          </Link>
-        </Button>
-        <h1 className="text-lg font-semibold">Editor</h1>
-        <p className="text-muted-foreground text-sm">
-          Save keeps drafts only; saved versions do not change. The preview runs your edits on a
-          separate bundler origin (CodeSandbox's by default), never inside this app.
-        </p>
-      </div>
-      <div className="min-h-0 flex-1">
-        <WorkspaceEditor
-          workspace={workspace}
-          onSave={(input) => saveFiles.mutateAsync({ uid: workspace.uid, input })}
-          onSessionChange={(input) => saveSession.mutate({ uid: workspace.uid, input })}
-          onReset={() => reset.mutateAsync(workspace.uid)}
-          onDirtyChange={(value) => {
-            dirty.current = value;
-          }}
-          banner={banner}
-          surface={surface}
-          previewFrame={previewFrame}
-          onTemplateChange={(template) => setTemplate.mutateAsync({ uid: workspace.uid, template })}
-        />
-      </div>
-    </div>
+          <h1 className="text-lg font-semibold">Editor</h1>
+          <p className="text-muted-foreground text-sm">
+            Save keeps drafts only; saved versions do not change. The preview runs your edits on a
+            separate bundler origin (CodeSandbox&apos;s by default), never inside this app.
+          </p>
+        </>
+      }
+    />
   );
 }
