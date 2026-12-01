@@ -1,3 +1,4 @@
+import { useDownloadExport } from '@/api/import-export';
 import { useBlocker } from '@tanstack/react-router';
 import { Info } from 'lucide-react';
 import { useRef, type ReactNode } from 'react';
@@ -37,6 +38,7 @@ export function WorkspaceScreen(props: WorkspaceScreenProps) {
   const reset = useResetWorkspace();
   const setTemplate = useSetWorkspaceTemplate();
   const createVersion = useCreateWorkspaceVersion();
+  const exportZip = useDownloadExport();
   const dirty = useRef(false);
 
   useBlocker({
@@ -80,6 +82,7 @@ export function WorkspaceScreen(props: WorkspaceScreenProps) {
       {saveFiles.isError && !conflict ? <ErrorState error={saveFiles.error} /> : null}
       {reset.isError ? <ErrorState error={reset.error} /> : null}
       {setTemplate.isError ? <ErrorState error={setTemplate.error} /> : null}
+      {exportZip.isError ? <ErrorState error={exportZip.error} /> : null}
     </>
   );
 
@@ -96,6 +99,13 @@ export function WorkspaceScreen(props: WorkspaceScreenProps) {
             workspace.kind === 'asset'
               ? (input) => createVersion.mutateAsync({ uid: workspace.uid, input })
               : undefined
+          }
+          onExportZip={() =>
+            exportZip.mutateAsync({
+              kind: 'workspace',
+              workspaceUid: workspace.uid,
+              name: `${workspace.assetSlug ?? 'scratch'}-workspace`,
+            })
           }
           onDirtyChange={(value) => {
             dirty.current = value;

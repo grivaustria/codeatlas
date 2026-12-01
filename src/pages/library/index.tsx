@@ -8,6 +8,7 @@ import { useTagOptions } from '@/api/tags';
 import { AssetRows } from '@/components/shared/asset-rows';
 import { Pager } from '@/components/shared/pager';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/state-views';
+import { ExportButton } from '@/components/shared/export-button';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -77,11 +78,22 @@ export function LibraryPage({ section, search, onSearchChange }: LibraryPageProp
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-2xl font-semibold">{meta.label}</h1>
         {signedIn ? (
-          <Button asChild>
-            <Link to="/assets/new" search={{ type: meta.typeCode }}>
-              <Plus aria-hidden /> New
-            </Link>
-          </Button>
+          <div className="flex flex-wrap items-start gap-2">
+            <ExportButton
+              label="Export this page"
+              ariaLabel="Export the assets on this page as a ZIP"
+              disabled={!assets.data?.items.length}
+              target={{
+                kind: 'collection',
+                assetUids: assets.data?.items.map((asset) => asset.uid) ?? [],
+              }}
+            />
+            <Button asChild>
+              <Link to="/assets/new" search={{ type: meta.typeCode }}>
+                <Plus aria-hidden /> New
+              </Link>
+            </Button>
+          </div>
         ) : null}
       </div>
 
