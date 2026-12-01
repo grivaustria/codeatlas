@@ -1,5 +1,6 @@
 using CodeAtlas.Application.Common.Paging;
 using CodeAtlas.Application.Common.Responses;
+using CodeAtlas.Application.Features.ImportExport;
 using CodeAtlas.Application.Features.Versions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -7,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace CodeAtlas.Api.Controllers;
 
 [Route("api/assets/{uid:guid}/versions")]
-public sealed class VersionsController(VersionService service) : ApiControllerBase
+public sealed class VersionsController(VersionService service, ExportService exports) : ApiControllerBase
 {
     // Anonymous (D-09): visitors read the history of Public assets; the service enforces visibility.
     [HttpGet]
@@ -29,6 +30,17 @@ public sealed class VersionsController(VersionService service) : ApiControllerBa
     [AllowAnonymous]
     public async Task<ActionResult<ApiResponse<VersionDetailDto>>> Get(Guid uid, string version, CancellationToken cancellationToken) =>
         Envelope(await service.GetAsync(uid, version, cancellationToken));
+
+    // Anonymous (D-09, D-46): an export holds exactly what reading the version shows; the services enforce visibility.
+    /// <summary>Downloads the version as a ZIP in the import format; <c>part=docs</c> for the documentation only.</summary>
+    [HttpGet("{version}/export")]
+    [AllowAnonymous]
+    [Produces("application/zip", "application/json")]
+    public async Task<IActionResult> Export(Guid uid, string version, [FromQuery] string? part, CancellationToken cancellationToken)
+    {
+        var file = await exports.VersionAsync(uid, version, part, cancellationToken);
+        return File(file.Content, file.ContentType, file.FileName);
+    }
 
     [HttpPost]
     public async Task<ActionResult<ApiResponse<VersionDetailDto>>> Create(Guid uid, VersionInput body, CancellationToken cancellationToken) =>

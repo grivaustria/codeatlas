@@ -44,6 +44,7 @@ public static class DependencyInjection
         services.AddScoped<WorkspaceService>();
         services.AddScoped<PreviewDependencyService>();
         services.AddScoped<ImportService>();
+        services.AddScoped<ExportService>();
         services.AddScoped<IDataSeeder, AssetTypeSeeder>();
         services.AddScoped<IDataSeeder, TechnologySeeder>();
         services.AddScoped<IDataSeeder, PreviewDependencySeeder>();
