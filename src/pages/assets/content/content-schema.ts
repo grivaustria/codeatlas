@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { DOC_SECTIONS } from '@/constants/doc-sections';
+import { normalizePath, pathProblem } from '@/utils/asset-path';
 import type { SnapshotBody } from '@/utils/version-input';
 
 // Mirrors the server's snapshot rules (VersionSnapshot, AssetPath). The server checks again.
@@ -12,26 +13,6 @@ export const MAX_EXAMPLES = 30;
 export const MAX_DEPENDENCIES = 50;
 
 const bytes = (text: string) => new TextEncoder().encode(text).length;
-
-export function normalizePath(raw: string): string {
-  return raw.trim().replace(/\\/g, '/');
-}
-
-/** Null when valid, else the reason (same rules as the server). */
-export function pathProblem(raw: string): string | null {
-  const path = normalizePath(raw);
-  if (path.length === 0) return 'Enter a file path.';
-  if (path.length > 260) return 'At most 260 characters.';
-  if (path.startsWith('/') || /^[A-Za-z]:/.test(path))
-    return 'Use a relative path (no leading slash or drive letter).';
-  if (!/^[A-Za-z0-9._@\-/]+$/.test(path))
-    return "Use only letters, digits, '.', '_', '-', '@' and '/'.";
-  const segments = path.split('/');
-  if (segments.some((s) => s.length === 0))
-    return "Remove the empty folder name ('//' or a trailing '/').";
-  if (segments.some((s) => s === '.' || s === '..')) return "'.' and '..' are not allowed.";
-  return null;
-}
 
 function jsonProblem(text: string): string | null {
   if (text.trim().length === 0) return null;

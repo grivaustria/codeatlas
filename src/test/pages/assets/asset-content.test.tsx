@@ -6,10 +6,10 @@ import { SaveVersionDialog } from '@/components/shared/save-version-dialog';
 import { AssetContentPage } from '@/pages/assets/content';
 import {
   contentSchema,
-  pathProblem,
   toFormValues,
   toSnapshotBodyFromForm,
 } from '@/pages/assets/content/content-schema';
+import { pathProblem } from '@/utils/asset-path';
 import { assetFixture, result, versionFixture } from '@/test/fixtures';
 import { renderWithQuery } from '@/test/render-with-query';
 import { navigateSpy } from '@/test/router-mock';
