@@ -60,7 +60,7 @@ dotnet run --project src/CodeAtlas.Api -- migrate          # apply migrations + 
 dotnet test --solution CodeAtlas.slnx                       # SQLite in memory; TEST_POSTGRES=<server conn> for Postgres
 ```
 
-`appsettings.Development.json` points at the compose database (`codeatlas` / `codeatlas` / `codeatlas_dev`, local only) and turns on `MigrateOnStartup` and `SeedOnStartup`. Without a running Postgres the API stops at startup ("Failed to connect to 127.0.0.1:5432") before Swagger is served: use the `http-sqlite` launch profile instead. It keeps Development (Swagger, a per-run signing key, migrate and seed on startup) and stores both databases in `src/CodeAtlas.Api/App_Data/` (`dev-app.db`, `dev-logs.db`); delete them to start fresh. SQLite is created from the model (no migrations), so check schema changes against Postgres in CI.
+`appsettings.Development.json` points at the compose database (`codeatlas` / `codeatlas` / `codeatlas_dev`, local only) and turns on `MigrateOnStartup` and `SeedOnStartup`. Without a running Postgres the API stops at startup ("Failed to connect to 127.0.0.1:5432") before Swagger is served: use the `http-sqlite` launch profile instead. It keeps Development (Swagger, a per-run signing key, migrate and seed on startup) and stores both databases in `src/CodeAtlas.Api/App_Data/` (`dev-app.db`, `dev-logs.db`); delete them to start fresh. SQLite is created from the model (no migrations), so check schema changes against Postgres in CI. An existing SQLite file is never upgraded: after a schema change (a new migration), delete `dev-app.db` and `dev-logs.db` and restart, or queries fail with "no such column".
 
 ## 5. Recipe: add a feature (e.g. `Invoice`)
 
