@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiPaged, apiRequest } from '@/api/client';
@@ -102,20 +102,36 @@ describe('AssetContentPage', () => {
     );
   }
 
-  it('loads the current version and blocks saving an unsafe path', async () => {
+  it('has no Files part and keeps the files of the version unchanged on save (D-39)', async () => {
     const user = userEvent.setup();
     mockAsset();
     renderWithQuery(<AssetContentPage slug="format-bytes" />);
 
-    const path = await screen.findByLabelText('Path');
-    expect(path).toHaveValue('src/format-bytes.ts');
-    await user.clear(path);
-    await user.type(path, '../escape.ts');
-    await user.click(screen.getByRole('button', { name: /Save version/ }));
+    const tabs = await screen.findByRole('tablist', { name: 'Content' });
+    expect(
+      within(tabs)
+        .getAllByRole('tab')
+        .map((t) => t.textContent)
+    ).toEqual(['Documentation', 'Examples', 'Dependencies', 'Properties']);
+    expect(screen.getByRole('link', { name: 'editor' })).toBeInTheDocument();
 
-    expect(await screen.findByText("'.' and '..' are not allowed.")).toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(request.mock.calls.some(([, o]) => o?.method === 'POST')).toBe(false);
+    await user.type(screen.getByLabelText('Overview (Markdown)'), ' More.');
+    await user.click(screen.getByRole('button', { name: /Save version/ }));
+    await user.type(await screen.findByLabelText('What changed?'), 'Overview wording');
+    request.mockResolvedValueOnce(result(versionFixture({ version: '1.0.2' })));
+    await user.click(screen.getByRole('button', { name: 'Save version' }));
+    await waitFor(() =>
+      expect(request).toHaveBeenCalledWith(
+        '/api/assets/a1/versions',
+        expect.objectContaining({ method: 'POST' })
+      )
+    );
+    const body = request.mock.calls.find(([, o]) => o?.method === 'POST')![1]!.body as {
+      files: { path: string; content: string }[];
+    };
+    expect(body.files.map((f) => [f.path, f.content])).toEqual(
+      versionFixture().files.map((f) => [f.path, f.content])
+    );
   });
 
   it('saves a changed document as the next version and returns to the history', async () => {
