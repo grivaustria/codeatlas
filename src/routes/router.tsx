@@ -172,6 +172,22 @@ const assetContentRoute = createRoute({
   },
 });
 
+// Monaco and the editor load only on this route (NFR-PERF-02).
+const AssetWorkspaceLazy = lazyRouteComponent(
+  () => import('@/pages/assets/workspace'),
+  'AssetWorkspacePage'
+);
+
+const assetWorkspaceRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/assets/$slug/workspace',
+  beforeLoad: requireSession,
+  component: function AssetWorkspaceRoute() {
+    const { slug } = assetWorkspaceRoute.useParams();
+    return <AssetWorkspaceLazy key={slug} slug={slug} />;
+  },
+});
+
 const categoriesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/categories',
@@ -224,6 +240,7 @@ const routeTree = rootRoute.addChildren([
   assetRoute,
   editAssetRoute,
   assetContentRoute,
+  assetWorkspaceRoute,
   categoriesRoute,
   documentationRoute,
   tagsRoute,
