@@ -10,6 +10,7 @@
 | R-02 | Stored code executed in the app context (XSS, token theft) | preview, docs rendering | Code is data: render as text; run only in a separate-origin sandbox without `allow-same-origin`; never post tokens into frames | Open |
 | R-03 | No local Docker/Postgres on the dev machine: Postgres-only behaviour (jsonb, migrations) untested locally | backend | Run integration tests on SQLite locally and on Postgres in CI; report Postgres checks as not verified until CI or Docker runs them | Open |
 | R-04 | Imported personal-project source still carries project names, content or private references | `seed/` | Generalise names and props while importing; read every seed asset before committing; `npm run check:leaks` | Open |
+| R-05 | Preview code (including Private assets) and dependency fetching go to CodeSandbox's hosted bundler origin (Q-01, D-25) | preview | Keep previews on a separate origin only; never post tokens or app data into the frame; switch `VITE_SANDPACK_BUNDLER_URL` to a self-hosted bundler if third-party exposure becomes unacceptable | Open |
 
 ## Decisions
 
@@ -39,6 +40,12 @@
 | D-22 | Editor settings (font size, tab size, word wrap, minimap) live in `EditorWorkspace.SettingsJson` and are saved with the session write | 2026-12-01 | owner | ERD |
 | D-23 | Empty folders stored in `WorkspaceFolder` (Path, UQ per workspace); folders holding files are derived from file paths; ERD v2.1 adds it and `EditorWorkspace.Revision` | 2026-12-01 | owner | |
 | D-24 | Toolbar Download saves the active file only; a ZIP export arrives with Phase 7 import/export | 2026-12-01 | owner | FR-EDIT-03 |
+| D-25 | Q-01 answered: hosted Sandpack bundler; optional `VITE_SANDPACK_BUNDLER_URL` (empty = Sandpack's hosted default) so a self-hosted bundler can replace it; a bundler URL on the app's own origin is refused | 2026-12-01 | owner | R-05 |
+| D-26 | Preview templates `react-ts`, `vanilla-ts` (helpers/snippets, output in Console) and `static` (HTML/CSS/JS through Sandpack's static client): every preview runs on a separate origin, no in-app `srcdoc` frame; `EditorWorkspace.Template` keeps the owner's choice, inferred from the files when null | 2026-12-01 | owner | FR-RUN-01/02 |
+| D-27 | Preview entry convention: `react-ts` mounts the default export of `preview.tsx`, `src/preview.tsx`, `App.tsx` or `src/App.tsx` through a generated entry; `vanilla-ts` runs `index.ts`, `src/index.ts`, `main.ts` or `index.js`; `static` needs `index.html`; no entry = a hint with "Create preview file" | 2026-12-01 | owner | |
+| D-28 | Allow-list = `PreviewDependency` table (Template, PackageName, VersionRange), seeded defaults, owner-editable in Settings; preview dependencies are the bare imports found in the files that are on the template's list; other imports are reported as problems and never given to the bundler | 2026-12-01 | owner | Tailwind via the npm package `@tailwindcss/browser`, no CDN script |
+| D-29 | Production-only CSP `<meta>` (Vite plugin): `script-src 'self'` + theme-script hash, `frame-src` = bundler origins only, `connect-src 'self'` + API origin, `worker-src 'self'`, `object-src 'none'`, `style-src 'self' 'unsafe-inline'` (Monaco/Radix/Sandpack inject styles); no CSP in dev (HMR) | 2026-12-01 | owner | |
+| D-30 | Preview isolation is enforced and tested by configuration (separate-origin guard, preview files = workspace files + generated entry only, no app `postMessage`); the real-browser escape test is a Phase 8 Playwright test | 2026-12-01 | owner | R-02, R-05 |
 
 ## Open questions
 
@@ -46,5 +53,5 @@ The SessionStart hook prints every row whose last column is `Yes`.
 
 | ID | Open question | Owner (role) | Blocking? |
 |---|---|---|---|
-| Q-01 | Preview bundler: Sandpack's hosted bundler or self-hosted (Phase 4)? | owner | No |
+| Q-01 | Preview bundler: Sandpack's hosted bundler or self-hosted (Phase 4)? Answered 2026-12-01: hosted, URL configurable (D-25) | owner | No |
 | Q-02 | Hosting target for the API and database (Phase 8)? | owner | No |
