@@ -76,11 +76,15 @@ public sealed partial record VersionSnapshot(
         return index < 0 ? int.MaxValue : index;
     }
 
-    private static List<SnapshotFile> BuildFiles(IReadOnlyList<VersionFileInput> inputs, List<string> errors)
+    /// <summary>
+    /// Validates and normalises a file set (paths, size, language, duplicates), adding a message per problem to
+    /// <paramref name="errors"/>. Shared by version snapshots and workspace drafts (D-20) so both obey the same rules.
+    /// </summary>
+    public static List<SnapshotFile> BuildFiles(IReadOnlyList<VersionFileInput> inputs, List<string> errors)
     {
         if (inputs.Count > MaxFiles)
         {
-            errors.Add("Files: at most " + MaxFiles + " files per version.");
+            errors.Add("Files: at most " + MaxFiles + " files.");
         }
 
         var files = new List<SnapshotFile>();

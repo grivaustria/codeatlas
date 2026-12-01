@@ -1,0 +1,44 @@
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
+using CodeAtlas.Application.Features.Versions;
+
+namespace CodeAtlas.Application.Features.Workspaces;
+
+public sealed record WorkspaceFileDto(string Path, string Language, string Content, int SizeBytes, string Sha256);
+
+/// <summary>The caller's saved UI state; <c>null</c> on the workspace until the first session write.</summary>
+public sealed record WorkspaceSessionDto(IReadOnlyList<string> OpenTabs, string? ActiveFilePath, JsonElement? Layout, DateTime LastOpenedAt);
+
+/// <summary>
+/// A workspace with its drafts. <see cref="BaseVersion"/> is the version the drafts were copied from;
+/// when <see cref="CurrentVersion"/> differs, a newer version exists and the editor offers Reset (D-20).
+/// </summary>
+public sealed record WorkspaceDto(
+    Guid Uid,
+    string Name,
+    string Kind,
+    Guid? AssetUid,
+    string? AssetSlug,
+    string? BaseVersion,
+    string? CurrentVersion,
+    int Revision,
+    IReadOnlyList<WorkspaceFileDto> Files,
+    IReadOnlyList<string> Folders,
+    JsonElement? Settings,
+    WorkspaceSessionDto? Session);
+
+/// <summary>
+/// The whole draft set (D-20). <see cref="Revision"/> is the revision the editor loaded; a different stored
+/// revision means another save happened in between (409). Files follow the version snapshot rules.
+/// </summary>
+public sealed record WorkspaceSaveInput(
+    [Range(0, int.MaxValue)] int Revision,
+    IReadOnlyList<VersionFileInput>? Files,
+    IReadOnlyList<string>? Folders);
+
+/// <summary>UI state (D-21): open tabs in order, the active file, panel layout and editor settings (D-22).</summary>
+public sealed record WorkspaceSessionInput(
+    IReadOnlyList<string>? OpenTabs,
+    [MaxLength(260)] string? ActiveFilePath,
+    JsonElement? Layout,
+    JsonElement? Settings);
