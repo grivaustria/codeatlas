@@ -46,8 +46,9 @@ export type ImportResult = { assets: ImportedAsset[] };
 /** `docs` exports only the documentation of a version. */
 export type ExportPart = 'all' | 'docs';
 
-/** What to download: one version, a workspace's saved files, or several assets' current versions. */
+/** What to download: one version, a workspace's saved files, several assets' current versions, or an npm package (D-50). */
 export type ExportTarget =
   | { kind: 'version'; assetUid: string; slug: string; version: string; part: ExportPart }
   | { kind: 'workspace'; workspaceUid: string; name: string }
-  | { kind: 'collection'; assetUids: string[] };
+  | { kind: 'collection'; assetUids: string[] }
+  | { kind: 'npm'; assetUid: string; slug: string; version: string };

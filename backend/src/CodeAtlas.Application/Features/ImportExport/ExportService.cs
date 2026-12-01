@@ -58,6 +58,14 @@ public sealed class ExportService(AssetService assets, VersionService versions, 
         return new ExportFile(asset.Slug + "-" + detail.Version + (docsOnly ? "-docs" : string.Empty) + ".zip", Zip, bytes);
     }
 
+    /// <summary>The version as a source npm package (D-50); a 400 explains why an asset cannot be packaged.</summary>
+    public async Task<ExportFile> NpmPackageAsync(Guid uid, string version, CancellationToken cancellationToken)
+    {
+        var detail = await versions.GetAsync(uid, version, cancellationToken);
+        var asset = await assets.GetAsync(uid.ToString(), cancellationToken);
+        return new ExportFile(NpmPackageBuilder.FileName(asset, detail), "application/gzip", NpmPackageBuilder.Build(asset, detail));
+    }
+
     /// <summary>A workspace's saved files as a plain project ZIP (drafts as saved, D-24); owner only.</summary>
     public async Task<ExportFile> WorkspaceAsync(Guid uid, CancellationToken cancellationToken)
     {

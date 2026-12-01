@@ -8,6 +8,7 @@ import { AssetDocs } from '@/components/shared/asset-docs';
 import { ErrorState, LoadingState } from '@/components/shared/state-views';
 import { Badge } from '@/components/ui/badge';
 import { ExportButton } from '@/components/shared/export-button';
+import { canPackageForNpm } from '@/utils/npm-package';
 import { Button } from '@/components/ui/button';
 import { useIsSignedIn } from '@/stores/auth-store';
 import { cn } from '@/utils/cn';
@@ -91,6 +92,13 @@ export function AssetVersionPage({ slug, version }: { slug: string; version: str
             label="Download ZIP"
             target={{ kind: 'version', assetUid: a.uid, slug, version: v.version, part: 'all' }}
           />
+          {canPackageForNpm(a) ? (
+            <ExportButton
+              label="npm package"
+              ariaLabel={`Download version ${v.version} as an npm package`}
+              target={{ kind: 'npm', assetUid: a.uid, slug, version: v.version }}
+            />
+          ) : null}
           {v.isCurrent ? null : (
             <>
               <Button variant="outline" asChild>

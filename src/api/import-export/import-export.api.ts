@@ -36,7 +36,7 @@ export async function confirmImport(files: File[], choices: ImportChoice[]): Pro
   ).data;
 }
 
-/** Downloads an export ZIP (D-46); visitors reach Public versions only (server-side). */
+/** Downloads an export ZIP (D-46) or npm package (D-50); visitors reach Public versions only (server-side). */
 export function downloadExport(target: ExportTarget): Promise<Download> {
   if (target.kind === 'version') {
     const suffix = target.part === 'docs' ? '-docs' : '';
@@ -44,6 +44,13 @@ export function downloadExport(target: ExportTarget): Promise<Download> {
       ENDPOINTS.assets.export(target.assetUid, target.version),
       `${target.slug}-${target.version}${suffix}.zip`,
       { query: { part: target.part }, auth: true }
+    );
+  }
+  if (target.kind === 'npm') {
+    return apiDownload(
+      ENDPOINTS.assets.npmPackage(target.assetUid, target.version),
+      `codeatlas-${target.slug}-${target.version}.tgz`,
+      { auth: true }
     );
   }
   if (target.kind === 'workspace') {
