@@ -35,6 +35,8 @@ export const ENDPOINTS = {
     workspace: (uid: string) => `/api/assets/${uid}/workspace`,
     restore: (uid: string, version: string) => `/api/assets/${uid}/versions/${version}/restore`,
     compare: (uid: string) => `/api/assets/${uid}/versions/compare`,
+    export: (uid: string, version: string) =>
+      `/api/assets/${uid}/versions/${encodeURIComponent(version)}/export`,
   },
   workspaces: {
     list: '/api/workspaces',
@@ -48,11 +50,14 @@ export const ENDPOINTS = {
     session: (uid: string) => `/api/workspaces/${uid}/session`,
     reset: (uid: string) => `/api/workspaces/${uid}/reset`,
     template: (uid: string) => `/api/workspaces/${uid}/template`,
+    export: (uid: string) => `/api/workspaces/${uid}/export`,
   },
   previewDependencies: {
     list: '/api/preview-dependencies',
     item: (uid: string) => `/api/preview-dependencies/${uid}`,
   },
+  imports: { preview: '/api/imports/preview', confirm: '/api/imports' },
+  exports: { assets: '/api/exports/assets' },
   search: '/api/search',
   dashboard: { summary: '/api/dashboard/summary' },
 } as const;
