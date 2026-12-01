@@ -77,6 +77,15 @@ public sealed class ArchiveReaderTests
     }
 
     [Fact]
+    public void A_large_bomb_is_rejected_by_its_declared_ratio_before_reading()
+    {
+        var payload = new byte[5 * 1024 * 1024];
+        Array.Fill(payload, (byte)'a');
+        var problem = Assert.Throws<ApiException>(() => ArchiveReader.Read(Zip(("bomb.ts", payload))));
+        Assert.Contains("compression ratio", problem.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_header_that_lies_about_the_size_does_not_let_a_bomb_through()
     {
         var payload = new byte[200 * 1024];
