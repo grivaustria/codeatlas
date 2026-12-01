@@ -1,0 +1,25 @@
+{
+  "name": "sanitizeFilename",
+  "summary": "Lower-cases a file name and replaces anything but letters, digits, dots and dashes, for storage keys.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Files",
+  "tags": [
+    "files",
+    "strings",
+    "security"
+  ],
+  "source": "personal:recipe-book",
+  "examples": [
+    {
+      "title": "Spaces and case",
+      "description": null,
+      "sampleCode": "sanitizeFilename('My Photo (1).JPG')",
+      "input": [
+        "My Photo (1).JPG"
+      ],
+      "expectedOutput": "my-photo-1-.jpg"
+    }
+  ],
+  "dependencies": []
+}

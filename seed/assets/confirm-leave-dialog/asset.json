@@ -1,0 +1,26 @@
+{
+  "name": "Confirm leave dialog",
+  "summary": "An alert dialog asking whether to leave a page (for example with unsaved changes), with Stay focused by default and Escape to stay.",
+  "type": "component",
+  "technology": "react",
+  "category": "Feedback",
+  "tags": [
+    "dialogs",
+    "forms",
+    "a11y"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "lucide-react",
+      "versionRange": ">=0.400.0"
+    }
+  ]
+}

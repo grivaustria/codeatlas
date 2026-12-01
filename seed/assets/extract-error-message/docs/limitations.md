@@ -1,0 +1,1 @@
+- Messages from a server may be technical; map known error codes to friendly text first.

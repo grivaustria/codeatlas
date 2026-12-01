@@ -1,0 +1,26 @@
+{
+  "name": "toDownloadName",
+  "summary": "Builds a safe, readable download file name from a title, e.g. 'Cloud Basics' → 'cloud-basics-certificate.pdf'.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Files",
+  "tags": [
+    "files",
+    "strings"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [
+    {
+      "title": "Title to file name",
+      "description": null,
+      "sampleCode": "toDownloadName('Cloud Basics (2025)', 'certificate', '.pdf')",
+      "input": [
+        "Cloud Basics (2025)",
+        "certificate",
+        ".pdf"
+      ],
+      "expectedOutput": "cloud-basics-2025-certificate.pdf"
+    }
+  ],
+  "dependencies": []
+}

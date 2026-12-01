@@ -1,0 +1,25 @@
+{
+  "name": "Media query breakpoints",
+  "summary": "Named em-based breakpoints and helpers that build min-width, max-width and between media queries for CSS-in-JS.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Styling",
+  "tags": [
+    "responsive",
+    "css"
+  ],
+  "source": "personal:recipe-book",
+  "examples": [
+    {
+      "title": "Between",
+      "description": null,
+      "sampleCode": "breakpointsBetween('tablet', 'laptop')",
+      "input": [
+        "tablet",
+        "laptop"
+      ],
+      "expectedOutput": "@media (min-width: 37.5em) and (max-width: 63.9375em)"
+    }
+  ],
+  "dependencies": []
+}

@@ -1,0 +1,21 @@
+{
+  "name": "useMediaQuery",
+  "summary": "Tracks a CSS media query (reduced motion, coarse pointer, small screens) and updates on change.",
+  "type": "hook",
+  "technology": "typescript",
+  "category": "Browser",
+  "tags": [
+    "react",
+    "responsive",
+    "a11y"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

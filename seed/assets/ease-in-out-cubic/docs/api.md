@@ -1,0 +1,1 @@
+`easeInOutCubic(t: number): number` (0 → 0, 0.5 → 0.5, 1 → 1)

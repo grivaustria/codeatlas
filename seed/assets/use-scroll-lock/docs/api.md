@@ -1,0 +1,1 @@
+`useScrollLock(locked = true): void`

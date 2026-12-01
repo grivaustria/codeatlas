@@ -1,0 +1,30 @@
+{
+  "name": "Passcode dialog",
+  "summary": "Modal that asks for a fixed-length passcode, shows a live character count, maps errors to friendly messages and keeps focus inside.",
+  "type": "component",
+  "technology": "react",
+  "category": "Forms",
+  "tags": [
+    "dialogs",
+    "forms",
+    "auth",
+    "a11y"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "lucide-react",
+      "versionRange": ">=0.400.0"
+    },
+    {
+      "asset": "use-dialog"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Route guards (protected and public-only)",
+  "summary": "Two tiny wrappers for React Router: one redirects signed-out users to sign-in, the other sends signed-in users away from sign-in pages.",
+  "type": "component",
+  "technology": "react",
+  "category": "Navigation",
+  "tags": [
+    "routing",
+    "auth"
+  ],
+  "source": "personal:recipe-book",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "react-router-dom",
+      "versionRange": "^6.0.0 || ^7.0.0"
+    }
+  ]
+}

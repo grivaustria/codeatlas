@@ -1,0 +1,37 @@
+{
+  "name": "Markdown list converters",
+  "summary": "Converts arrays to Markdown lists and back: bullet rows with '|' columns, and numbered steps.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Text",
+  "tags": [
+    "markdown",
+    "forms",
+    "text"
+  ],
+  "source": "personal:recipe-book",
+  "examples": [
+    {
+      "title": "Rows",
+      "description": null,
+      "sampleCode": "markdownToRows('- 2 | cups | oats\\n- salt', 3)",
+      "input": [
+        "- 2 | cups | oats\n- salt",
+        3
+      ],
+      "expectedOutput": [
+        [
+          "2",
+          "cups",
+          "oats"
+        ],
+        [
+          "",
+          "",
+          "salt"
+        ]
+      ]
+    }
+  ],
+  "dependencies": []
+}

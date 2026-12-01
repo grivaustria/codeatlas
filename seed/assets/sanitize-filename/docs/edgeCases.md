@@ -1,0 +1,2 @@
+- Path separators become dashes, so `../` cannot escape a folder.
+- Never trust it as the only check for uploads; validate type and size too.

@@ -1,0 +1,29 @@
+{
+  "name": "Image viewer",
+  "summary": "Full-resolution image viewer with zoom steps, fullscreen, open/download fallbacks and loading/failed states; pans by scrolling.",
+  "type": "component",
+  "technology": "react",
+  "category": "Media",
+  "tags": [
+    "media",
+    "viewer",
+    "images"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "lucide-react",
+      "versionRange": ">=0.400.0"
+    },
+    {
+      "asset": "viewer-toolbar"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "useZoomSteps",
+  "summary": "Step-wise zoom state for viewers: 50–300 % steps plus a 'Fit' mode, with labels and can-zoom flags.",
+  "type": "hook",
+  "technology": "typescript",
+  "category": "Media",
+  "tags": [
+    "react",
+    "media",
+    "viewer"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+`detectWebgl(): boolean`

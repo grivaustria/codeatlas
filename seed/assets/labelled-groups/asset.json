@@ -1,0 +1,20 @@
+{
+  "name": "Labelled groups",
+  "summary": "A vertical list of headed groups with a one-line description each, e.g. skills by area or features by module.",
+  "type": "component",
+  "technology": "react",
+  "category": "Data display",
+  "tags": [
+    "layout",
+    "lists"
+  ],
+  "source": "personal:personal-react",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

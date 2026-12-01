@@ -1,0 +1,21 @@
+{
+  "name": "useDebounced",
+  "summary": "Returns a value only after it has stopped changing for a delay; for search boxes and expensive filters.",
+  "type": "hook",
+  "technology": "typescript",
+  "category": "State",
+  "tags": [
+    "react",
+    "performance",
+    "search"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

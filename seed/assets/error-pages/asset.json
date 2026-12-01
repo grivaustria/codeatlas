@@ -1,0 +1,25 @@
+{
+  "name": "Error pages (404 and crash)",
+  "summary": "A shared error layout plus a Not Found page and a crash page with 'Try again' and 'Go home', in plain words.",
+  "type": "component",
+  "technology": "react",
+  "category": "Feedback",
+  "tags": [
+    "errors",
+    "routing"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "lucide-react",
+      "versionRange": ">=0.400.0"
+    }
+  ]
+}

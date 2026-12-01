@@ -1,0 +1,28 @@
+{
+  "name": "getPasswordStrength",
+  "summary": "Scores a password 0–4 (length, upper case, digit, symbol) and returns a label for a strength meter.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Validation",
+  "tags": [
+    "validation",
+    "forms",
+    "auth"
+  ],
+  "source": "personal:recipe-book",
+  "examples": [
+    {
+      "title": "Strong",
+      "description": null,
+      "sampleCode": "getPasswordStrength('Tr0ub4dor&3')",
+      "input": [
+        "Tr0ub4dor&3"
+      ],
+      "expectedOutput": {
+        "score": 4,
+        "label": "Strong"
+      }
+    }
+  ],
+  "dependencies": []
+}

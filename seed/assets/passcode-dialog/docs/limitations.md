@@ -1,0 +1,1 @@
+- The server must rate-limit attempts; the dialog only shows the message.

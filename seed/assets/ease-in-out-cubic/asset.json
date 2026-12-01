@@ -1,0 +1,24 @@
+{
+  "name": "easeInOutCubic",
+  "summary": "Cubic ease-in-out timing function for scroll and animation helpers.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Animation",
+  "tags": [
+    "animation",
+    "math"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [
+    {
+      "title": "Halfway",
+      "description": null,
+      "sampleCode": "easeInOutCubic(0.5)",
+      "input": [
+        0.5
+      ],
+      "expectedOutput": 0.5
+    }
+  ],
+  "dependencies": []
+}

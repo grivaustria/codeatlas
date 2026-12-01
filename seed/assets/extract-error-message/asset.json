@@ -1,0 +1,20 @@
+{
+  "name": "Error message extraction",
+  "summary": "Turns unknown errors into display text: Error objects, { message } shapes, JSON error bodies sent as Blobs, and React nodes.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Errors",
+  "tags": [
+    "errors",
+    "api"
+  ],
+  "source": "personal:recipe-book",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "createProgressChannel",
+  "summary": "A tiny non-React publish/subscribe channel for a 0–1 progress value (scroll, playback) that many readers poll or subscribe to without re-renders.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "State",
+  "tags": [
+    "state",
+    "events"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [],
+  "dependencies": []
+}

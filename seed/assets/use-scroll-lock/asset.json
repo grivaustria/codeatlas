@@ -1,0 +1,20 @@
+{
+  "name": "useScrollLock",
+  "summary": "Locks page scrolling while a modal or viewer is open and restores the previous overflow afterwards.",
+  "type": "hook",
+  "technology": "typescript",
+  "category": "Browser",
+  "tags": [
+    "react",
+    "dialogs"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "Bar chart (Chart.js)",
+  "summary": "A responsive Chart.js bar chart with registered elements and a 0–max value axis, fed by labels and values props.",
+  "type": "component",
+  "technology": "react",
+  "category": "Data display",
+  "tags": [
+    "charts"
+  ],
+  "source": "personal:personal-react",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "chart.js",
+      "versionRange": "^4.4.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "react-chartjs-2",
+      "versionRange": "^5.2.0"
+    }
+  ]
+}

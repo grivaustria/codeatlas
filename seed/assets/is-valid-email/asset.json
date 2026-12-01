@@ -1,0 +1,33 @@
+{
+  "name": "isValidEmail",
+  "summary": "A deliberately loose email shape check for instant form feedback (something@something.tld).",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Validation",
+  "tags": [
+    "validation",
+    "forms"
+  ],
+  "source": "personal:recipe-book",
+  "examples": [
+    {
+      "title": "Valid",
+      "description": null,
+      "sampleCode": "isValidEmail('dev@example.com')",
+      "input": [
+        "dev@example.com"
+      ],
+      "expectedOutput": true
+    },
+    {
+      "title": "Missing domain",
+      "description": null,
+      "sampleCode": "isValidEmail('dev@')",
+      "input": [
+        "dev@"
+      ],
+      "expectedOutput": false
+    }
+  ],
+  "dependencies": []
+}

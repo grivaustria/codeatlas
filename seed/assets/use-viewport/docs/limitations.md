@@ -1,0 +1,1 @@
+- Re-renders on every resize event; throttle if a heavy tree uses it.

@@ -1,0 +1,32 @@
+{
+  "name": "Viewer toolbar",
+  "summary": "Toolbar parts for image and document viewers: icon buttons, divider, zoom controls and file actions (fullscreen, open, download).",
+  "type": "component",
+  "technology": "react",
+  "category": "Media",
+  "tags": [
+    "media",
+    "viewer",
+    "toolbar"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "lucide-react",
+      "versionRange": ">=0.400.0"
+    },
+    {
+      "asset": "use-zoom-steps"
+    },
+    {
+      "asset": "use-fullscreen"
+    }
+  ]
+}

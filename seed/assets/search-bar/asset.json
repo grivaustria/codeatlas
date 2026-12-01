@@ -1,0 +1,25 @@
+{
+  "name": "Search bar",
+  "summary": "A rounded search input with a leading icon, an accessible label and Tailwind token styling.",
+  "type": "component",
+  "technology": "react",
+  "category": "Forms",
+  "tags": [
+    "forms",
+    "search"
+  ],
+  "source": "personal:recipe-book",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "lucide-react",
+      "versionRange": ">=0.400.0"
+    }
+  ]
+}
