@@ -12,6 +12,7 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 - Asset detail tabs (overview, source, documentation, examples, dependencies, tests, history), a content editor with live Markdown preview and a save-version dialog.
 - Favorites, view counts, dashboard Favorites and Frequently accessed; `/search` for Ctrl+K across names, summaries, tags and docs; Documentation page.
 - Seed library: 68 Private assets (35 from personal projects, 33 generic patterns) loaded by an idempotent content seeder (`Seed:ContentPath`).
+- Interactive editor (Phase 3): per-asset draft workspaces with a Monaco editor (one model per file, cross-file TypeScript, React types, diagnostics), a file explorer (create, rename, delete files and folders), tabs with unsaved marks, resizable panels, a toolbar (Save, Format, Undo/Redo, Find, Download, Reset, settings) and Ctrl+S / Ctrl+Shift+F / Ctrl+P; tabs, active file, layout and settings restore from the server.
 
 ### Fixed
 - The content seeder resolves asset dependencies at any depth.
