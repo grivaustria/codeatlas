@@ -7,4 +7,6 @@ export const versionKeys = {
     [...versionKeys.asset(assetUid), 'list', params, signedIn] as const,
   detail: (assetUid: string, version: string, signedIn: boolean) =>
     [...versionKeys.asset(assetUid), 'detail', version, signedIn] as const,
+  compare: (assetUid: string, from: string, to: string, signedIn: boolean) =>
+    [...versionKeys.asset(assetUid), 'compare', from, to, signedIn] as const,
 };

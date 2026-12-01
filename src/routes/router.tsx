@@ -187,6 +187,35 @@ const assetVersionRoute = createRoute({
   },
 });
 
+const AssetCompareLazy = lazyRouteComponent(
+  () => import('@/pages/assets/compare'),
+  'AssetComparePage'
+);
+
+// Two versions side by side (D-42); the version pair lives in the URL so it can be shared.
+const assetCompareRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/assets/$slug/compare',
+  validateSearch: (search: Record<string, unknown>): { from?: string; to?: string } => ({
+    from: text(search.from),
+    to: text(search.to),
+  }),
+  component: function AssetCompareRoute() {
+    const { slug } = assetCompareRoute.useParams();
+    const { from, to } = assetCompareRoute.useSearch();
+    const navigate = assetCompareRoute.useNavigate();
+    return (
+      <AssetCompareLazy
+        key={slug}
+        slug={slug}
+        from={from}
+        to={to}
+        onChange={(next) => navigate({ search: next, replace: true })}
+      />
+    );
+  },
+});
+
 // Monaco and the editor load only on this route (NFR-PERF-02).
 const AssetWorkspaceLazy = lazyRouteComponent(
   () => import('@/pages/assets/workspace'),
@@ -280,6 +309,7 @@ const routeTree = rootRoute.addChildren([
   assetContentRoute,
   assetWorkspaceRoute,
   assetVersionRoute,
+  assetCompareRoute,
   scratchRoute,
   scratchWorkspaceRoute,
   categoriesRoute,
