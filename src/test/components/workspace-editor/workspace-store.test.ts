@@ -6,6 +6,11 @@ import {
   toSaveInput,
   toSessionInput,
 } from '@/components/workspace-editor/workspace-store';
+import {
+  COLUMN_IDS,
+  DEFAULT_COLUMNS,
+  restoreLayout,
+} from '@/components/workspace-editor/panel-layout';
 import { workspaceFile, workspaceFixture } from '@/test/fixtures';
 
 const session = {
@@ -120,5 +125,15 @@ describe('workspace store', () => {
     );
     expect(isWorkspaceDirty(store.getState())).toBe(false);
     expect(store.getState().revision).toBe(2);
+  });
+
+  it('uses a saved layout only when it is well formed', () => {
+    const good = { explorer: 0, editor: 70, preview: 30 };
+    expect(restoreLayout(good, COLUMN_IDS, DEFAULT_COLUMNS)).toEqual(good);
+    expect(
+      restoreLayout({ explorer: 50, editor: 80, preview: 0 }, COLUMN_IDS, DEFAULT_COLUMNS)
+    ).toBe(DEFAULT_COLUMNS);
+    expect(restoreLayout({ editor: 100 }, COLUMN_IDS, DEFAULT_COLUMNS)).toBe(DEFAULT_COLUMNS);
+    expect(restoreLayout(undefined, COLUMN_IDS, DEFAULT_COLUMNS)).toBe(DEFAULT_COLUMNS);
   });
 });

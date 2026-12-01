@@ -1,0 +1,272 @@
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
+import type { PanelImperativeHandle } from 'react-resizable-panels';
+import { useStore } from 'zustand';
+import type { Workspace, WorkspaceSaveInput, WorkspaceSessionInput } from '@/api/workspaces';
+import { LoadingState } from '@/components/shared/state-views';
+import { Badge } from '@/components/ui/badge';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
+import { DiagnosticsPanel } from './diagnostics-panel';
+import type { Diagnostic, EditorCommands, EditorSurfaceProps } from './editor-surface';
+import { EditorTabs } from './editor-tabs';
+import { EditorToolbar, type PanelId } from './editor-toolbar';
+import { FileTree } from './explorer/file-tree';
+import {
+  COLUMN_IDS,
+  DEFAULT_COLUMNS,
+  DEFAULT_ROWS,
+  isCollapsed,
+  restoreLayout,
+  ROW_IDS,
+} from './panel-layout';
+import { QuickOpenDialog } from './quick-open-dialog';
+import { useEditorShortcuts } from './use-editor-shortcuts';
+import {
+  createWorkspaceStore,
+  isWorkspaceDirty,
+  toSaveInput,
+  toSessionInput,
+  WorkspaceStoreContext,
+} from './workspace-store';
+
+// Monaco is a separate chunk loaded only when an editor opens (NFR-PERF-02, D-18).
+const MonacoPane = lazy(() =>
+  import('./monaco/monaco-pane').then((m) => ({ default: m.MonacoPane }))
+);
+
+const SESSION_DEBOUNCE_MS = 1500;
+
+function MonacoSurface(props: EditorSurfaceProps) {
+  return (
+    <Suspense fallback={<LoadingState label="Loading the editor…" />}>
+      <MonacoPane {...props} />
+    </Suspense>
+  );
+}
+
+export type WorkspaceEditorProps = {
+  /** Key the editor by `workspace.uid`: the store is created once from it. */
+  workspace: Workspace;
+  /** Saves the drafts; resolves with the stored workspace, rejects on failure (the caller shows it). */
+  onSave: (input: WorkspaceSaveInput) => Promise<Workspace>;
+  /** UI state, already debounced here (D-21). */
+  onSessionChange: (input: WorkspaceSessionInput) => void;
+  /** Discards the drafts on the server; resolves with the fresh workspace. */
+  onReset: () => Promise<Workspace>;
+  onDirtyChange?: (dirty: boolean) => void;
+  /** Shown above the toolbar (stale-version or error notices). */
+  banner?: ReactNode;
+  /** The code surface; defaults to the lazy Monaco pane (tests pass a plain one). */
+  surface?: ComponentType<EditorSurfaceProps>;
+};
+
+/**
+ * The reusable multi-file editor (FR-EDIT-01…04): explorer, tabs and code surface, a preview placeholder
+ * (Phase 4) and a problems panel, in resizable panels whose layout is restored from the server.
+ */
+export function WorkspaceEditor(props: WorkspaceEditorProps) {
+  const { workspace, onDirtyChange, banner, surface: Surface = MonacoSurface } = props;
+  const [store] = useState(() => createWorkspaceStore(workspace));
+  const layout = useStore(store, (s) => s.layout);
+  const setLayout = useStore(store, (s) => s.setLayout);
+  const dirty = useStore(store, isWorkspaceDirty);
+  const [saving, setSaving] = useState(false);
+  const [commands, setCommands] = useState<EditorCommands | null>(null);
+  const [diagnostics, setDiagnostics] = useState<Diagnostic[]>([]);
+  const [quickOpen, setQuickOpen] = useState(false);
+  const callbacks = useRef(props);
+  const explorerRef = useRef<PanelImperativeHandle | null>(null);
+  const previewRef = useRef<PanelImperativeHandle | null>(null);
+  const bottomRef = useRef<PanelImperativeHandle | null>(null);
+  const [initialColumns] = useState(() =>
+    restoreLayout(layout.columns, COLUMN_IDS, DEFAULT_COLUMNS)
+  );
+  const [initialRows] = useState(() => restoreLayout(layout.rows, ROW_IDS, DEFAULT_ROWS));
+
+  useEffect(() => {
+    callbacks.current = props;
+  });
+
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
+
+  // Session sync: tabs, active file, layout and settings, debounced; the last change is sent on leave.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let last = JSON.stringify(toSessionInput(store.getState()));
+    const flush = () => {
+      clearTimeout(timer);
+      timer = undefined;
+      const input = toSessionInput(store.getState());
+      const text = JSON.stringify(input);
+      if (text === last) return;
+      last = text;
+      callbacks.current.onSessionChange(input);
+    };
+    const unsubscribe = store.subscribe((s, prev) => {
+      const changed =
+        s.openTabs !== prev.openTabs ||
+        s.activePath !== prev.activePath ||
+        s.layout !== prev.layout ||
+        s.settings !== prev.settings ||
+        s.saved !== prev.saved;
+      if (!changed) return;
+      clearTimeout(timer);
+      timer = setTimeout(flush, SESSION_DEBOUNCE_MS);
+    });
+    return () => {
+      unsubscribe();
+      if (timer) flush();
+    };
+  }, [store]);
+
+  const save = useCallback(async () => {
+    const state = store.getState();
+    if (saving || !isWorkspaceDirty(state)) return;
+    setSaving(true);
+    try {
+      store.getState().markSaved(await callbacks.current.onSave(toSaveInput(state)));
+    } catch {
+      // The caller shows the error (banner); the buffers stay dirty.
+    } finally {
+      setSaving(false);
+    }
+  }, [store, saving]);
+
+  const reset = useCallback(async () => {
+    try {
+      store.getState().load(await callbacks.current.onReset());
+    } catch {
+      // The caller shows the error.
+    }
+  }, [store]);
+
+  const shortcuts = useMemo(
+    () => ({
+      save: () => void save(),
+      format: () => commands?.format(),
+      quickOpen: () => setQuickOpen(true),
+    }),
+    [save, commands]
+  );
+  const onKeyDown = useEditorShortcuts(shortcuts);
+
+  const panels: Record<PanelId, boolean> = {
+    explorer: !isCollapsed(layout.columns ?? initialColumns, 'explorer'),
+    preview: !isCollapsed(layout.columns ?? initialColumns, 'preview'),
+    bottom: !isCollapsed(layout.rows ?? initialRows, 'bottom'),
+  };
+  const togglePanel = (id: PanelId) => {
+    const refs = { explorer: explorerRef, preview: previewRef, bottom: bottomRef };
+    const panel = refs[id].current;
+    if (!panel) return;
+    if (panel.isCollapsed()) panel.expand();
+    else panel.collapse();
+  };
+
+  return (
+    <WorkspaceStoreContext.Provider value={store}>
+      <div
+        className="bg-background flex h-full min-h-0 flex-col rounded-md border"
+        onKeyDown={onKeyDown}
+      >
+        {banner}
+        <EditorToolbar
+          dirty={dirty}
+          saving={saving}
+          commands={commands}
+          panels={panels}
+          onSave={() => void save()}
+          onTogglePanel={togglePanel}
+          onReset={() => void reset()}
+          baseVersion={workspace.baseVersion}
+        />
+        <ResizablePanelGroup
+          orientation="vertical"
+          defaultLayout={initialRows}
+          onLayoutChange={(rows) => setLayout({ rows })}
+          className="min-h-0 flex-1"
+        >
+          <ResizablePanel id="main" minSize="20">
+            <ResizablePanelGroup
+              orientation="horizontal"
+              defaultLayout={initialColumns}
+              onLayoutChange={(columns) => setLayout({ columns })}
+            >
+              <ResizablePanel
+                id="explorer"
+                collapsible
+                collapsedSize={0}
+                minSize="12"
+                panelRef={explorerRef}
+              >
+                <FileTree />
+              </ResizablePanel>
+              <ResizableHandle orientation="horizontal" />
+              <ResizablePanel id="editor" minSize="25">
+                <section aria-label="Code" className="flex h-full min-h-0 flex-col">
+                  <EditorTabs />
+                  <div className="min-h-0 flex-1">
+                    <Surface
+                      onReady={setCommands}
+                      onDiagnostics={setDiagnostics}
+                      shortcuts={shortcuts}
+                    />
+                  </div>
+                </section>
+              </ResizablePanel>
+              <ResizableHandle orientation="horizontal" />
+              <ResizablePanel
+                id="preview"
+                collapsible
+                collapsedSize={0}
+                minSize="15"
+                panelRef={previewRef}
+              >
+                <section
+                  aria-label="Preview"
+                  className="text-muted-foreground flex h-full flex-col items-center justify-center gap-2 p-4 text-center text-sm"
+                >
+                  <Badge variant="muted">Phase 4</Badge>
+                  The live preview arrives with Phase 4.
+                </section>
+              </ResizablePanel>
+            </ResizablePanelGroup>
+          </ResizablePanel>
+          <ResizableHandle orientation="vertical" />
+          <ResizablePanel
+            id="bottom"
+            collapsible
+            collapsedSize={0}
+            minSize="10"
+            panelRef={bottomRef}
+          >
+            <section aria-label="Problems" className="flex h-full min-h-0 flex-col">
+              <div className="flex items-center gap-3 border-b px-3 py-1 text-xs font-semibold">
+                <span>Problems ({diagnostics.length})</span>
+                <span className="text-muted-foreground font-normal">
+                  Console <Badge variant="muted">Phase 4</Badge>
+                </span>
+              </div>
+              <div className="min-h-0 flex-1 overflow-auto">
+                <DiagnosticsPanel
+                  diagnostics={diagnostics}
+                  onSelect={(d) => commands?.reveal(d.path, d.line, d.column)}
+                />
+              </div>
+            </section>
+          </ResizablePanel>
+        </ResizablePanelGroup>
+        <QuickOpenDialog open={quickOpen} onOpenChange={setQuickOpen} />
+      </div>
+    </WorkspaceStoreContext.Provider>
+  );
+}
