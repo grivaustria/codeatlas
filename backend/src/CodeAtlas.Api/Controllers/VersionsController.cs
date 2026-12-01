@@ -42,6 +42,17 @@ public sealed class VersionsController(VersionService service, ExportService exp
         return File(file.Content, file.ContentType, file.FileName);
     }
 
+    // Anonymous (D-09, D-50): the package holds what reading the version shows; the services enforce visibility.
+    /// <summary>Downloads the version as a source npm package (<c>.tgz</c>); never compiled, never published.</summary>
+    [HttpGet("{version}/npm-package")]
+    [AllowAnonymous]
+    [Produces("application/gzip", "application/json")]
+    public async Task<IActionResult> NpmPackage(Guid uid, string version, CancellationToken cancellationToken)
+    {
+        var file = await exports.NpmPackageAsync(uid, version, cancellationToken);
+        return File(file.Content, file.ContentType, file.FileName);
+    }
+
     [HttpPost]
     public async Task<ActionResult<ApiResponse<VersionDetailDto>>> Create(Guid uid, VersionInput body, CancellationToken cancellationToken) =>
         Created(await service.CreateAsync(uid, body, cancellationToken));

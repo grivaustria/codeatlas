@@ -11,6 +11,7 @@ import { MarkdownView } from '@/components/shared/markdown-view';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/state-views';
 import { Badge } from '@/components/ui/badge';
 import { ExportButton } from '@/components/shared/export-button';
+import { canPackageForNpm } from '@/utils/npm-package';
 import { Button } from '@/components/ui/button';
 import { isTestFile } from '@/constants/doc-sections';
 import { sectionByTypeCode } from '@/constants/library-sections';
@@ -106,6 +107,13 @@ export function AssetDetailPage(props: AssetDetailPageProps) {
                   part: 'all',
                 }}
               />
+              {canPackageForNpm(a) ? (
+                <ExportButton
+                  label="npm package"
+                  ariaLabel="Download as an npm package"
+                  target={{ kind: 'npm', assetUid: a.uid, slug: a.slug, version: 'current' }}
+                />
+              ) : null}
               <ExportButton
                 label="Docs ZIP"
                 ariaLabel="Download the documentation as a ZIP"

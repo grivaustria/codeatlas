@@ -1,3 +1,4 @@
+using System.Formats.Tar;
 using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
@@ -124,5 +125,46 @@ public sealed class ExportTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         Assert.Equal(HttpStatusCode.BadRequest, (await owner.PostAsJsonAsync("/api/exports/assets", new { uids = Array.Empty<string>() }, Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await factory.CreateClient().PostAsJsonAsync("/api/exports/assets", new { uids = new[] { first } }, Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_component_downloads_as_an_npm_package_with_the_same_visibility_as_reads()
+    {
+        var owner = await factory.CreateOwnerClientAsync();
+        var (privateUid, privateSlug, _) = await ImportAsync(owner);
+        var (publicUid, _, _) = await ImportAsync(owner, "Public");
+
+        var response = await owner.GetAsync($"/api/assets/{privateUid}/versions/current/npm-package", Ct);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/gzip", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal($"codeatlas-{privateSlug}-1.0.0.tgz", response.Content.Headers.ContentDisposition?.FileName?.Trim('"'));
+        var names = new List<string>();
+        using (var gzip = new GZipStream(new MemoryStream(await response.Content.ReadAsByteArrayAsync(Ct)), CompressionMode.Decompress))
+        using (var reader = new TarReader(gzip))
+        {
+            while (reader.GetNextEntry() is { } entry)
+            {
+                names.Add(entry.Name);
+            }
+        }
+
+        Assert.Equal(["package/package.json", "package/README.md", "package/src/card.tsx"], names);
+
+        var visitor = factory.CreateClient();
+        Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync($"/api/assets/{privateUid}/versions/current/npm-package", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await visitor.GetAsync($"/api/assets/{publicUid}/versions/current/npm-package", Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_snippet_is_not_an_npm_package()
+    {
+        var owner = await factory.CreateOwnerClientAsync();
+        var preview = await ImportTests.PreviewAsync(owner, ("query.sql", "select 1;"u8.ToArray()));
+        var imported = await owner.PostAsync("/api/imports", ImportTests.Form([("query.sql", "select 1;"u8.ToArray())], ImportTests.AcceptAll(preview)), Ct);
+        var uid = (await imported.ReadEnvelopeAsync()).GetProperty("data").GetProperty("assets")[0].GetProperty("uid").GetString();
+
+        var response = await owner.GetAsync($"/api/assets/{uid}/versions/current/npm-package", Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("VALIDATION_ERROR", (await response.ReadEnvelopeAsync()).ErrorType());
     }
 }
