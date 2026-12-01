@@ -36,6 +36,7 @@ public sealed class PropertyTests(ApiFactory factory) : IClassFixture<ApiFactory
     {
         bump = "patch",
         baseVersion,
+        changeDescription = "Properties",
         files = new[] { new { path = "preview.tsx", content } },
         properties,
     };

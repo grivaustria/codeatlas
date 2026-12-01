@@ -17,6 +17,7 @@ internal sealed class AssetVersionConfiguration : IEntityTypeConfiguration<Asset
         builder.HasIndex(e => new { e.AssetId, e.Version }).IsUnique();
         builder.HasIndex(e => new { e.AssetId, e.Major, e.Minor, e.Patch });
         builder.HasOne(e => e.Asset).WithMany(a => a.Versions).HasForeignKey(e => e.AssetId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne(e => e.RestoredFromVersion).WithMany().HasForeignKey(e => e.RestoredFromVersionId).OnDelete(DeleteBehavior.NoAction);
     }
 }
 
