@@ -1,6 +1,6 @@
 # Phase 4 — Execution and preview: report
 
-> **Status:** Done (pending owner review) · **Date:** 2026-12-01 · **Owner:** repo owner · Branch `feature/phase-4-preview` (local, not pushed)
+> **Status:** Done (pending owner review) · **Date:** 2026-12-01 · **Owner:** repo owner · Merged as PR #4 (rebase); CI green on SQLite and Postgres
 
 ## Implemented functionality
 
@@ -105,7 +105,7 @@ The smoke run checked:
 ## Known limitations
 
 - **Not verified here:** a live preview in a real browser: the hosted bundler, console capture, the static client, Tailwind through `@tailwindcss/browser`, and the production CSP with Sandpack, Monaco and Radix. No browser was available in this session; a click-through is still to do. The CSP could block something these libraries need; if so, the browser console names the directive.
-- **Not verified here:** the real cross-origin escape test (Phase 8, Playwright, owner decision), and Postgres (CI after a push).
+- **Not verified here:** the real cross-origin escape test (Phase 8, Playwright, owner decision). Postgres was verified by PR #4's CI after one test fix (a seeded-defaults assertion assumed no other test had added entries to the shared database).
 - Preview code for Private assets is sent to CodeSandbox's hosted bundler (R-05, accepted under Q-01). A self-hosted bundler removes this.
 - The import scan is text based: imports built from variables (`import(name)`) are not seen. They simply fail in the preview; nothing outside the allow-list is ever added.
 - Monaco's TypeScript only knows React's types, so other allowed packages still show "cannot find module" in Problems even though the preview loads them.

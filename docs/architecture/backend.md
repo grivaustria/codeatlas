@@ -13,7 +13,7 @@ backend/
 └── tests/CodeAtlas.UnitTests, CodeAtlas.IntegrationTests
 ```
 
-Feature folders (Application/Features): `Auth`, `AssetTypes`, `Technologies`, `Categories`, `Assets`, `Dashboard` (Phase 1); `Tags`, `Versions` (snapshots incl. files, docs, examples, dependencies), `Search`, `Seeding` (content seeder, D-17) (Phase 2; favorites and view counts live in `Assets`); `Workspaces` (Phase 3: open-or-create per asset, whole-set draft saves with a revision concurrency token, unaudited session writes, reset; D-20…D-23; template, D-26); `Preview` (Phase 4: preview npm allow-list with seeded defaults, D-28); `Execution` (Phase 7); `ImportExport` (Phase 7).
+Feature folders (Application/Features): `Auth`, `AssetTypes`, `Technologies`, `Categories`, `Assets`, `Dashboard` (Phase 1); `Tags`, `Versions` (snapshots incl. files, docs, examples, dependencies), `Search`, `Seeding` (content seeder, D-17) (Phase 2; favorites and view counts live in `Assets`); `Workspaces` (Phase 3: open-or-create per asset, whole-set draft saves with a revision concurrency token, unaudited session writes, reset; D-20…D-23; template, D-26); `Preview` (Phase 4: preview npm allow-list with seeded defaults, D-28); Phase 5: `Versions/PropertyRules` (property schemas in the snapshot, D-31, D-32) and scratch projects plus promote in `Workspaces` (D-35, D-36); `Execution` (Phase 7); `ImportExport` (Phase 7).
 
 ## 2. Rules for features
 

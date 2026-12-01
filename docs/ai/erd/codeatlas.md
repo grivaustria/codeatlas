@@ -88,11 +88,11 @@ Design intent for the whole schema (all phases). The server code wins where they
 | | Title, Description, SampleCode | | varchar(120), varchar(1000), text | `SampleCode` (not `Code`: the audit redaction set is keyed by property name, and `Code` is a classification column) |
 | | InputJson / ExpectedOutputJson | | jsonb (text on SQLite) | helper input/output examples, compacted, never evaluated |
 | | SortOrder | | int | |
-| AssetProperty | AssetPropertyId | PK | int | Phase 5; UQ (AssetVersionId, Name) |
+| AssetProperty | AssetPropertyId | PK | int | Phase 5 (built, D-31); UQ (AssetVersionId, Name); cascade from the version; part of the snapshot, never updated |
 | | Name, Label | | varchar(64) | |
-| | Kind | | varchar(16) | string, number, boolean, select, multiselect, color, object, array |
-| | SchemaJson | | jsonb | options, min/max, item schema, … |
-| | DefaultValueJson | | jsonb | |
+| | Kind | | varchar(16) | string, number, boolean, select, multiselect, color, object, array (D-32) |
+| | SchemaJson | | jsonb (text on SQLite) | only the kind's keys: maxLength/multiline, min/max/step, options, itemKind; null when none |
+| | DefaultValueJson | | jsonb (text on SQLite) | must fit the kind and schema; null = none |
 | | IsRequired / SortOrder | | bool / int | |
 | AssetDependency | AssetDependencyId | PK | int | Phase 2; index (AssetVersionId) |
 | | AssetVersionId | FK | int | |
@@ -106,7 +106,7 @@ Design intent for the whole schema (all phases). The server code wins where they
 |---|---|---|---|---|
 | EditorWorkspace | EditorWorkspaceId | PK | int | Phase 3 (built); one active asset workspace per asset: filtered UQ (AssetId) where AssetId is not null and IsActive (D-20) |
 | | Name | | varchar(120) | |
-| | Kind | | varchar(16) | scratch, asset (only asset until Phase 5) |
+| | Kind | | varchar(16) | asset, scratch (Phase 5, D-35: no AssetId); promote turns a scratch row into the new asset's workspace (D-36) |
 | | AssetId / BaseVersionId | FK | int | nullable; AssetId cascade, BaseVersionId no action; the version the drafts were copied from |
 | | Template | | varchar(32) | react-ts, vanilla-ts, static (D-26); nullable = inferred from the files; set by `PUT /workspaces/{uid}/template` |
 | | SettingsJson | | jsonb | editor settings (D-22); text on SQLite; written without audit with the session (D-21) |

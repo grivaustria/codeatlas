@@ -79,10 +79,24 @@ Owner only (sign-in required): drafts are never public. Saving a workspace never
 
 Previews themselves call no API: the browser hands the files to the bundler's frame (D-25, D-30).
 
+## Phase 5
+
+| Method | Path | Auth | Body / query | Returns |
+|---|---|---|---|---|
+| POST | `/assets/{uid}/versions` (extended) | owner | `properties?: [{ name, label?, kind, schema?, defaultValue?, isRequired }]` in the snapshot (D-31, D-32) | `VersionDetail` with `properties`; 400 `VALIDATION_ERROR` naming `Properties[i].Name/Kind/Schema/DefaultValue`; a schema change alone is a new version |
+| GET | `/assets/{uid}/versions/{version}` (extended) | anon (Public) / owner | | `properties: [{ name, label, kind, schema, defaultValue, isRequired }]` in saved order; schema and default are JSON values |
+| GET | `/workspaces` | owner | `archived?` (bool) | `ScratchSummary[]` `{ uid, name, template, fileCount, updatedAt, isActive }`, most recently changed first (at most 200) |
+| POST | `/workspaces` | owner | `{ name, template?, files?, folders? }` | 201 `Workspace` (kind `scratch`); files follow the snapshot rules |
+| PUT | `/workspaces/{uid}/name` | owner | `{ name }` | `Workspace`; scratch only (404 otherwise) |
+| POST | `/workspaces/{uid}/archive` · `/restore` | owner | | `ScratchSummary`; scratch only |
+| POST | `/workspaces/{uid}/promote` | owner | `{ revision, asset: AssetInput }` | 201 `Asset` at version 1.0.0 with the saved files; the workspace becomes that asset's workspace (D-36); 409 stale revision; 400 not scratch, no files, invalid asset fields |
+| POST | `/workspaces/{uid}/reset` (changed) | owner | | 400 for scratch projects (no version to reset to) |
+
+The planned `GET/PUT /assets/{uid}/versions/{version}/properties` was replaced by properties inside the version snapshot (D-31): versions stay immutable.
+
 ## Later phases (planned contract)
 
 | Phase | Endpoints |
 |---|---|
-| 5 | `/assets/{uid}/versions/{version}/properties` (GET/PUT schema); `/workspaces` (GET list, POST create a scratch workspace from a template); `/workspaces/{uid}/promote` (scratch → asset) |
 | 6 | `/assets/{uid}/versions/compare?from=&to=` (file diff); `/assets/{uid}/versions/{version}/restore` (creates a new version) |
 | 7 | `/execution/jobs` (POST enqueue), `/execution/jobs/{uid}` (GET status + result); `/import/files`, `/import/zip`, `/import/json` (multipart, validated); `/export/assets/{uid}`, `/export/collections` (ZIP/JSON) |

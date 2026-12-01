@@ -14,6 +14,8 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 - Seed library: 68 Private assets (35 from personal projects, 33 generic patterns) loaded by an idempotent content seeder (`Seed:ContentPath`).
 - Interactive editor (Phase 3): per-asset draft workspaces with a Monaco editor (one model per file, cross-file TypeScript, React types, diagnostics), a file explorer (create, rename, delete files and folders), tabs with unsaved marks, resizable panels, a toolbar (Save, Format, Undo/Redo, Find, Download, Reset, settings) and Ctrl+S / Ctrl+Shift+F / Ctrl+P; tabs, active file, layout and settings restore from the server.
 - Live preview (Phase 4): React, TypeScript-console and HTML/CSS/JS previews in Sandpack's separate-origin frame, refreshed on edit or with Run (Ctrl+Enter); Problems and Console tabs with a preview status; asset detail Preview tab; per-template npm allow-list editable in Settings → Preview packages; production CSP.
+- Configuration playground (Phase 5): property schemas (8 kinds) saved with each version and edited in Edit content → Properties; live controls beside the preview (asset Preview tab and the editor's Props panel) that re-render it; responsive viewports; Download JSON and Copy JSX export; Configuration tab on asset detail.
+- Scratch Workspace (Phase 5): private multi-file scratch projects in the shared editor (create from a template, rename, archive/restore, no Reset) and Promote to asset, which registers version 1.0.0 from the saved files and turns the project into the asset's workspace; sidebar item and dashboard quick action.
 
 ### Fixed
 - The content seeder resolves asset dependencies at any depth.
