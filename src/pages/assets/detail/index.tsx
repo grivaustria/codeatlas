@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Archive, ArchiveRestore, Eye, Lock, Pencil } from 'lucide-react';
+import { Archive, ArchiveRestore, Eye, FilePen, Lock, Pencil } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useAsset, useRecordAssetView, useSetAssetActive } from '@/api/assets';
 import type { Asset } from '@/api/assets';
@@ -89,6 +89,11 @@ export function AssetDetailPage({ slug, tab = 'overview', onTabChange }: AssetDe
           <div className="flex flex-wrap gap-2">
             <FavoriteToggle asset={a} />
             <Button variant="outline" asChild>
+              <Link to="/assets/$slug/content" params={{ slug: a.slug }}>
+                <FilePen aria-hidden /> Edit content
+              </Link>
+            </Button>
+            <Button variant="outline" asChild>
               <Link to="/assets/$slug/edit" params={{ slug: a.slug }}>
                 <Pencil aria-hidden /> Edit details
               </Link>
@@ -133,6 +138,7 @@ function AssetContent({
   tab: DetailTab;
   onTabChange: (tab: DetailTab) => void;
 }) {
+  const signedIn = useIsSignedIn();
   const version = useVersion(asset.uid, 'current', Boolean(asset.currentVersion));
   const files = version.data?.files ?? [];
   const sources = files.filter((f) => !isTestFile(f.path));
@@ -149,7 +155,7 @@ function AssetContent({
     const v = version.data;
     if (active === 'source') return <SourceTab files={sources} emptyTitle="No source files yet" />;
     if (active === 'tests') return <SourceTab files={tests} emptyTitle="No tests yet" />;
-    if (active === 'docs') return <DocsTab docs={v.docs} />;
+    if (active === 'docs') return <DocsTab docs={v.docs} slug={asset.slug} editable={signedIn} />;
     if (active === 'examples')
       return <ExamplesTab examples={v.examples} language={asset.technology?.code} />;
     return <DependenciesTab dependencies={v.dependencies} />;

@@ -8,10 +8,36 @@ import { Badge } from '@/components/ui/badge';
 import { docSectionLabel } from '@/constants/doc-sections';
 
 /** Every documentation section in order, rendered as sanitized Markdown (FR-DOC-01/02). */
-export function DocsTab({ docs }: { docs: VersionDoc[] }) {
-  if (docs.length === 0) return <EmptyState title="No documentation yet" />;
+export function DocsTab({
+  docs,
+  slug,
+  editable,
+}: {
+  docs: VersionDoc[];
+  slug: string;
+  /** Owner: show links into the Markdown editor (with live preview). */
+  editable: boolean;
+}) {
+  const edit = (section: string, label: string) =>
+    editable ? (
+      <Link
+        to="/assets/$slug/content"
+        params={{ slug }}
+        search={{ part: 'docs', section }}
+        className="text-primary text-sm hover:underline"
+      >
+        {label}
+      </Link>
+    ) : null;
+  if (docs.length === 0)
+    return (
+      <EmptyState title="No documentation yet">
+        {edit('overview', 'Write the documentation')}
+      </EmptyState>
+    );
   return (
     <div className="flex flex-col gap-6">
+      {edit(docs[0].section, 'Edit documentation')}
       <nav aria-label="Sections" className="flex flex-wrap gap-2 text-sm">
         {docs.map((d) => (
           <a key={d.section} href={`#doc-${d.section}`} className="text-primary hover:underline">
@@ -28,6 +54,7 @@ export function DocsTab({ docs }: { docs: VersionDoc[] }) {
             {docSectionLabel(d.section)}
           </h2>
           <MarkdownView markdown={d.markdown} />
+          {edit(d.section, `Edit ${docSectionLabel(d.section).toLowerCase()}`)}
         </section>
       ))}
     </div>

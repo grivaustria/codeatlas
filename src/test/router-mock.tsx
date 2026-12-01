@@ -14,4 +14,5 @@ export const routerMock = {
     </a>
   ),
   useNavigate: () => navigateSpy,
+  useBlocker: () => undefined,
 };

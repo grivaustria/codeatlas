@@ -9,6 +9,7 @@ import { ensureSession } from '@/api/auth';
 import type { Visibility } from '@/api/assets';
 import { NotFoundPage, RouteErrorPage } from '@/components/shared/error-pages';
 import { AppShell } from '@/layouts/app-shell';
+import { isContentPart, type ContentPart } from '@/pages/assets/content/content-parts';
 import { isDetailTab, type DetailTab } from '@/pages/assets/detail/_components/detail-tab-ids';
 import type { LibrarySearch } from '@/pages/library';
 
@@ -151,6 +152,26 @@ const editAssetRoute = createRoute({
   },
 });
 
+const AssetContentLazy = lazyRouteComponent(
+  () => import('@/pages/assets/content'),
+  'AssetContentPage'
+);
+
+const assetContentRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/assets/$slug/content',
+  beforeLoad: requireSession,
+  validateSearch: (search: Record<string, unknown>): { part?: ContentPart; section?: string } => ({
+    part: isContentPart(search.part) ? search.part : undefined,
+    section: text(search.section),
+  }),
+  component: function AssetContentRoute() {
+    const { slug } = assetContentRoute.useParams();
+    const { part, section } = assetContentRoute.useSearch();
+    return <AssetContentLazy key={slug} slug={slug} part={part} section={section} />;
+  },
+});
+
 const categoriesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/categories',
@@ -179,6 +200,7 @@ const routeTree = rootRoute.addChildren([
   newAssetRoute,
   assetRoute,
   editAssetRoute,
+  assetContentRoute,
   categoriesRoute,
   tagsRoute,
   settingsRoute,

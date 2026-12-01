@@ -1,0 +1,35 @@
+import type { Bump, VersionDetail, VersionInput } from '@/api/versions';
+
+/** The snapshot body of a version, ready to be changed and saved as the next one (D-13). */
+export type SnapshotBody = Omit<VersionInput, 'bump' | 'changeDescription' | 'baseVersion'>;
+
+export function toSnapshotBody(version: VersionDetail | undefined): SnapshotBody {
+  if (!version) return { files: [], docs: [], examples: [], dependencies: [] };
+  return {
+    files: version.files.map((f) => ({ path: f.path, language: f.language, content: f.content })),
+    docs: version.docs.map((d) => ({ section: d.section, markdown: d.markdown })),
+    examples: version.examples.map((e) => ({
+      title: e.title,
+      description: e.description,
+      sampleCode: e.sampleCode,
+      inputJson: e.inputJson,
+      expectedOutputJson: e.expectedOutputJson,
+    })),
+    dependencies: version.dependencies.map((d) => ({
+      kind: d.kind,
+      packageName: d.packageName,
+      versionRange: d.versionRange,
+      dependsOnAssetUid: d.asset?.uid ?? null,
+    })),
+  };
+}
+
+/** The number the server will give the next version: 1.0.0 when there is none yet. */
+export function nextVersion(current: string | null, bump: Bump): string {
+  const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(current ?? '');
+  if (!match) return '1.0.0';
+  const [major, minor, patch] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  if (bump === 'major') return `${major + 1}.0.0`;
+  if (bump === 'minor') return `${major}.${minor + 1}.0`;
+  return `${major}.${minor}.${patch + 1}`;
+}
