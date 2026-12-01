@@ -1,0 +1,1 @@
+- A heuristic, not an entropy estimate; pair it with a server-side minimum length and a breached-password check.

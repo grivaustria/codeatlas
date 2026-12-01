@@ -1,0 +1,15 @@
+{
+  "name": "detectWebgl",
+  "summary": "Checks whether the browser can create a WebGL (or WebGL 2) context, safely during server rendering.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Browser",
+  "tags": [
+    "browser",
+    "graphics",
+    "feature-detection"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [],
+  "dependencies": []
+}

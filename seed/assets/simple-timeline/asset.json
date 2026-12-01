@@ -1,0 +1,20 @@
+{
+  "name": "Simple timeline",
+  "summary": "A stacked list of entries (title, subtitle, period) for experience, releases or history.",
+  "type": "component",
+  "technology": "react",
+  "category": "Data display",
+  "tags": [
+    "lists",
+    "dates"
+  ],
+  "source": "personal:personal-react",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

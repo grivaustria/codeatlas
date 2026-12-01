@@ -1,0 +1,1 @@
+- Render a loading screen while the session is still being checked, or users flash to /login.

@@ -1,0 +1,34 @@
+{
+  "name": "move (reorder an array item)",
+  "summary": "Returns a new array with one item moved to another index; out-of-range targets leave the array unchanged.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Collections",
+  "tags": [
+    "arrays",
+    "ordering"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [
+    {
+      "title": "Move up",
+      "description": null,
+      "sampleCode": "move(['a', 'b', 'c'], 2, 0)",
+      "input": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        2,
+        0
+      ],
+      "expectedOutput": [
+        "c",
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "dependencies": []
+}

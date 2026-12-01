@@ -1,0 +1,1 @@
+- Does not make the rest of the page inert; add `inert` to siblings if you need that.

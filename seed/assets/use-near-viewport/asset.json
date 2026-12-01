@@ -1,0 +1,21 @@
+{
+  "name": "useNearViewport",
+  "summary": "Becomes true once an element comes within a margin of the viewport, for lazy downloads and renders.",
+  "type": "hook",
+  "technology": "typescript",
+  "category": "Performance",
+  "tags": [
+    "react",
+    "performance",
+    "lazy-loading"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "useFullscreen",
+  "summary": "Fullscreen toggle for one element with an `active` flag and a `supported` flag for browsers without the Fullscreen API.",
+  "type": "hook",
+  "technology": "typescript",
+  "category": "Browser",
+  "tags": [
+    "react",
+    "browser",
+    "media"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

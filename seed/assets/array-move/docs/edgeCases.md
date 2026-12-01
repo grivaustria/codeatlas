@@ -1,0 +1,2 @@
+- `to` outside the array: an unchanged copy.
+- The input is never mutated.

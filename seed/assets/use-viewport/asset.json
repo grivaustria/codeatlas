@@ -1,0 +1,20 @@
+{
+  "name": "useViewport",
+  "summary": "Window size plus named breakpoint flags (mobile, tablet, laptop, desktop, wide) that update on resize.",
+  "type": "hook",
+  "technology": "typescript",
+  "category": "Browser",
+  "tags": [
+    "react",
+    "responsive"
+  ],
+  "source": "personal:recipe-book",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

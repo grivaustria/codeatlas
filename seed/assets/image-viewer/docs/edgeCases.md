@@ -1,0 +1,2 @@
+- A failed load shows a message; open and download still work.
+- Fit mode keeps the whole image visible; zoomed modes scroll.

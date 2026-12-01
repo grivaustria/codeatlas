@@ -1,0 +1,1 @@
+`sanitizeFilename(filename: string): string`

@@ -1,0 +1,1 @@
+- Not RFC 5322; send a confirmation email when it matters.

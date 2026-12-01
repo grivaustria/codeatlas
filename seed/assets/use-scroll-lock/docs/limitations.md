@@ -1,0 +1,1 @@
+- With a smooth-scroll library, also stop that library while locked.

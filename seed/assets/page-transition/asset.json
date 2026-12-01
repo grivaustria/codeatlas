@@ -1,0 +1,25 @@
+{
+  "name": "Page transition (Framer Motion)",
+  "summary": "Wraps a routed page in a slide-and-fade enter/exit animation; respects reduced motion.",
+  "type": "component",
+  "technology": "react",
+  "category": "Animation",
+  "tags": [
+    "animation",
+    "routing"
+  ],
+  "source": "personal:personal-react",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "framer-motion",
+      "versionRange": "^11.0.0"
+    }
+  ]
+}

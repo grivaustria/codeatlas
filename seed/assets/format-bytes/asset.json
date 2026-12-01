@@ -1,0 +1,33 @@
+{
+  "name": "formatBytes and formatDateTime",
+  "summary": "Human-readable file sizes (B, KB, MB) and a null-safe local date-time for tables.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Formatting",
+  "tags": [
+    "formatting",
+    "files"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [
+    {
+      "title": "Kilobytes",
+      "description": null,
+      "sampleCode": "formatBytes(2048)",
+      "input": [
+        2048
+      ],
+      "expectedOutput": "2 KB"
+    },
+    {
+      "title": "Megabytes",
+      "description": null,
+      "sampleCode": "formatBytes(3500000)",
+      "input": [
+        3500000
+      ],
+      "expectedOutput": "3.3 MB"
+    }
+  ],
+  "dependencies": []
+}

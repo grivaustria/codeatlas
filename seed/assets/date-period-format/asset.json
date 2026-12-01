@@ -1,0 +1,26 @@
+{
+  "name": "Date and period formatting",
+  "summary": "Formats ISO dates at day, month or year precision, date ranges with 'Present', and human durations such as '1 yr 2 mos'.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Dates and time",
+  "tags": [
+    "dates",
+    "formatting"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [
+    {
+      "title": "Period with duration",
+      "description": null,
+      "sampleCode": "formatPeriodWithDuration('2024-01-15', '2025-03-20', 'day')",
+      "input": [
+        "2024-01-15",
+        "2025-03-20",
+        "day"
+      ],
+      "expectedOutput": "Jan 15, 2024 – Mar 20, 2025 · 1 yr 2 mos"
+    }
+  ],
+  "dependencies": []
+}

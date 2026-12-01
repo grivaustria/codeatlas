@@ -1,0 +1,20 @@
+{
+  "name": "useToggle",
+  "summary": "Boolean state with a stable toggle callback; resets when the initial value changes.",
+  "type": "hook",
+  "technology": "typescript",
+  "category": "State",
+  "tags": [
+    "react",
+    "state"
+  ],
+  "source": "personal:recipe-book",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+- Accepts `-`, `*`, `+` and `1.` markers.
+- A row without `|` puts the whole text in the last column.

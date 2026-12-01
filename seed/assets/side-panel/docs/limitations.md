@@ -1,0 +1,1 @@
+- Focus is not trapped; combine with a focus-trap hook (see useDialog) for full modal behaviour.

@@ -1,0 +1,1 @@
+- Chart.js draws on a canvas: add a text table or summary for screen readers.

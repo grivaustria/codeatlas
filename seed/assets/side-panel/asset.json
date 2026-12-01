@@ -1,0 +1,26 @@
+{
+  "name": "Side panel (drawer)",
+  "summary": "Right-hand drawer for editors and pickers; stacked panels close innermost-first on Escape, the backdrop closes too.",
+  "type": "component",
+  "technology": "react",
+  "category": "Layout",
+  "tags": [
+    "dialogs",
+    "layout",
+    "a11y"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "lucide-react",
+      "versionRange": ">=0.400.0"
+    }
+  ]
+}

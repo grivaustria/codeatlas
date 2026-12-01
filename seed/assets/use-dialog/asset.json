@@ -1,0 +1,21 @@
+{
+  "name": "useDialog (focus trap)",
+  "summary": "Modal dialog behaviour for custom panels: focus moves in on open, Tab stays inside, Escape closes, focus returns afterwards.",
+  "type": "hook",
+  "technology": "typescript",
+  "category": "Accessibility",
+  "tags": [
+    "react",
+    "a11y",
+    "dialogs"
+  ],
+  "source": "personal:portfolio-website",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

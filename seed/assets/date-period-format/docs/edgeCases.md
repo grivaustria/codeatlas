@@ -1,0 +1,3 @@
+- Month precision counts both ends: May to November is 7 months.
+- Day precision only counts completed months; under a month it shows days (inclusive).
+- Dates are parsed by splitting the string, so there is no time-zone shift.
