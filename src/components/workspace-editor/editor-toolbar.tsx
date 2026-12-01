@@ -32,6 +32,7 @@ import { baseName } from '@/utils/workspace-tree';
 import type { EditorCommands } from './editor-surface';
 import { EditorSettingsDialog } from './editor-settings-dialog';
 import { useWorkspace } from './workspace-store';
+import { downloadText } from '@/utils/download-text';
 
 export type PanelId = 'explorer' | 'preview' | 'bottom';
 
@@ -68,16 +69,6 @@ function Group({ children, label }: { children: ReactNode; label: string }) {
       {children}
     </div>
   );
-}
-
-/** Downloads one file as text; nothing is executed (D-24). */
-function downloadFile(path: string, content: string) {
-  const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = baseName(path);
-  link.click();
-  URL.revokeObjectURL(url);
 }
 
 /** Save, Run (Ctrl+Enter), preview template, Format, Undo/Redo, Find, panel toggles, Download, Reset and settings (FR-EDIT-03). */
@@ -161,7 +152,7 @@ export function EditorToolbar(props: EditorToolbarProps) {
         <ToolButton
           label="Download the active file"
           disabled={!activePath || activeContent === undefined}
-          onClick={() => activePath && downloadFile(activePath, activeContent ?? '')}
+          onClick={() => activePath && downloadText(baseName(activePath), activeContent ?? '')}
         >
           <Download aria-hidden />
         </ToolButton>

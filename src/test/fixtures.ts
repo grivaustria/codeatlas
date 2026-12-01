@@ -60,6 +60,7 @@ export function versionFixture(overrides: Partial<VersionDetail> = {}): VersionD
       },
     ],
     dependencies: [{ kind: 'npm', packageName: 'clsx', versionRange: '^2.1.0', asset: null }],
+    properties: [],
     ...overrides,
   };
 }
