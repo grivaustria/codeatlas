@@ -1,9 +1,5 @@
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/utils/cn';
 import { DETAIL_TABS, type DetailTab } from './detail-tab-ids';
-
-/** Sections later phases fill in (FR-LIB-03): shown disabled with their phase, never mocked. */
-const COMING = [{ label: 'Configuration', phase: 'Phase 5' }];
 
 type DetailTabsProps = {
   active: DetailTab;
@@ -34,15 +30,6 @@ export function DetailTabs({ active, onChange, hasTests }: DetailTabsProps) {
         >
           {tab.label}
         </button>
-      ))}
-      {COMING.map((c) => (
-        <span
-          key={c.label}
-          aria-disabled
-          className="text-muted-foreground flex items-center gap-1.5 px-3 py-2 text-sm opacity-70"
-        >
-          {c.label} <Badge variant="muted">{c.phase}</Badge>
-        </span>
       ))}
     </div>
   );
