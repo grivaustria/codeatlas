@@ -1,0 +1,21 @@
+{
+  "name": "useLocalFlag",
+  "summary": "A boolean UI preference (collapsed sidebar, dismissed hint) remembered in localStorage under an allow-listed key; survives blocked storage.",
+  "type": "hook",
+  "technology": "typescript",
+  "category": "State",
+  "tags": [
+    "react",
+    "preferences",
+    "storage"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

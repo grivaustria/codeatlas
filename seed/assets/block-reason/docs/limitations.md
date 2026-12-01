@@ -1,0 +1,1 @@
+- Client rules are for guidance; the server enforces permissions and states.

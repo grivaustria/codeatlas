@@ -1,0 +1,2 @@
+- `NaN` equals `NaN` (`Object.is`).
+- `{ a: undefined }` and `{}` differ (different keys).

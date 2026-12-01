@@ -1,0 +1,20 @@
+{
+  "name": "Status badge (status map)",
+  "summary": "A badge whose tone and label come from one status map, so every screen shows the same status the same way; theme tokens only.",
+  "type": "component",
+  "technology": "react",
+  "category": "Data display",
+  "tags": [
+    "status",
+    "badges"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

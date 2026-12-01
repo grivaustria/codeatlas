@@ -1,0 +1,1 @@
+- Extension checks are a convenience: the server must check MIME type, magic bytes and size again.

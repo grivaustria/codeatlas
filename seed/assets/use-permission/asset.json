@@ -1,0 +1,21 @@
+{
+  "name": "usePermission (can(action))",
+  "summary": "Checks actions against the signed-in user's role through one permission map, for hiding or disabling controls.",
+  "type": "hook",
+  "technology": "typescript",
+  "category": "Security",
+  "tags": [
+    "permissions",
+    "auth",
+    "react"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

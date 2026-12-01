@@ -1,0 +1,2 @@
+- Changing search, sort or a filter resets to page 1.
+- `aria-sort` tells screen readers which column is sorted.

@@ -1,0 +1,26 @@
+{
+  "name": "List toolbar (search, add, show archived)",
+  "summary": "Toolbar above a list: debounced search box, 'Show archived' switch and an Add button for people allowed to add.",
+  "type": "component",
+  "technology": "react",
+  "category": "Navigation",
+  "tags": [
+    "toolbars",
+    "search",
+    "crud"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "lucide-react",
+      "versionRange": ">=0.400.0"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+- Assumes `success` and `warning` colour tokens exist in the theme.

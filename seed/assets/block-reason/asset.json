@@ -1,0 +1,15 @@
+{
+  "name": "Block reasons (why is this disabled?)",
+  "summary": "Evaluates a list of rules and returns the first reason an action is blocked, so a disabled button can say why in a tooltip or hint.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Forms",
+  "tags": [
+    "permissions",
+    "ux",
+    "a11y"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": []
+}

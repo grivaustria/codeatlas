@@ -1,0 +1,2 @@
+- Ranges wrap around the week (`Fri-Mon`).
+- Unknown names throw, so validate user input with a try/catch.

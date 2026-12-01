@@ -1,0 +1,30 @@
+{
+  "name": "Select option builders",
+  "summary": "Turns records into { value, label } options and finds an option's label, with optional sorting and an 'empty' first option.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Forms",
+  "tags": [
+    "forms",
+    "selects"
+  ],
+  "source": "generic",
+  "examples": [
+    {
+      "title": "Label lookup",
+      "description": null,
+      "sampleCode": "optionLabel([{ value: 'a', label: 'Alpha' }], 'a')",
+      "input": [
+        [
+          {
+            "value": "a",
+            "label": "Alpha"
+          }
+        ],
+        "a"
+      ],
+      "expectedOutput": "Alpha"
+    }
+  ],
+  "dependencies": []
+}

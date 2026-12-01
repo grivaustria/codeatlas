@@ -1,0 +1,1 @@
+- Hiding a button is not security. Say so in reviews when the server does not enforce a rule.

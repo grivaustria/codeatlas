@@ -1,0 +1,29 @@
+{
+  "name": "File upload with checks and list",
+  "summary": "Drop zone and file input that checks type and size before anything is uploaded, lists accepted files with remove buttons and explains rejections.",
+  "type": "component",
+  "technology": "react",
+  "category": "Forms",
+  "tags": [
+    "files",
+    "uploads",
+    "validation"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "lucide-react",
+      "versionRange": ">=0.400.0"
+    },
+    {
+      "asset": "file-format-utils"
+    }
+  ]
+}

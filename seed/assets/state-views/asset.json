@@ -1,0 +1,26 @@
+{
+  "name": "Loading, empty and error state views",
+  "summary": "Every data view renders exactly one of loading, error (friendly text plus retry), empty or the data; three small components keep them consistent.",
+  "type": "component",
+  "technology": "react",
+  "category": "Feedback",
+  "tags": [
+    "states",
+    "errors",
+    "a11y"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "lucide-react",
+      "versionRange": ">=0.400.0"
+    }
+  ]
+}

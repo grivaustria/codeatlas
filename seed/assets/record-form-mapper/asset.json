@@ -1,0 +1,15 @@
+{
+  "name": "Record ↔ form-state mapper",
+  "summary": "Typed pair of functions per resource: API record → form values (nulls to '', numbers to strings) and form values → request body (back again).",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Forms",
+  "tags": [
+    "forms",
+    "mapping",
+    "api"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": []
+}

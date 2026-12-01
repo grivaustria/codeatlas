@@ -1,0 +1,33 @@
+{
+  "name": "File type, size and blob helpers",
+  "summary": "Formats file sizes, reads extensions, checks a file against allowed types and size, and converts Blobs to data URLs or base64.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Files",
+  "tags": [
+    "files",
+    "uploads"
+  ],
+  "source": "generic",
+  "examples": [
+    {
+      "title": "Size",
+      "description": null,
+      "sampleCode": "formatFileSize(1536)",
+      "input": [
+        1536
+      ],
+      "expectedOutput": "1.5 KB"
+    },
+    {
+      "title": "Extension",
+      "description": null,
+      "sampleCode": "fileExtension('Report.Final.PDF')",
+      "input": [
+        "Report.Final.PDF"
+      ],
+      "expectedOutput": ".pdf"
+    }
+  ],
+  "dependencies": []
+}

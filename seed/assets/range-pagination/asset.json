@@ -1,0 +1,25 @@
+{
+  "name": "Range pagination with page size",
+  "summary": "Shows '21–40 of 135', a page-size select and first/previous/next/last buttons; 1-based pages from server metadata.",
+  "type": "component",
+  "technology": "react",
+  "category": "Navigation",
+  "tags": [
+    "paging",
+    "tables"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "lucide-react",
+      "versionRange": ">=0.400.0"
+    }
+  ]
+}

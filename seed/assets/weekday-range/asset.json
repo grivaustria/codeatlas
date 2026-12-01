@@ -1,0 +1,29 @@
+{
+  "name": "Weekday range expansion and labels",
+  "summary": "Parses schedules such as 'Mon-Fri' or 'Mon,Wed,Fri-Sun' into weekday numbers and formats them back into short labels.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Dates and time",
+  "tags": [
+    "dates",
+    "schedules"
+  ],
+  "source": "generic",
+  "examples": [
+    {
+      "title": "Wrapping range",
+      "description": null,
+      "sampleCode": "expandWeekdays('Fri-Mon')",
+      "input": [
+        "Fri-Mon"
+      ],
+      "expectedOutput": [
+        1,
+        5,
+        6,
+        0
+      ]
+    }
+  ],
+  "dependencies": []
+}

@@ -1,0 +1,2 @@
+- Blank strings become `null`, not `''`.
+- Numbers parse with `Number`; validate the string in the schema first.

@@ -1,0 +1,21 @@
+{
+  "name": "API module 5-file split (template)",
+  "summary": "Template for one frontend API module: types, api calls, query keys, queries and mutations, plus an index, following the harness React layout.",
+  "type": "snippet",
+  "technology": "typescript",
+  "category": "Data fetching",
+  "tags": [
+    "templates",
+    "tanstack-query",
+    "architecture"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "@tanstack/react-query",
+      "versionRange": "^5.0.0"
+    }
+  ]
+}

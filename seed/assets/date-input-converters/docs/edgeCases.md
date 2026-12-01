@@ -1,0 +1,2 @@
+- Impossible dates (Feb 30) return null.
+- `daysBetween` uses UTC midnights of the calendar dates, so DST changes do not produce 0.96 days.

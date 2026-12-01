@@ -1,0 +1,1 @@
+- Not synced between tabs; listen to the `storage` event if you need that.
