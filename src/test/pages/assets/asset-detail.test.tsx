@@ -178,4 +178,60 @@ describe('AssetDetailPage', () => {
       expect.objectContaining({ query: { template: 'react-ts' } })
     );
   });
+
+  const configurable = versionFixture({
+    files: [
+      {
+        path: 'preview.tsx',
+        language: 'typescript',
+        content: 'export default (p: { size: string }) => p.size;',
+        sizeBytes: 47,
+        sha256: 'd'.repeat(64),
+      },
+    ],
+    properties: [
+      {
+        name: 'size',
+        label: 'Size',
+        kind: 'select',
+        schema: { options: ['sm', 'lg'] },
+        defaultValue: 'sm',
+        isRequired: true,
+      },
+    ],
+  });
+
+  it('re-renders the preview when a control changes (Phase 5 exit criterion)', async () => {
+    mockApi(assetFixture(), configurable);
+    renderWithQuery(
+      <AssetDetailPage slug="format-bytes" tab="preview" previewFrame={PlainFrame} />
+    );
+    const props = await screen.findByLabelText('Preview props');
+    await waitFor(() => expect(props).toHaveTextContent('{"size":"sm"}'));
+
+    await userEvent.selectOptions(screen.getByLabelText('Size'), 'lg');
+    await waitFor(() =>
+      expect(screen.getByLabelText('Preview props')).toHaveTextContent('{"size":"lg"}')
+    );
+    expect(screen.getByRole('button', { name: /Copy JSX/ })).toBeEnabled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mobile' }));
+    expect(screen.getByTestId('preview-viewport')).toHaveStyle({ width: '375px' });
+  });
+
+  it('lists the properties on the Configuration tab, or explains there are none', async () => {
+    mockApi(assetFixture(), configurable);
+    const { unmount } = renderWithQuery(
+      <AssetDetailPage slug="format-bytes" tab="configuration" />
+    );
+    const table = await screen.findByRole('table');
+    expect(within(table).getByText('size')).toBeInTheDocument();
+    expect(within(table).getByText('Select')).toBeInTheDocument();
+    expect(within(table).getByText('options: sm, lg')).toBeInTheDocument();
+    unmount();
+
+    mockApi();
+    renderWithQuery(<AssetDetailPage slug="format-bytes" tab="configuration" />);
+    expect(await screen.findByText('No configurable properties')).toBeInTheDocument();
+  });
 });

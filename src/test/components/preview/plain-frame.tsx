@@ -24,6 +24,7 @@ export function PlainFrame({ setup, runKey, onConsole, onStatus, onError }: Prev
       <p>dependencies: {Object.keys(setup.dependencies).sort().join(', ')}</p>
       <pre aria-label="Preview files">{Object.keys(setup.files).sort().join('\n')}</pre>
       <pre aria-label="Preview source">{setup.files['/preview.tsx'] ?? ''}</pre>
+      <pre aria-label="Preview props">{setup.files['/__codeatlas/props.json'] ?? ''}</pre>
     </div>
   );
 }
