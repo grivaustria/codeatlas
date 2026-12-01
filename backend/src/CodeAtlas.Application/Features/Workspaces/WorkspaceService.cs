@@ -2,6 +2,7 @@ using System.Text.Json;
 using CodeAtlas.Application.Common.Context;
 using CodeAtlas.Application.Common.Persistence;
 using CodeAtlas.Application.Common.Responses;
+using CodeAtlas.Application.Features.Assets;
 using CodeAtlas.Application.Features.Versions;
 using CodeAtlas.Domain.Assets;
 using CodeAtlas.Domain.Preview;
@@ -15,8 +16,86 @@ namespace CodeAtlas.Application.Features.Workspaces;
 /// saved as a whole set with a revision check; versions are never touched. Session writes are UI state
 /// and skip the audit trail (D-21).
 /// </summary>
-public sealed class WorkspaceService(IAppDbContext db, IRequestContext request, TimeProvider clock)
+public sealed class WorkspaceService(IAppDbContext db, IRequestContext request, TimeProvider clock, AssetService assets)
 {
+    public const int MaxScratchList = 200;
+
+    /// <summary>Scratch projects, most recently changed first (D-35).</summary>
+    public async Task<IReadOnlyList<ScratchSummaryDto>> ListScratchAsync(ScratchQuery query, CancellationToken cancellationToken) =>
+        await db.EditorWorkspaces.AsNoTracking()
+            .Where(w => w.Kind == WorkspaceKind.Scratch && w.IsActive == !query.Archived)
+            .OrderByDescending(w => w.UpdatedAt ?? w.CreatedAt).ThenBy(w => w.Name)
+            .Take(MaxScratchList)
+            .Select(w => new ScratchSummaryDto(w.Uid, w.Name, w.Template, w.Files.Count, w.UpdatedAt ?? w.CreatedAt, w.IsActive))
+            .ToListAsync(cancellationToken);
+
+    /// <summary>Creates a scratch project with its starting files (D-35).</summary>
+    public async Task<WorkspaceDto> CreateScratchAsync(ScratchCreateInput input, CancellationToken cancellationToken)
+    {
+        var name = RequiredName(input.Name);
+        var template = CheckTemplate(input.Template);
+        var draft = WorkspaceDraft.From(new WorkspaceSaveInput(0, input.Files, input.Folders));
+        var workspace = new EditorWorkspace { Name = name, Kind = WorkspaceKind.Scratch, Template = template };
+        db.EditorWorkspaces.Add(workspace);
+        Apply(workspace, draft);
+        await db.SaveChangesAsync(cancellationToken);
+        return await GetAsync(workspace.Uid, cancellationToken);
+    }
+
+    public async Task<WorkspaceDto> RenameAsync(Guid uid, WorkspaceNameInput input, CancellationToken cancellationToken)
+    {
+        var workspace = await ScratchAsync(uid, active: true, cancellationToken);
+        workspace.Name = RequiredName(input.Name);
+        await db.SaveChangesAsync(cancellationToken);
+        return await GetAsync(uid, cancellationToken);
+    }
+
+    /// <summary>Archives or restores a scratch project; asset workspaces follow their asset.</summary>
+    public async Task<ScratchSummaryDto> SetScratchActiveAsync(Guid uid, bool active, CancellationToken cancellationToken)
+    {
+        var workspace = await ScratchAsync(uid, active: !active, cancellationToken);
+        workspace.IsActive = active;
+        await db.SaveChangesAsync(cancellationToken);
+        return await db.EditorWorkspaces.AsNoTracking().Where(w => w.Uid == uid)
+            .Select(w => new ScratchSummaryDto(w.Uid, w.Name, w.Template, w.Files.Count, w.UpdatedAt ?? w.CreatedAt, w.IsActive))
+            .SingleAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Registers a new asset whose version 1.0.0 holds the saved drafts and makes this workspace that asset's
+    /// workspace (D-36). Always an explicit owner action: scratch projects are never registered on their own.
+    /// </summary>
+    public async Task<AssetDto> PromoteAsync(Guid uid, PromoteInput input, CancellationToken cancellationToken)
+    {
+        var workspace = await LoadTrackedAsync(uid, cancellationToken);
+        if (workspace.Kind != WorkspaceKind.Scratch)
+        {
+            throw ApiException.Validation("Only scratch projects can be promoted.");
+        }
+
+        if (workspace.Revision != input.Revision)
+        {
+            throw ApiException.Conflict("These files were saved somewhere else after you opened them. Reload, check them, then promote.");
+        }
+
+        var files = Stored(workspace).Files;
+        if (files.Count == 0)
+        {
+            throw ApiException.Validation("Add at least one file before promoting.");
+        }
+
+        var asset = await assets.PrepareNewAsync(input.Asset, cancellationToken);
+        var snapshot = VersionSnapshot.Empty with { Files = files };
+        await assets.RegisterAsync(asset, "Promoted from the Scratch Workspace", snapshot, new Dictionary<Guid, int>(), cancellationToken, version =>
+        {
+            workspace.Kind = WorkspaceKind.Asset;
+            workspace.Asset = asset;
+            workspace.BaseVersion = version;
+            workspace.Name = asset.Name;
+        });
+        return await assets.GetAsync(asset.Uid.ToString(), cancellationToken);
+    }
+
     /// <summary>Returns the asset's workspace, creating it from the current version on first open.</summary>
     public async Task<WorkspaceDto> OpenForAssetAsync(Guid assetUid, CancellationToken cancellationToken)
     {
@@ -80,12 +159,7 @@ public sealed class WorkspaceService(IAppDbContext db, IRequestContext request, 
     /// <summary>Sets the preview template (D-26); null means "infer from the files". Reset keeps it.</summary>
     public async Task<WorkspaceDto> SetTemplateAsync(Guid uid, WorkspaceTemplateInput input, CancellationToken cancellationToken)
     {
-        var template = string.IsNullOrWhiteSpace(input.Template) ? null : input.Template.Trim().ToLowerInvariant();
-        if (template is not null && !PreviewTemplate.All.Contains(template))
-        {
-            throw ApiException.Validation("Template: use one of " + string.Join(", ", PreviewTemplate.All) + ".");
-        }
-
+        var template = CheckTemplate(input.Template);
         var workspace = await db.EditorWorkspaces.SingleOrDefaultAsync(w => w.Uid == uid && w.IsActive, cancellationToken)
             ?? throw ApiException.NotFound("Workspace");
         workspace.Template = template;
@@ -97,6 +171,11 @@ public sealed class WorkspaceService(IAppDbContext db, IRequestContext request, 
     public async Task<WorkspaceDto> ResetAsync(Guid uid, CancellationToken cancellationToken)
     {
         var workspace = await LoadTrackedAsync(uid, cancellationToken);
+        if (workspace.Kind == WorkspaceKind.Scratch)
+        {
+            throw ApiException.Validation("Scratch projects have no version to reset to.");
+        }
+
         var currentVersionId = await db.Assets.Where(a => a.AssetId == workspace.AssetId).Select(a => a.CurrentVersionId)
             .SingleOrDefaultAsync(cancellationToken);
         await CopyCurrentVersionAsync(workspace, currentVersionId, cancellationToken);
@@ -160,6 +239,24 @@ public sealed class WorkspaceService(IAppDbContext db, IRequestContext request, 
 
         return new WorkspaceSessionDto(tabs, active, WorkspaceDraft.ParseState(layout), now);
     }
+
+    private static string? CheckTemplate(string? value)
+    {
+        var template = string.IsNullOrWhiteSpace(value) ? null : value.Trim().ToLowerInvariant();
+        return template is null || PreviewTemplate.All.Contains(template)
+            ? template
+            : throw ApiException.Validation("Template: use one of " + string.Join(", ", PreviewTemplate.All) + ".");
+    }
+
+    private static string RequiredName(string? value)
+    {
+        var name = (value ?? string.Empty).Trim();
+        return name.Length is > 0 and <= 120 ? name : throw ApiException.Validation("Name: enter a name of at most 120 characters.");
+    }
+
+    private async Task<EditorWorkspace> ScratchAsync(Guid uid, bool active, CancellationToken cancellationToken) =>
+        await db.EditorWorkspaces.SingleOrDefaultAsync(w => w.Uid == uid && w.Kind == WorkspaceKind.Scratch && w.IsActive == active, cancellationToken)
+            ?? throw ApiException.NotFound("Scratch project");
 
     private async Task<EditorWorkspace> LoadTrackedAsync(Guid uid, CancellationToken cancellationToken) =>
         await db.EditorWorkspaces.Include(w => w.Files).Include(w => w.Folders)

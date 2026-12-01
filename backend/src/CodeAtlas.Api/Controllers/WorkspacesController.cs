@@ -1,4 +1,5 @@
 using CodeAtlas.Application.Common.Responses;
+using CodeAtlas.Application.Features.Assets;
 using CodeAtlas.Application.Features.Workspaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,6 +13,32 @@ public sealed class WorkspacesController(WorkspaceService service) : ApiControll
     [HttpPost("assets/{uid:guid}/workspace")]
     public async Task<ActionResult<ApiResponse<WorkspaceDto>>> OpenForAsset(Guid uid, CancellationToken cancellationToken) =>
         Envelope(await service.OpenForAssetAsync(uid, cancellationToken));
+
+    /// <summary>Scratch projects (D-35); <c>archived=true</c> lists archived ones.</summary>
+    [HttpGet("workspaces")]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<ScratchSummaryDto>>>> ListScratch([FromQuery] ScratchQuery query, CancellationToken cancellationToken) =>
+        Envelope(await service.ListScratchAsync(query, cancellationToken));
+
+    [HttpPost("workspaces")]
+    public async Task<ActionResult<ApiResponse<WorkspaceDto>>> CreateScratch(ScratchCreateInput body, CancellationToken cancellationToken) =>
+        Created(await service.CreateScratchAsync(body, cancellationToken));
+
+    [HttpPut("workspaces/{uid:guid}/name")]
+    public async Task<ActionResult<ApiResponse<WorkspaceDto>>> Rename(Guid uid, WorkspaceNameInput body, CancellationToken cancellationToken) =>
+        Envelope(await service.RenameAsync(uid, body, cancellationToken));
+
+    [HttpPost("workspaces/{uid:guid}/archive")]
+    public async Task<ActionResult<ApiResponse<ScratchSummaryDto>>> Archive(Guid uid, CancellationToken cancellationToken) =>
+        Envelope(await service.SetScratchActiveAsync(uid, false, cancellationToken));
+
+    [HttpPost("workspaces/{uid:guid}/restore")]
+    public async Task<ActionResult<ApiResponse<ScratchSummaryDto>>> Restore(Guid uid, CancellationToken cancellationToken) =>
+        Envelope(await service.SetScratchActiveAsync(uid, true, cancellationToken));
+
+    /// <summary>Registers a new asset from the scratch project's saved files (D-36).</summary>
+    [HttpPost("workspaces/{uid:guid}/promote")]
+    public async Task<ActionResult<ApiResponse<AssetDto>>> Promote(Guid uid, PromoteInput body, CancellationToken cancellationToken) =>
+        Created(await service.PromoteAsync(uid, body, cancellationToken));
 
     [HttpGet("workspaces/{uid:guid}")]
     public async Task<ActionResult<ApiResponse<WorkspaceDto>>> Get(Guid uid, CancellationToken cancellationToken) =>
