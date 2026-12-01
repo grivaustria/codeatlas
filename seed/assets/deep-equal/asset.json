@@ -1,0 +1,22 @@
+{
+  "name": "Deep equality for dirty checks",
+  "summary": "Structural equality for plain data (objects, arrays, dates, primitives) to tell whether a form differs from what was loaded.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Forms",
+  "tags": [
+    "forms",
+    "comparison"
+  ],
+  "source": "generic",
+  "examples": [
+    {
+      "title": "Nested",
+      "description": null,
+      "sampleCode": "deepEqual({ a: [1, { b: 2 }] }, { a: [1, { b: 2 }] })",
+      "input": null,
+      "expectedOutput": true
+    }
+  ],
+  "dependencies": []
+}

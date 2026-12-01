@@ -1,0 +1,19 @@
+/* Print only the [data-printable] section, in black on white. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  [data-printable],
+  [data-printable] * {
+    visibility: visible;
+  }
+  [data-printable] {
+    position: absolute;
+    inset: 0;
+    color: #000;
+    background: #fff;
+  }
+  @page {
+    margin: 15mm;
+  }
+}

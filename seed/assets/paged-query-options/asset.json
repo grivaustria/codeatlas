@@ -1,0 +1,21 @@
+{
+  "name": "Paged list query options (TanStack Query)",
+  "summary": "queryOptions factory for server-paged lists: stable keys per params, previous page kept while the next loads, abort on change.",
+  "type": "snippet",
+  "technology": "typescript",
+  "category": "Data fetching",
+  "tags": [
+    "tanstack-query",
+    "paging",
+    "api"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "@tanstack/react-query",
+      "versionRange": "^5.0.0"
+    }
+  ]
+}

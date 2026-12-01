@@ -1,0 +1,1 @@
+- Validation covers required and length; for richer rules use React Hook Form + Zod (form-field asset).

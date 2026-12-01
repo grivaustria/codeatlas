@@ -1,0 +1,31 @@
+{
+  "name": "Same-option equality for pickers",
+  "summary": "Compares picker values by id instead of object identity, so a re-fetched option still shows as selected.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Forms",
+  "tags": [
+    "forms",
+    "pickers"
+  ],
+  "source": "generic",
+  "examples": [
+    {
+      "title": "Different objects, same id",
+      "description": null,
+      "sampleCode": "isSameOption({ uid: 'x', name: 'A' }, { uid: 'x', name: 'A (renamed)' })",
+      "input": [
+        {
+          "uid": "x",
+          "name": "A"
+        },
+        {
+          "uid": "x",
+          "name": "A (renamed)"
+        }
+      ],
+      "expectedOutput": true
+    }
+  ],
+  "dependencies": []
+}

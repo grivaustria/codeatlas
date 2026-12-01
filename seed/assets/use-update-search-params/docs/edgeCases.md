@@ -1,0 +1,2 @@
+- `null`, `undefined`, `''` and `false` remove the key.
+- With a router that owns the URL (TanStack Router, React Router), use its navigate with a merging function instead.

@@ -1,0 +1,27 @@
+{
+  "name": "Row id getters for tables",
+  "summary": "Stable React keys and table row ids from records: a uid getter, a composite-key getter and a fallback that never uses the array index silently.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Data display",
+  "tags": [
+    "tables",
+    "keys"
+  ],
+  "source": "generic",
+  "examples": [
+    {
+      "title": "Composite key",
+      "description": null,
+      "sampleCode": "byKeys('orderUid', 'lineNo')({ orderUid: 'o1', lineNo: 3 })",
+      "input": [
+        {
+          "orderUid": "o1",
+          "lineNo": 3
+        }
+      ],
+      "expectedOutput": "o1:3"
+    }
+  ],
+  "dependencies": []
+}

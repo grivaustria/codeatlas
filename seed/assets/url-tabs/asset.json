@@ -1,0 +1,21 @@
+{
+  "name": "Tabs synced to the URL",
+  "summary": "Accessible tabs (roving focus with arrow keys) whose selected tab is a URL search parameter, so reloads and shared links keep the tab.",
+  "type": "component",
+  "technology": "react",
+  "category": "Navigation",
+  "tags": [
+    "tabs",
+    "url-state",
+    "a11y"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

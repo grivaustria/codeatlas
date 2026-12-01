@@ -1,0 +1,2 @@
+- Quotes, commas and line breaks are quoted.
+- Text starting with `= + - @` is prefixed with `'` (CSV/formula injection).

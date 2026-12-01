@@ -1,0 +1,21 @@
+{
+  "name": "useDebouncedValue",
+  "summary": "The foundation debounce hook: returns the value once it has stopped changing for a delay (default from a shared constant).",
+  "type": "hook",
+  "technology": "typescript",
+  "category": "State",
+  "tags": [
+    "react",
+    "search",
+    "performance"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

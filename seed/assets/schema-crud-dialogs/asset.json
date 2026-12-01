@@ -1,0 +1,21 @@
+{
+  "name": "Schema-driven CRUD dialog",
+  "summary": "One dialog for create, edit and view driven by a field schema (text, textarea, number, select, checkbox), instead of a hand-written dialog per resource.",
+  "type": "component",
+  "technology": "react",
+  "category": "Forms",
+  "tags": [
+    "crud",
+    "forms",
+    "dialogs"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

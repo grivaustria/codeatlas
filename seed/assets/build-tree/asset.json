@@ -1,0 +1,34 @@
+{
+  "name": "Tree from a flat list",
+  "summary": "Builds a nested tree (menus, folders, categories) from rows with id and parentId in one pass, with ordering and orphan handling.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Collections",
+  "tags": [
+    "trees",
+    "navigation"
+  ],
+  "source": "generic",
+  "examples": [
+    {
+      "title": "Nesting",
+      "description": null,
+      "sampleCode": "buildTree([{ id: 'a', parentId: null }, { id: 'b', parentId: 'a' }])",
+      "input": null,
+      "expectedOutput": [
+        {
+          "id": "a",
+          "parentId": null,
+          "children": [
+            {
+              "id": "b",
+              "parentId": "a",
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}

@@ -1,0 +1,24 @@
+{
+  "name": "CSV builder and download",
+  "summary": "Builds RFC 4180 CSV from rows and columns (quoting, escaping, formula-injection guard) and downloads it with a UTF-8 BOM for spreadsheet apps.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Files",
+  "tags": [
+    "csv",
+    "export",
+    "files",
+    "security"
+  ],
+  "source": "generic",
+  "examples": [
+    {
+      "title": "Quoting and formula guard",
+      "description": null,
+      "sampleCode": "buildCsv([{ a: 'x, y', b: '=SUM(A1)' }], [{ header: 'A', value: (r) => r.a }, { header: 'B', value: (r) => r.b }])",
+      "input": null,
+      "expectedOutput": "A,B\r\n\"x, y\",'=SUM(A1)"
+    }
+  ],
+  "dependencies": []
+}

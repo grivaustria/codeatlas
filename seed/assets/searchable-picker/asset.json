@@ -1,0 +1,31 @@
+{
+  "name": "Searchable picker (single and multi)",
+  "summary": "Combobox-style picker that searches the server page by page (infinite query, debounced), supports one or many selections and remembers recent picks.",
+  "type": "component",
+  "technology": "react",
+  "category": "Forms",
+  "tags": [
+    "forms",
+    "pickers",
+    "search"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "lucide-react",
+      "versionRange": ">=0.400.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "@tanstack/react-query",
+      "versionRange": "^5.0.0"
+    }
+  ]
+}

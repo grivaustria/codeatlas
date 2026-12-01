@@ -1,0 +1,34 @@
+{
+  "name": "pluralize, initials and safe number parsing",
+  "summary": "Three small text helpers: '1 file' / '3 files', initials for avatars, and number parsing that returns null instead of NaN.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Text",
+  "tags": [
+    "strings",
+    "formatting",
+    "numbers"
+  ],
+  "source": "generic",
+  "examples": [
+    {
+      "title": "Parse with separators",
+      "description": null,
+      "sampleCode": "parseNumber('1,234.5')",
+      "input": [
+        "1,234.5"
+      ],
+      "expectedOutput": 1234.5
+    },
+    {
+      "title": "Reject partial numbers",
+      "description": null,
+      "sampleCode": "parseNumber('12abc')",
+      "input": [
+        "12abc"
+      ],
+      "expectedOutput": null
+    }
+  ],
+  "dependencies": []
+}

@@ -1,0 +1,35 @@
+{
+  "name": "Form field (label, hint, error)",
+  "summary": "Input with its label, optional hint and error message wired with aria-invalid and aria-describedby; works with React Hook Form register().",
+  "type": "component",
+  "technology": "react",
+  "category": "Forms",
+  "tags": [
+    "forms",
+    "a11y"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "react-hook-form",
+      "versionRange": "^7.50.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "zod",
+      "versionRange": "^4.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "@hookform/resolvers",
+      "versionRange": "^5.0.0"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+- Recent picks store labels in localStorage: never use it for personal data.

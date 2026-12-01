@@ -1,0 +1,2 @@
+- Orphans (missing parent) become roots.
+- A cycle (A→B→A) is broken instead of looping forever.

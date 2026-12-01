@@ -1,0 +1,25 @@
+{
+  "name": "Timezone-safe date converters",
+  "summary": "Converts between Date objects, ISO dates (YYYY-MM-DD) and <input type=date> values using local calendar parts, so dates never shift by a day.",
+  "type": "helper",
+  "technology": "typescript",
+  "category": "Dates and time",
+  "tags": [
+    "dates",
+    "forms"
+  ],
+  "source": "generic",
+  "examples": [
+    {
+      "title": "Days across a DST change",
+      "description": null,
+      "sampleCode": "daysBetween('2026-03-28', '2026-03-30')",
+      "input": [
+        "2026-03-28",
+        "2026-03-30"
+      ],
+      "expectedOutput": 2
+    }
+  ],
+  "dependencies": []
+}

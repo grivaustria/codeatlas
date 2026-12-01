@@ -1,0 +1,2 @@
+- Dotfiles (`.env`) have no extension.
+- Extensions are compared in lower case.

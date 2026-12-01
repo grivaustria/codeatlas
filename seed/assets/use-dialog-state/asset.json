@@ -1,0 +1,21 @@
+{
+  "name": "useDialogState",
+  "summary": "Open/close state for a dialog that also carries the record it is about (create vs edit), with stable callbacks.",
+  "type": "hook",
+  "technology": "typescript",
+  "category": "State",
+  "tags": [
+    "react",
+    "dialogs",
+    "crud"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Mutation wrapper with toast",
+  "summary": "One try/catch around a mutation that shows a success or friendly error toast and returns a result instead of throwing.",
+  "type": "snippet",
+  "technology": "typescript",
+  "category": "Data fetching",
+  "tags": [
+    "errors",
+    "mutations",
+    "ux"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": []
+}

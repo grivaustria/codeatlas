@@ -1,0 +1,25 @@
+{
+  "name": "Print button and printable layout",
+  "summary": "A wrapper that hides app chrome when printing and a button that prints only that section, with page-break helpers.",
+  "type": "component",
+  "technology": "react",
+  "category": "Layout",
+  "tags": [
+    "print",
+    "layout"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "lucide-react",
+      "versionRange": ">=0.400.0"
+    }
+  ]
+}

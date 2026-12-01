@@ -1,0 +1,21 @@
+{
+  "name": "useUpdateSearchParams (merge, never wipe)",
+  "summary": "Updates URL query parameters by merging a patch into the current ones, removing empty values, so one filter change never drops the others.",
+  "type": "hook",
+  "technology": "typescript",
+  "category": "Navigation",
+  "tags": [
+    "url-state",
+    "react",
+    "routing"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

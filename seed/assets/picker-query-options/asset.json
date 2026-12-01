@@ -1,0 +1,24 @@
+{
+  "name": "Picker infinite query options (TanStack Query)",
+  "summary": "infiniteQueryOptions for searchable pickers: page by page, next page from server metadata, debounced search in the key.",
+  "type": "snippet",
+  "technology": "typescript",
+  "category": "Data fetching",
+  "tags": [
+    "tanstack-query",
+    "pickers",
+    "paging"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "@tanstack/react-query",
+      "versionRange": "^5.0.0"
+    },
+    {
+      "asset": "searchable-picker"
+    }
+  ]
+}

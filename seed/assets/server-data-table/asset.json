@@ -1,0 +1,26 @@
+{
+  "name": "Server-paged data table",
+  "summary": "A table whose sorting, searching, filtering and paging happen on the server; column headers toggle sort and the parameters live in the URL.",
+  "type": "component",
+  "technology": "react",
+  "category": "Data display",
+  "tags": [
+    "tables",
+    "paging",
+    "url-state"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    },
+    {
+      "kind": "npm",
+      "packageName": "lucide-react",
+      "versionRange": ">=0.400.0"
+    }
+  ]
+}

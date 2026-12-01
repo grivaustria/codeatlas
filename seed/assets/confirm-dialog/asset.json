@@ -1,0 +1,20 @@
+{
+  "name": "Confirm dialog with async action",
+  "summary": "Asks before a destructive or important action, runs the async action, shows a pending state and keeps the dialog open with the error on failure.",
+  "type": "component",
+  "technology": "react",
+  "category": "Feedback",
+  "tags": [
+    "dialogs",
+    "async"
+  ],
+  "source": "generic",
+  "examples": [],
+  "dependencies": [
+    {
+      "kind": "npm",
+      "packageName": "react",
+      "versionRange": "^19.0.0"
+    }
+  ]
+}

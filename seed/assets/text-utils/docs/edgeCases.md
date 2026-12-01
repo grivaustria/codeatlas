@@ -1,0 +1,2 @@
+- `parseNumber` treats commas as thousands separators (not decimal commas).
+- `initials` of an empty string is `""`.

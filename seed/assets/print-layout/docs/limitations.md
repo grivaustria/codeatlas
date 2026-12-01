@@ -1,0 +1,1 @@
+- One printable section per page view; for several, toggle `data-printable` before printing.
