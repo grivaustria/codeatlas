@@ -22,11 +22,9 @@ import { CONTENT_PARTS, type ContentPart } from './content-parts';
 import { DependenciesSection } from './dependencies-section';
 import { DocsSection } from './docs-section';
 import { ExamplesSection } from './examples-section';
-import { FilesSection } from './files-section';
 import { PropertiesSection } from './properties-section';
 
 const PART_LABELS: Record<ContentPart, string> = {
-  files: 'Files',
   docs: 'Documentation',
   examples: 'Examples',
   dependencies: 'Dependencies',
@@ -35,7 +33,10 @@ const PART_LABELS: Record<ContentPart, string> = {
 
 type AssetContentPageProps = { slug: string; part?: ContentPart; section?: string };
 
-/** Owner editor for an asset's content; saving creates a new version (FR-VER-02, D-13). */
+/**
+ * Owner editor for an asset's documentation, examples, dependencies and properties; saving creates a new
+ * version (FR-VER-02, D-13). Files keep the loaded version's content: code changes go through the editor (D-39).
+ */
 export function AssetContentPage({ slug, part, section }: AssetContentPageProps) {
   const asset = useAsset(slug);
   const hasVersion = Boolean(asset.data?.currentVersion);
@@ -51,7 +52,7 @@ export function AssetContentPage({ slug, part, section }: AssetContentPageProps)
       key={`${asset.data.uid}-${asset.data.currentVersion ?? 'none'}`}
       asset={asset.data}
       version={hasVersion ? version.data : undefined}
-      initialPart={part ?? 'files'}
+      initialPart={part ?? 'docs'}
       initialSection={section}
     />
   );
@@ -108,7 +109,16 @@ function ContentEditor({ asset, version, initialPart, initialSection }: ContentE
             <p className="text-muted-foreground text-sm">
               {version
                 ? `Editing version ${version.version}. Saving creates a new version; old ones never change.`
-                : 'No version yet. Saving creates version 1.0.0.'}
+                : 'No version yet. Saving creates version 1.0.0.'}{' '}
+              Code changes happen in the{' '}
+              <Link
+                to="/assets/$slug/workspace"
+                params={{ slug: asset.slug }}
+                className="underline underline-offset-4"
+              >
+                editor
+              </Link>
+              ; this page keeps the files of version {version?.version ?? '1.0.0'} as they are.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -147,7 +157,6 @@ function ContentEditor({ asset, version, initialPart, initialSection }: ContentE
         ) : null}
 
         <div role="tabpanel" aria-label={PART_LABELS[part]}>
-          {part === 'files' ? <FilesSection /> : null}
           {part === 'docs' ? <DocsSection initialSection={initialSection} /> : null}
           {part === 'examples' ? <ExamplesSection /> : null}
           {part === 'dependencies' ? <DependenciesSection assetUid={asset.uid} /> : null}
