@@ -55,11 +55,12 @@ docker compose up -d db                                  # Postgres (tooling-ci 
 cd backend
 dotnet user-secrets --project src/CodeAtlas.Api set "Owner:Password" "<12+ characters>"   # optional: else a dev password is printed once
 dotnet run --project src/CodeAtlas.Api                     # http://localhost:5000/swagger
+dotnet run --project src/CodeAtlas.Api --launch-profile http-sqlite   # no Postgres: SQLite files in App_Data/ (git-ignored)
 dotnet run --project src/CodeAtlas.Api -- migrate          # apply migrations + seed, then exit (CI before deploy)
 dotnet test --solution CodeAtlas.slnx                       # SQLite in memory; TEST_POSTGRES=<server conn> for Postgres
 ```
 
-`appsettings.Development.json` points at the compose database (`codeatlas` / `codeatlas` / `codeatlas_dev`, local only) and turns on `MigrateOnStartup` and `SeedOnStartup`.
+`appsettings.Development.json` points at the compose database (`codeatlas` / `codeatlas` / `codeatlas_dev`, local only) and turns on `MigrateOnStartup` and `SeedOnStartup`. Without a running Postgres the API stops at startup ("Failed to connect to 127.0.0.1:5432") before Swagger is served: use the `http-sqlite` launch profile instead. It keeps Development (Swagger, a per-run signing key, migrate and seed on startup) and stores both databases in `src/CodeAtlas.Api/App_Data/` (`dev-app.db`, `dev-logs.db`); delete them to start fresh. SQLite is created from the model (no migrations), so check schema changes against Postgres in CI.
 
 ## 5. Recipe: add a feature (e.g. `Invoice`)
 
