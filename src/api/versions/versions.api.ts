@@ -5,6 +5,7 @@ import type {
   VersionDetail,
   VersionInput,
   RestoreInput,
+  VersionDiffEntry,
   VersionListParams,
   VersionSummary,
 } from './versions.types';
@@ -58,6 +59,22 @@ export async function restoreVersion(
       method: 'POST',
       body: input,
       auth: true,
+    })
+  ).data;
+}
+
+/** Compares two versions (`current` allowed) as text (D-42). */
+export async function compareVersions(
+  assetUid: string,
+  from: string,
+  to: string,
+  signal?: AbortSignal
+): Promise<VersionDiffEntry[]> {
+  return (
+    await apiRequest<VersionDiffEntry[]>(ENDPOINTS.assets.compare(assetUid), {
+      query: { from, to },
+      auth: true,
+      signal,
     })
   ).data;
 }
