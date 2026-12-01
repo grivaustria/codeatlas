@@ -1,5 +1,6 @@
 using CodeAtlas.Application.Common.Responses;
 using CodeAtlas.Application.Features.Assets;
+using CodeAtlas.Application.Features.ImportExport;
 using CodeAtlas.Application.Features.Versions;
 using CodeAtlas.Application.Features.Workspaces;
 using Microsoft.AspNetCore.Mvc;
@@ -8,8 +9,17 @@ namespace CodeAtlas.Api.Controllers;
 
 /// <summary>Editor workspaces (FR-EDIT-04, D-20…D-23). Owner only: drafts are never public.</summary>
 [Route("api")]
-public sealed class WorkspacesController(WorkspaceService service) : ApiControllerBase
+public sealed class WorkspacesController(WorkspaceService service, ExportService exports) : ApiControllerBase
 {
+    /// <summary>The workspace's saved files as a ZIP (D-46, the toolbar's Download ZIP); unsaved drafts are not included.</summary>
+    [HttpGet("workspaces/{uid:guid}/export")]
+    [Produces("application/zip", "application/json")]
+    public async Task<IActionResult> Export(Guid uid, CancellationToken cancellationToken)
+    {
+        var file = await exports.WorkspaceAsync(uid, cancellationToken);
+        return File(file.Content, file.ContentType, file.FileName);
+    }
+
     /// <summary>Opens the asset's workspace, creating it from the current version on first use.</summary>
     [HttpPost("assets/{uid:guid}/workspace")]
     public async Task<ActionResult<ApiResponse<WorkspaceDto>>> OpenForAsset(Guid uid, CancellationToken cancellationToken) =>
