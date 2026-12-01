@@ -1,7 +1,8 @@
 # Backend CI (aspnet-foundation): every push/PR that touches backend/ —
 #   test      build (warnings are errors), unit + integration tests on SQLite, migration drift, vulnerable packages
 #   postgres  the same tests on a real Postgres 17, using the real migrations (one database per test class)
-#   docker    the API image still builds
+#   docker    the API and worker images still build
+#   worker-containers  real containers (Docker on the runner): the C# exit criterion and every runaway limit (D-48)
 # Deploying and production migrations (`dotnet run --project src/CodeAtlas.Api -- migrate`) are added per project.
 name: Backend CI
 
@@ -124,5 +125,37 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Build image (not pushed)
+      - name: Build API image (not pushed)
         run: docker build --tag codeatlas-api:ci .
+      - name: Build worker image (not pushed)
+        run: docker build --file Dockerfile.worker --tag codeatlas-worker:ci .
+
+  worker-containers:
+    name: Worker containers (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('backend/Directory.Packages.props', 'backend/**/*.csproj') }}
+
+      # The worker pulls these at start; here they are pulled first so no test timeout includes a download.
+      - name: Pull runtime images
+        run: |
+          docker pull python:3.13-slim
+          docker pull mcr.microsoft.com/dotnet/sdk:10.0
+
+      # Container tests skip without CODEATLAS_CONTAINER_TESTS; here a skip is a failure.
+      - name: Container tests
+        env:
+          CODEATLAS_CONTAINER_TESTS: '1'
+        run: |
+          dotnet test --project tests/CodeAtlas.UnitTests -- --filter-class "*ContainerRunnerTests" | tee container-tests.txt
+          grep -q "skipped: 0" container-tests.txt
