@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { useAsset, useRecordAssetView, useSetAssetActive } from '@/api/assets';
 import type { Asset } from '@/api/assets';
 import { useVersion } from '@/api/versions';
+import { AssetDocs } from '@/components/shared/asset-docs';
 import { FavoriteToggle } from '@/components/shared/favorite-toggle';
 import { MarkdownView } from '@/components/shared/markdown-view';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/state-views';
@@ -12,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { isTestFile } from '@/constants/doc-sections';
 import { sectionByTypeCode } from '@/constants/library-sections';
 import { useIsSignedIn } from '@/stores/auth-store';
-import { DependenciesTab, DocsTab, ExamplesTab } from './_components/content-tabs';
+import { DependenciesTab, ExamplesTab } from './_components/content-tabs';
 import type { DetailTab } from './_components/detail-tab-ids';
 import { DetailTabs } from './_components/detail-tabs';
 import { HistoryTab } from './_components/history-tab';
@@ -155,7 +156,7 @@ function AssetContent({
     const v = version.data;
     if (active === 'source') return <SourceTab files={sources} emptyTitle="No source files yet" />;
     if (active === 'tests') return <SourceTab files={tests} emptyTitle="No tests yet" />;
-    if (active === 'docs') return <DocsTab docs={v.docs} slug={asset.slug} editable={signedIn} />;
+    if (active === 'docs') return <AssetDocs docs={v.docs} slug={asset.slug} editable={signedIn} />;
     if (active === 'examples')
       return <ExamplesTab examples={v.examples} language={asset.technology?.code} />;
     return <DependenciesTab dependencies={v.dependencies} />;

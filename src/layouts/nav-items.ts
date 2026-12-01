@@ -29,7 +29,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Utilities', to: '/library/utilities', icon: FunctionSquare },
   { label: 'Custom Hooks', to: '/library/hooks', icon: Anchor },
   { label: 'Snippets', to: '/library/snippets', icon: Code },
-  { label: 'Documentation', to: '/documentation', icon: BookOpen, comingSoon: 'Coming in Phase 2' },
+  { label: 'Documentation', to: '/documentation', icon: BookOpen },
   {
     label: 'Scratch Workspace',
     to: '/scratch',
