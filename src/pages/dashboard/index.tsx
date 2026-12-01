@@ -63,6 +63,20 @@ export function DashboardPage() {
                 assets={summary.data.recentlyModified}
                 dateOf="updated"
               />
+              {signedIn ? (
+                <RecentList
+                  title="Favorites"
+                  assets={summary.data.favorites}
+                  dateOf="updated"
+                  emptyText="Star an asset on its page to keep it here."
+                />
+              ) : null}
+              <RecentList
+                title="Frequently accessed"
+                assets={summary.data.frequentlyAccessed}
+                dateOf="updated"
+                emptyText="Assets you open most show up here."
+              />
             </div>
             <Card>
               <CardHeader>
@@ -120,10 +134,12 @@ function RecentList({
   title,
   assets,
   dateOf,
+  emptyText = 'Nothing here yet',
 }: {
   title: string;
   assets: Parameters<typeof AssetRows>[0]['assets'];
   dateOf: 'created' | 'updated';
+  emptyText?: string;
 }) {
   return (
     <section className="flex flex-col gap-2">
@@ -131,7 +147,7 @@ function RecentList({
       {assets.length ? (
         <AssetRows assets={assets} dateOf={dateOf} />
       ) : (
-        <EmptyState title="Nothing here yet" />
+        <EmptyState title={emptyText} />
       )}
     </section>
   );

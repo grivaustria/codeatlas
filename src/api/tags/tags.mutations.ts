@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { assetKeys } from '../assets/assets.keys';
 import { dashboardKeys } from '../dashboard/dashboard.keys';
+import { searchKeys } from '../search/search.keys';
 import { saveTag, setTagActive } from './tags.api';
 import { tagKeys } from './tags.keys';
 import type { TagInput } from './tags.types';
@@ -12,6 +13,7 @@ function useInvalidateTags() {
     // Tag names show on asset rows and detail pages.
     queryClient.invalidateQueries({ queryKey: assetKeys.all });
     queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
+    queryClient.invalidateQueries({ queryKey: searchKeys.all });
   };
 }
 
