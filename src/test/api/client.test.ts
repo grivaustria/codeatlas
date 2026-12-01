@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { apiPaged, apiRequest, ApiError, storeTokens } from '@/api/client';
+import { apiDownload, apiPaged, apiRequest, ApiError, storeTokens } from '@/api/client';
 import { useAuthStore } from '@/stores/auth-store';
 
 function envelope(
@@ -94,6 +94,41 @@ describe('apiPaged', () => {
       pageSize: 1,
       totalCount: 3,
       totalPages: 3,
+    });
+  });
+});
+
+describe('apiDownload', () => {
+  it('returns the body as a blob with the server file name and sends the token', async () => {
+    useAuthStore.getState().setAccessToken('token');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response('PK-zip-bytes', {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/zip',
+          'Content-Disposition': 'attachment; filename=card-1.0.0.zip',
+        },
+      })
+    );
+    const file = await apiDownload('/api/assets/a1/versions/current/export', 'fallback.zip', {
+      auth: true,
+    });
+    expect(file.fileName).toBe('card-1.0.0.zip');
+    expect(await file.blob.text()).toBe('PK-zip-bytes');
+    const init = fetchSpy.mock.calls[0][1] as RequestInit;
+    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer token');
+  });
+
+  it('falls back to the given name and throws ApiError from an error envelope', async () => {
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response('bytes', { status: 200 }))
+      .mockResolvedValueOnce(
+        respond(404, envelope(null, {}, { type: 'NOT_FOUND', message: 'Asset was not found.' }))
+      );
+    expect((await apiDownload('/api/x', 'fallback.zip')).fileName).toBe('fallback.zip');
+    await expect(apiDownload('/api/x', 'fallback.zip')).rejects.toMatchObject({
+      status: 404,
+      type: 'NOT_FOUND',
     });
   });
 });

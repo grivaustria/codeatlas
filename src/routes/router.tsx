@@ -239,6 +239,13 @@ const scratchRoute = createRoute({
   component: lazyRouteComponent(() => import('@/pages/scratch'), 'ScratchPage'),
 });
 
+const importRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/import',
+  beforeLoad: requireSession,
+  component: lazyRouteComponent(() => import('@/pages/import'), 'ImportPage'),
+});
+
 // The scratch editor shares the lazy editor chunk with the asset editor (NFR-PERF-02).
 const ScratchWorkspaceLazy = lazyRouteComponent(
   () => import('@/pages/scratch/workspace'),
@@ -311,6 +318,7 @@ const routeTree = rootRoute.addChildren([
   assetVersionRoute,
   assetCompareRoute,
   scratchRoute,
+  importRoute,
   scratchWorkspaceRoute,
   categoriesRoute,
   documentationRoute,
