@@ -18,6 +18,7 @@ export const DEFAULT_SETTINGS: EditorSettings = {
   tabSize: 2,
   wordWrap: false,
   minimap: false,
+  autoRefresh: true,
 };
 
 const clamp = (value: unknown, min: number, max: number, fallback: number) =>
@@ -32,6 +33,8 @@ export function normalizeSettings(raw: Partial<EditorSettings> | null | undefine
     tabSize: clamp(raw?.tabSize, 1, 8, DEFAULT_SETTINGS.tabSize),
     wordWrap: typeof raw?.wordWrap === 'boolean' ? raw.wordWrap : DEFAULT_SETTINGS.wordWrap,
     minimap: typeof raw?.minimap === 'boolean' ? raw.minimap : DEFAULT_SETTINGS.minimap,
+    autoRefresh:
+      typeof raw?.autoRefresh === 'boolean' ? raw.autoRefresh : DEFAULT_SETTINGS.autoRefresh,
   };
 }
 

@@ -13,6 +13,8 @@ export type EditorSettings = {
   tabSize: number;
   wordWrap: boolean;
   minimap: boolean;
+  /** Rebuild the preview on every edit (off: only Run rebuilds). */
+  autoRefresh: boolean;
 };
 
 export type WorkspaceFile = {
@@ -35,6 +37,8 @@ export type Workspace = {
   uid: string;
   name: string;
   kind: 'asset' | 'scratch';
+  /** Preview template (D-26); null = inferred from the files. */
+  template: 'react-ts' | 'vanilla-ts' | 'static' | null;
   assetUid: string | null;
   assetSlug: string | null;
   /** The version the drafts were copied from. */

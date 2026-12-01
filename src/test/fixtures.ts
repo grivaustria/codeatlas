@@ -85,6 +85,7 @@ export function workspaceFixture(overrides: Partial<Workspace> = {}): Workspace 
     uid: 'w1',
     name: 'Format bytes',
     kind: 'asset',
+    template: null,
     assetUid: 'a1',
     assetSlug: 'format-bytes',
     baseVersion: '1.0.1',
