@@ -16,7 +16,8 @@ namespace CodeAtlas.Application.Features.Workspaces;
 /// saved as a whole set with a revision check; versions are never touched. Session writes are UI state
 /// and skip the audit trail (D-21).
 /// </summary>
-public sealed class WorkspaceService(IAppDbContext db, IRequestContext request, TimeProvider clock, AssetService assets)
+public sealed class WorkspaceService(
+    IAppDbContext db, IRequestContext request, TimeProvider clock, AssetService assets, VersionService versions)
 {
     public const int MaxScratchList = 200;
 
@@ -165,6 +166,43 @@ public sealed class WorkspaceService(IAppDbContext db, IRequestContext request, 
         workspace.Template = template;
         await db.SaveChangesAsync(cancellationToken);
         return await GetAsync(uid, cancellationToken);
+    }
+
+    /// <summary>
+    /// Saves the workspace's saved files as the asset's next version (D-38). Docs, examples, dependencies and
+    /// properties carry over from the base version, which must still be current; the base then moves to the new
+    /// version and the drafts stay as they are.
+    /// </summary>
+    public async Task<VersionDetailDto> CreateVersionAsync(Guid uid, WorkspaceVersionInput input, CancellationToken cancellationToken)
+    {
+        var description = VersionService.RequiredDescription(input.ChangeDescription);
+        var workspace = await LoadTrackedAsync(uid, cancellationToken);
+        if (workspace.Kind != WorkspaceKind.Asset || workspace.AssetId is not { } assetId)
+        {
+            throw ApiException.Validation("Only asset workspaces create versions; promote a scratch project first.");
+        }
+
+        if (workspace.Revision != input.Revision)
+        {
+            throw ApiException.Conflict("These files were saved somewhere else after you opened them. Reload, check them, then create the version.");
+        }
+
+        var assetUid = await db.Assets.Where(a => a.AssetId == assetId).Select(a => a.Uid).SingleAsync(cancellationToken);
+        var asset = await versions.TrackedAssetAsync(assetUid, cancellationToken);
+        if (workspace.BaseVersionId != asset.CurrentVersionId)
+        {
+            throw ApiException.Conflict(
+                "Version " + asset.CurrentVersion?.Version + " was saved after these drafts were opened. Reset to it first, then apply your changes again.");
+        }
+
+        var baseSnapshot = workspace.BaseVersionId is { } baseId
+            ? VersionSnapshot.From(await versions.LoadAsync(baseId, cancellationToken))
+            : VersionSnapshot.Empty;
+        var snapshot = baseSnapshot with { Files = Stored(workspace).Files };
+        var version = await versions.AddNextVersionAsync(asset, input.Bump, description, snapshot, null, cancellationToken);
+        workspace.BaseVersion = version;
+        await versions.SaveNewVersionAsync(version, cancellationToken);
+        return await versions.GetAsync(assetUid, version.Version, cancellationToken);
     }
 
     /// <summary>Discards the drafts and copies the asset's current version again.</summary>

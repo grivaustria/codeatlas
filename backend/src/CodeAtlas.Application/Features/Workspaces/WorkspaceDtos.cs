@@ -56,6 +56,15 @@ public sealed record WorkspaceNameInput([Required, MaxLength(120)] string Name);
 /// </summary>
 public sealed record PromoteInput([Range(0, int.MaxValue)] int Revision, [Required] AssetInput Asset);
 
+/// <summary>
+/// A version from the workspace's saved files (D-38): <see cref="Revision"/> is the saved revision; the description
+/// is required (D-40).
+/// </summary>
+public sealed record WorkspaceVersionInput(
+    [Range(0, int.MaxValue)] int Revision,
+    [Required, RegularExpression("^(patch|minor|major)$", ErrorMessage = "Use patch, minor or major.")] string Bump,
+    [MaxLength(1000)] string? ChangeDescription);
+
 public sealed class ScratchQuery
 {
     /// <summary>true lists archived scratch projects instead of active ones.</summary>
