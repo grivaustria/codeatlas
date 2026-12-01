@@ -5,15 +5,19 @@ import type { AssetType, Technology } from '@/api/classification';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/state-views';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/utils/cn';
+import { PreviewPackages } from './preview-packages';
 import { ReferenceDialog, type ReferenceDialogKind } from './reference-dialog';
 
-const TABS: { kind: ReferenceDialogKind; label: string }[] = [
+type SettingsTab = ReferenceDialogKind | 'previewPackages';
+
+const TABS: { kind: SettingsTab; label: string }[] = [
   { kind: 'assetTypes', label: 'Asset types' },
   { kind: 'technologies', label: 'Technologies' },
+  { kind: 'previewPackages', label: 'Preview packages' },
 ];
 
 export function SettingsPage() {
-  const [tab, setTab] = useState<ReferenceDialogKind>('assetTypes');
+  const [tab, setTab] = useState<SettingsTab>('assetTypes');
   return (
     <div className="flex max-w-4xl flex-col gap-4">
       <h1 className="text-2xl font-semibold">Settings</h1>
@@ -35,7 +39,7 @@ export function SettingsPage() {
           </button>
         ))}
       </div>
-      <ReferenceTable key={tab} kind={tab} />
+      {tab === 'previewPackages' ? <PreviewPackages /> : <ReferenceTable key={tab} kind={tab} />}
     </div>
   );
 }
