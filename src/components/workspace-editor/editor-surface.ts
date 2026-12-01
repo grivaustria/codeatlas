@@ -26,6 +26,8 @@ export type ShortcutHandlers = {
   save: () => void;
   format: () => void;
   quickOpen: () => void;
+  /** Ctrl+Enter: rebuild and restart the preview. */
+  run: () => void;
 };
 
 export type EditorSurfaceProps = {

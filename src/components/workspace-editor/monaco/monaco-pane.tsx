@@ -42,7 +42,7 @@ function readDiagnostics(): Diagnostic[] {
 /**
  * The Monaco code surface (FR-EDIT-02). Every workspace file is a model at `file:///workspace/<path>`,
  * so imports between files resolve and TypeScript reports diagnostics for all of them. The code is
- * only edited and type-checked here, never run (Run arrives with Phase 4).
+ * only edited and type-checked here; it runs only in the preview frame on the bundler's origin.
  */
 export function MonacoPane({ onReady, onDiagnostics, shortcuts }: EditorSurfaceProps) {
   const files = useWorkspace((s) => s.files);
@@ -104,8 +104,8 @@ export function MonacoPane({ onReady, onDiagnostics, shortcuts }: EditorSurfaceP
       handlers.current.shortcuts.format()
     );
     editor.addCommand(KeyMod.CtrlCmd | KeyCode.KeyP, () => handlers.current.shortcuts.quickOpen());
-    // Reserved for Run (Phase 4): bound to nothing so Monaco's own action does not take it.
-    editor.addCommand(KeyMod.CtrlCmd | KeyCode.Enter, () => undefined);
+    // Run: replaces Monaco's own Ctrl+Enter action (insert line below).
+    editor.addCommand(KeyMod.CtrlCmd | KeyCode.Enter, () => handlers.current.shortcuts.run());
 
     handlers.current.onReady({
       format: () => void editor.getAction('editor.action.formatDocument')?.run(),

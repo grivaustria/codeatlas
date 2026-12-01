@@ -1,11 +1,27 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { apiRequest } from '@/api/client';
 import type { Workspace } from '@/api/workspaces';
 import { WorkspaceEditor } from '@/components/workspace-editor/workspace-editor';
-import { workspaceFile, workspaceFixture } from '@/test/fixtures';
+import { PlainFrame } from '@/test/components/preview/plain-frame';
+import { result, workspaceFile, workspaceFixture } from '@/test/fixtures';
+import { renderWithQuery } from '@/test/render-with-query';
 import { PlainSurface } from './plain-surface';
 import { surfaceCommands } from './surface-commands';
+
+vi.mock('@/api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/client')>()),
+  apiRequest: vi.fn(),
+}));
+
+// The preview panel reads the allow-list; nothing else in the editor calls the API.
+beforeEach(() => {
+  vi.mocked(apiRequest).mockReset();
+  vi.mocked(apiRequest).mockResolvedValue(result([]));
+});
+
+const openTabs = () => within(screen.getByRole('tablist', { name: 'Open files' }));
 
 const session = {
   openTabs: ['src/format-bytes.ts', 'README.md'],
@@ -37,24 +53,30 @@ function renderEditor(overrides: Partial<Workspace> = {}) {
   const onReset = vi.fn(async () =>
     workspaceFixture({ revision: 9, files: [workspaceFile('only.ts', 'x')] })
   );
-  render(
+  const onTemplateChange = vi.fn(async () => undefined);
+  renderWithQuery(
     <WorkspaceEditor
       workspace={workspace}
       onSave={onSave}
       onSessionChange={onSessionChange}
       onReset={onReset}
       surface={PlainSurface}
+      previewFrame={PlainFrame}
+      onTemplateChange={onTemplateChange}
     />
   );
-  return { onSave, onSessionChange, onReset };
+  return { onSave, onSessionChange, onReset, onTemplateChange };
 }
 
 describe('WorkspaceEditor', () => {
   it('restores the open tabs, the active file and the panel toggles from the server', () => {
     renderEditor();
-    const tabs = screen.getAllByRole('tab');
+    const tabs = openTabs().getAllByRole('tab');
     expect(tabs.map((t) => t.textContent)).toEqual(['format-bytes.ts', 'README.md']);
-    expect(screen.getByRole('tab', { name: 'README.md' })).toHaveAttribute('aria-selected', 'true');
+    expect(openTabs().getByRole('tab', { name: 'README.md' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
     expect(screen.getByLabelText('Code of README.md')).toHaveValue('# Format bytes');
     expect(screen.getByRole('button', { name: 'Preview' })).toHaveAttribute(
       'aria-pressed',
@@ -97,13 +119,13 @@ describe('WorkspaceEditor', () => {
     expect(screen.getAllByText('(unsaved)').length).toBeGreaterThan(0);
   });
 
-  it('handles Ctrl+S and Ctrl+P and leaves Ctrl+Enter to Run (Phase 4)', async () => {
+  it('handles Ctrl+S and Ctrl+P, and Ctrl+Enter runs instead of saving', async () => {
     const { onSave } = renderEditor();
     const code = screen.getByLabelText('Code of README.md');
     await typeInto(code, 'x');
     await userEvent.keyboard('{Control>}{Enter}{/Control}');
     expect(onSave).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: /Run/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Run/ })).toBeEnabled();
 
     await userEvent.keyboard('{Control>}s{/Control}');
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
@@ -120,7 +142,7 @@ describe('WorkspaceEditor', () => {
     renderEditor();
     await userEvent.click(screen.getByRole('button', { name: 'Format (Ctrl+Shift+F)' }));
     expect(surfaceCommands.format).toHaveBeenCalled();
-    expect(screen.getByText('Problems (1)')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Problems (1)' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Type error here/ }));
     expect(surfaceCommands.reveal).toHaveBeenCalledWith('src/format-bytes.ts', 3, 7);
   });
