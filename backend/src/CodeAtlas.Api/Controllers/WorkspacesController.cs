@@ -1,5 +1,6 @@
 using CodeAtlas.Application.Common.Responses;
 using CodeAtlas.Application.Features.Assets;
+using CodeAtlas.Application.Features.Versions;
 using CodeAtlas.Application.Features.Workspaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -55,6 +56,11 @@ public sealed class WorkspacesController(WorkspaceService service) : ApiControll
     [HttpPut("workspaces/{uid:guid}/template")]
     public async Task<ActionResult<ApiResponse<WorkspaceDto>>> SetTemplate(Guid uid, WorkspaceTemplateInput body, CancellationToken cancellationToken) =>
         Envelope(await service.SetTemplateAsync(uid, body, cancellationToken));
+
+    /// <summary>Saves the workspace's saved files as the asset's next version (D-38).</summary>
+    [HttpPost("workspaces/{uid:guid}/versions")]
+    public async Task<ActionResult<ApiResponse<VersionDetailDto>>> CreateVersion(Guid uid, WorkspaceVersionInput body, CancellationToken cancellationToken) =>
+        Created(await service.CreateVersionAsync(uid, body, cancellationToken));
 
     [HttpPost("workspaces/{uid:guid}/reset")]
     public async Task<ActionResult<ApiResponse<WorkspaceDto>>> Reset(Guid uid, CancellationToken cancellationToken) =>
