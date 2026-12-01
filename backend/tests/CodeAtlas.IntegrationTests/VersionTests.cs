@@ -27,7 +27,7 @@ public sealed class VersionTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         bump,
         baseVersion,
-        changeDescription = description,
+        changeDescription = description ?? "Change",
         files = new[] { new { path = "src/format-bytes.ts", content }, new { path = "src/format-bytes.test.ts", content = "// test" } },
         docs = new[] { new { section = "overview", markdown = "# Format bytes\n\nTurns 1024 into **1 KB**." }, new { section = "api", markdown = "`formatBytes(n: number): string`" } },
         examples = new[] { new { title = "Kilobytes", sampleCode = "formatBytes(1024)", inputJson = "[1024]", expectedOutputJson = "\"1 KB\"" } },
@@ -104,7 +104,7 @@ public sealed class VersionTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var owner = await factory.CreateOwnerClientAsync();
         var asset = await CreateAssetAsync(owner);
-        var response = await SaveAsync(owner, asset, new { bump = "patch", baseVersion = "1.0.0", files = new[] { new { path, content = "x" } } });
+        var response = await SaveAsync(owner, asset, new { bump = "patch", baseVersion = "1.0.0", changeDescription = "Unsafe path", files = new[] { new { path, content = "x" } } });
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("VALIDATION_ERROR", (await response.ReadEnvelopeAsync()).ErrorType());
     }

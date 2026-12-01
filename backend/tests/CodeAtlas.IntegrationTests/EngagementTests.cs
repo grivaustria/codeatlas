@@ -93,6 +93,7 @@ public sealed class EngagementTests(ApiFactory factory) : IClassFixture<ApiFacto
         var save = await owner.PostAsJsonAsync($"/api/assets/{Uid(byDocs)}/versions", new
         {
             bump = "patch",
+            changeDescription = "Add docs",
             baseVersion = "1.0.0",
             docs = new[] { new { section = "usage", markdown = "Works well with the " + word.ToUpperInvariant() + " theme." } },
         }, Ct);

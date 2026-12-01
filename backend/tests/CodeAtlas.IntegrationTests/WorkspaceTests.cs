@@ -29,7 +29,7 @@ public sealed class WorkspaceTests(ApiFactory factory) : IClassFixture<ApiFactor
         var asset = await DataAsync(created);
         var version = await owner.PostAsJsonAsync(
             $"/api/assets/{Uid(asset)}/versions",
-            new { bump = "patch", baseVersion = "1.0.0", files = new[] { new { path = "src/one.ts", content } } },
+            new { bump = "patch", baseVersion = "1.0.0", changeDescription = "First file", files = new[] { new { path = "src/one.ts", content } } },
             Ct);
         Assert.Equal(HttpStatusCode.Created, version.StatusCode);
         return asset;
@@ -199,7 +199,7 @@ public sealed class WorkspaceTests(ApiFactory factory) : IClassFixture<ApiFactor
         await SaveAsync(owner, workspace, workspace.GetProperty("revision").GetInt32(), [new { path = "draft.ts", content = "draft" }], ["keep"]);
         var newer = await owner.PostAsJsonAsync(
             $"/api/assets/{Uid(asset)}/versions",
-            new { bump = "minor", baseVersion = "1.0.1", files = new[] { new { path = "src/one.ts", content = "export const one = 3;" } } },
+            new { bump = "minor", baseVersion = "1.0.1", changeDescription = "Newer", files = new[] { new { path = "src/one.ts", content = "export const one = 3;" } } },
             Ct);
         Assert.Equal(HttpStatusCode.Created, newer.StatusCode);
 

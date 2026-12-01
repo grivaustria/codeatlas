@@ -22,7 +22,9 @@ public sealed class VersionService(IAppDbContext db, IRequestContext request)
         var asset = await VisibleAssetAsync(assetUid, cancellationToken);
         var rows = db.AssetVersions.AsNoTracking().Where(v => v.AssetId == asset.AssetId)
             .OrderByDescending(v => v.Major).ThenByDescending(v => v.Minor).ThenByDescending(v => v.Patch)
-            .Select(v => new VersionSummaryDto(v.Version, v.ChangeDescription, v.CreatedAt, v.Files.Count, v.AssetVersionId == asset.CurrentVersionId));
+            .Select(v => new VersionSummaryDto(
+                v.Version, v.ChangeDescription, v.CreatedAt, v.Files.Count, v.AssetVersionId == asset.CurrentVersionId,
+                v.RestoredFromVersion == null ? null : v.RestoredFromVersion.Version));
         var page = await rows.ToPagedAsync(query.EffectivePage, query.EffectivePageSize, cancellationToken);
         return new ListResult<VersionSummaryDto>(page, "-version", Filters.Of());
     }
@@ -34,6 +36,7 @@ public sealed class VersionService(IAppDbContext db, IRequestContext request)
         var rows = db.AssetVersions.AsNoTracking()
             .Include(v => v.Files).Include(v => v.Documentation).Include(v => v.Examples)
             .Include(v => v.Dependencies).ThenInclude(d => d.DependsOnAsset).Include(v => v.Properties)
+            .Include(v => v.RestoredFromVersion)
             .Where(v => v.AssetId == asset.AssetId);
         rows = string.Equals(version, Current, StringComparison.OrdinalIgnoreCase)
             ? rows.Where(v => v.AssetVersionId == asset.CurrentVersionId)
@@ -45,15 +48,74 @@ public sealed class VersionService(IAppDbContext db, IRequestContext request)
     /// <summary>Saves a new version from a full snapshot and makes it current.</summary>
     public async Task<VersionDetailDto> CreateAsync(Guid assetUid, VersionInput input, CancellationToken cancellationToken)
     {
+        var description = RequiredDescription(input.ChangeDescription);
         var snapshot = VersionSnapshot.From(input);
-        var asset = await db.Assets.Include(a => a.CurrentVersion).SingleOrDefaultAsync(a => a.Uid == assetUid, cancellationToken)
-            ?? throw ApiException.NotFound("Asset");
+        var asset = await TrackedAssetAsync(assetUid, cancellationToken);
         var current = asset.CurrentVersion?.Version;
         if (!string.Equals(input.BaseVersion?.Trim() ?? string.Empty, current ?? string.Empty, StringComparison.Ordinal))
         {
             throw ApiException.Conflict("This asset was saved as version " + (current ?? "(none)") + " after you opened it. Reload and apply your changes again.");
         }
 
+        var version = await AddNextVersionAsync(asset, input.Bump, description, snapshot, null, cancellationToken);
+        await SaveNewVersionAsync(version, cancellationToken);
+        return await GetAsync(assetUid, version.Version, cancellationToken);
+    }
+
+    /// <summary>Copies <paramref name="version"/>'s full snapshot into a new current version (D-41).</summary>
+    public async Task<VersionDetailDto> RestoreAsync(Guid assetUid, string version, RestoreInput input, CancellationToken cancellationToken)
+    {
+        var description = RequiredDescription(input.ChangeDescription);
+        var asset = await TrackedAssetAsync(assetUid, cancellationToken);
+        var sourceId = await db.AssetVersions.Where(v => v.AssetId == asset.AssetId && v.Version == version)
+            .Select(v => (int?)v.AssetVersionId).SingleOrDefaultAsync(cancellationToken) ?? throw ApiException.NotFound("Version");
+        var source = await LoadAsync(sourceId, cancellationToken);
+        var created = await AddNextVersionAsync(asset, input.Bump, description, VersionSnapshot.From(source), sourceId, cancellationToken);
+        await SaveNewVersionAsync(created, cancellationToken);
+        return await GetAsync(assetUid, created.Version, cancellationToken);
+    }
+
+    /// <summary>Compares two versions as text (D-42); same visibility as reading them.</summary>
+    public async Task<IReadOnlyList<VersionDiffEntryDto>> CompareAsync(Guid assetUid, CompareQuery query, CancellationToken cancellationToken)
+    {
+        var asset = await VisibleAssetAsync(assetUid, cancellationToken);
+        if (string.Equals(query.From, query.To, StringComparison.OrdinalIgnoreCase))
+        {
+            throw ApiException.Validation("To: choose a different version than From.");
+        }
+
+        var from = await LoadByNameAsync(asset, query.From, cancellationToken);
+        var to = await LoadByNameAsync(asset, query.To, cancellationToken);
+        if (from.AssetVersionId == to.AssetVersionId)
+        {
+            throw ApiException.Validation("To: choose a different version than From.");
+        }
+
+        return VersionDiff.Build(VersionSnapshot.From(from), VersionSnapshot.From(to));
+    }
+
+    /// <summary>The trimmed description; every owner-created version needs one (D-40).</summary>
+    public static string RequiredDescription(string? value)
+    {
+        var description = (value ?? string.Empty).Trim();
+        return description.Length is > 0 and <= 1000
+            ? description
+            : throw ApiException.Validation("ChangeDescription: describe what changed (at most 1000 characters).");
+    }
+
+    /// <summary>The asset with its current version, tracked for a new version.</summary>
+    public async Task<Asset> TrackedAssetAsync(Guid assetUid, CancellationToken cancellationToken) =>
+        await db.Assets.Include(a => a.CurrentVersion).SingleOrDefaultAsync(a => a.Uid == assetUid, cancellationToken)
+            ?? throw ApiException.NotFound("Asset");
+
+    /// <summary>
+    /// Adds the next version of <paramref name="asset"/> (unsaved) and makes it current. Shared by saves, workspace
+    /// versions and restore so the semver, dependency and "nothing changed" rules live in one place.
+    /// </summary>
+    public async Task<AssetVersion> AddNextVersionAsync(
+        Asset asset, string bump, string description, VersionSnapshot snapshot, int? restoredFromId, CancellationToken cancellationToken)
+    {
+        var current = asset.CurrentVersion?.Version;
         var assetIds = await ResolveDependencyAssetsAsync(asset, snapshot, cancellationToken);
         if (asset.CurrentVersionId is { } currentId)
         {
@@ -64,10 +126,17 @@ public sealed class VersionService(IAppDbContext db, IRequestContext request)
             }
         }
 
-        var next = current is null ? SemanticVersion.Initial : SemanticVersion.Parse(current).Bump(input.Bump);
-        var version = NewVersion(asset, next, input.ChangeDescription, snapshot, assetIds);
+        var next = current is null ? SemanticVersion.Initial : SemanticVersion.Parse(current).Bump(bump);
+        var version = NewVersion(asset, next, description, snapshot, assetIds);
+        version.RestoredFromVersionId = restoredFromId;
         db.AssetVersions.Add(version);
         asset.CurrentVersion = version;
+        return version;
+    }
+
+    /// <summary>Saves pending changes that include a new version; a parallel save of the same number is a 409.</summary>
+    public async Task SaveNewVersionAsync(AssetVersion version, CancellationToken cancellationToken)
+    {
         try
         {
             await db.SaveChangesAsync(cancellationToken);
@@ -75,10 +144,8 @@ public sealed class VersionService(IAppDbContext db, IRequestContext request)
         catch (DbUpdateException)
         {
             // Unique (AssetId, Version): another save won the race.
-            throw ApiException.Conflict("Version " + next + " was just created by another save. Reload and try again.");
+            throw ApiException.Conflict("Version " + version.Version + " was just created by another save. Reload and try again.");
         }
-
-        return await GetAsync(assetUid, next.ToString(), cancellationToken);
     }
 
     /// <summary>A new, unsaved version entity with its children. Used by saves, registration and the content seeder.</summary>
@@ -135,7 +202,17 @@ public sealed class VersionService(IAppDbContext db, IRequestContext request)
             : throw ApiException.Validation("Dependencies: one or more assets do not exist or are archived.");
     }
 
-    private async Task<AssetVersion> LoadAsync(int versionId, CancellationToken cancellationToken) =>
+    private async Task<AssetVersion> LoadByNameAsync(Asset asset, string version, CancellationToken cancellationToken)
+    {
+        var id = string.Equals(version, Current, StringComparison.OrdinalIgnoreCase)
+            ? asset.CurrentVersionId
+            : await db.AssetVersions.Where(v => v.AssetId == asset.AssetId && v.Version == version)
+                .Select(v => (int?)v.AssetVersionId).SingleOrDefaultAsync(cancellationToken);
+        return id is { } found ? await LoadAsync(found, cancellationToken) : throw ApiException.NotFound("Version " + version);
+    }
+
+    /// <summary>A version with every child loaded, untracked.</summary>
+    public async Task<AssetVersion> LoadAsync(int versionId, CancellationToken cancellationToken) =>
         await db.AssetVersions.AsNoTracking()
             .Include(v => v.Files).Include(v => v.Documentation).Include(v => v.Examples)
             .Include(v => v.Dependencies).ThenInclude(d => d.DependsOnAsset).Include(v => v.Properties)
@@ -157,6 +234,7 @@ public sealed class VersionService(IAppDbContext db, IRequestContext request)
             v.ChangeDescription,
             v.CreatedAt,
             isCurrent,
+            v.RestoredFromVersion?.Version,
             v.Files.OrderBy(f => f.Path, StringComparer.Ordinal)
                 .Select(f => new VersionFileDto(f.Path, f.Language, f.Content, f.SizeBytes, f.Sha256)).ToList(),
             v.Documentation.OrderBy(d => VersionSnapshot.SectionOrder(d.Section)).Select(d => new VersionDocDto(d.Section, d.Markdown)).ToList(),

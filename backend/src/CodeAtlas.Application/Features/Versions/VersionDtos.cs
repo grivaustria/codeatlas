@@ -3,7 +3,8 @@ using System.Text.Json;
 
 namespace CodeAtlas.Application.Features.Versions;
 
-public sealed record VersionSummaryDto(string Version, string ChangeDescription, DateTime CreatedAt, int FileCount, bool IsCurrent);
+public sealed record VersionSummaryDto(
+    string Version, string ChangeDescription, DateTime CreatedAt, int FileCount, bool IsCurrent, string? RestoredFrom);
 
 public sealed record VersionFileDto(string Path, string Language, string Content, int SizeBytes, string Sha256);
 
@@ -23,6 +24,7 @@ public sealed record VersionDetailDto(
     string ChangeDescription,
     DateTime CreatedAt,
     bool IsCurrent,
+    string? RestoredFrom,
     IReadOnlyList<VersionFileDto> Files,
     IReadOnlyList<VersionDocDto> Docs,
     IReadOnlyList<VersionExampleDto> Examples,
@@ -57,6 +59,21 @@ public sealed record VersionPropertyInput(
     JsonElement? Schema,
     JsonElement? DefaultValue,
     bool IsRequired);
+
+/// <summary>Restores a version as a new one (D-41); the description is required (D-40).</summary>
+public sealed record RestoreInput(
+    [Required, RegularExpression("^(patch|minor|major)$", ErrorMessage = "Use patch, minor or major.")] string Bump,
+    [MaxLength(1000)] string? ChangeDescription);
+
+/// <summary>Two versions to compare (D-42): semantic versions or <c>current</c>.</summary>
+public sealed class CompareQuery
+{
+    [Required, MaxLength(32)]
+    public string From { get; set; } = string.Empty;
+
+    [Required, MaxLength(32)]
+    public string To { get; set; } = string.Empty;
+}
 
 /// <summary>
 /// A full snapshot of the asset's content (D-13). <see cref="BaseVersion"/> is the version the edit started
