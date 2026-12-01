@@ -14,3 +14,6 @@ dist/
 coverage/
 *.local
 *.tsbuildinfo
+
+# --- IDE state (Visual Studio) ---
+.vs/
