@@ -19,6 +19,7 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 - Version management (Phase 6): Create version from the editor (Ctrl+Shift+S; saves the drafts, then bump and a required description); version detail pages; restore an old version as a new one ("restored from" in the history); compare any two versions (files, documentation, properties) in a side-by-side or inline diff.
 - Import (Phase 7a): upload a project ZIP, a CodeAtlas export, a `codeatlas.json` or loose source files; the server checks them (hostile ZIPs rejected) and shows what it would create; adjust each candidate, then confirm to register them at 1.0.0 in one step. Sidebar item and dashboard quick action.
 - Export (Phase 7a): Download ZIP and Docs ZIP for any version (visitors for Public assets), Download the project as a ZIP from the editor, and Export this page on library lists; exports re-import losslessly.
+- Server-side runs (Phase 7b): Run (Ctrl+Enter) in the editor sends C#, Python and SQL projects to an execution worker that runs the saved files in a throw-away container with no network and strict time, memory, CPU and process limits; the Run tab shows status, output and errors, with Cancel. SQL runs on a fresh SQLite database.
 
 ### Changed
 - Every new version needs a change description (Edit content, editor, restore).
