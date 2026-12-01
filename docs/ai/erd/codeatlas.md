@@ -108,7 +108,7 @@ Design intent for the whole schema (all phases). The server code wins where they
 | | Name | | varchar(120) | |
 | | Kind | | varchar(16) | scratch, asset (only asset until Phase 5) |
 | | AssetId / BaseVersionId | FK | int | nullable; AssetId cascade, BaseVersionId no action; the version the drafts were copied from |
-| | Template | | varchar(32) | react-ts, vanilla, node, … (nullable; chosen in Phase 4) |
+| | Template | | varchar(32) | react-ts, vanilla-ts, static (D-26); nullable = inferred from the files; set by `PUT /workspaces/{uid}/template` |
 | | SettingsJson | | jsonb | editor settings (D-22); text on SQLite; written without audit with the session (D-21) |
 | | Revision | | int | default 0; concurrency token, bumped on each draft save; stale save = 409 (D-20) |
 | WorkspaceFile | WorkspaceFileId | PK | int | UQ (EditorWorkspaceId, Path); cascade; hard-deleted when removed from the drafts |
@@ -129,6 +129,15 @@ Design intent for the whole schema (all phases). The server code wins where they
 | | ExitCode, DurationMs | | int | |
 | | Stdout / Stderr | | text | truncated to 1 MB |
 | | TestsJson | | jsonb | test results |
+
+## Preview (Phase 4)
+
+| Table | Column | Key | Type | Note |
+|---|---|---|---|---|
+| PreviewDependency | PreviewDependencyId | PK | int | Phase 4 (built, D-28); UQ (Template, PackageName) among active rows; seeded defaults |
+| | Template | | varchar(16) | react-ts, vanilla-ts (static previews have no packages) |
+| | PackageName | | varchar(214) | npm name rules (`PackageRules`) |
+| | VersionRange | | varchar(64) | e.g. `^2.1.0` |
 
 ## Links
 

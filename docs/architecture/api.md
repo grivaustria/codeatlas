@@ -68,6 +68,17 @@ Owner only (sign-in required): drafts are never public. Saving a workspace never
 
 **Limits per workspace:** the version file limits (50 files, 256 KB each, same path rules), 100 empty folders, 30 open tabs. `currentVersion` newer than `baseVersion` means a version was saved after the drafts were copied; the editor offers Reset.
 
+## Phase 4
+
+| Method | Path | Auth | Body / query | Returns |
+|---|---|---|---|---|
+| GET | `/preview-dependencies` | anon (active entries: public previews need them) / owner (also archived) | `template?` (`react-ts`, `vanilla-ts`) | `PreviewDependency[]` `{ uid, template, packageName, versionRange, isActive }`, by template then name |
+| POST / PUT | `/preview-dependencies`, `/preview-dependencies/{uid}` | owner | `{ template, packageName, versionRange }` | 201 / 200 `PreviewDependency`; 400 `VALIDATION_ERROR` (template, npm name, range); 409 `CONFLICT` when the package is already active on that template |
+| POST | `/preview-dependencies/{uid}/archive` · `/restore` | owner | | `PreviewDependency`; archived entries are never given to previews |
+| PUT | `/workspaces/{uid}/template` | owner | `{ template: react-ts / vanilla-ts / static / null }` | `Workspace` (now with `template`); null = inferred from the files; Reset keeps it |
+
+Previews themselves call no API: the browser hands the files to the bundler's frame (D-25, D-30).
+
 ## Later phases (planned contract)
 
 | Phase | Endpoints |
