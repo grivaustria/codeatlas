@@ -1,5 +1,6 @@
 export const DETAIL_TABS = [
   { id: 'overview', label: 'Overview' },
+  { id: 'preview', label: 'Preview' },
   { id: 'source', label: 'Source' },
   { id: 'docs', label: 'Documentation' },
   { id: 'examples', label: 'Examples' },
