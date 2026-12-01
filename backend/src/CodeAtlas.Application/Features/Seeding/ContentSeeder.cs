@@ -31,19 +31,28 @@ public sealed class ContentSeeder(IAppDbContext db, ISeedContentSource source, A
         }
 
         var taken = (await db.Assets.Select(a => a.Slug).ToListAsync(cancellationToken)).ToHashSet(StringComparer.Ordinal);
+        var pending = seeds.Where(s => !taken.Contains(s.Slug)).OrderBy(s => s.Slug, StringComparer.Ordinal).ToList();
 
-        // Assets without asset dependencies first, so dependencies on other seeds resolve.
+        // Dependency order, any depth: each pass imports the seeds whose asset dependencies already exist.
         var created = 0;
-        foreach (var seed in seeds.OrderBy(s => s.AssetDependencies.Count).ThenBy(s => s.Slug, StringComparer.Ordinal))
+        while (pending.Count > 0)
         {
-            if (taken.Contains(seed.Slug))
+            var ready = pending.Where(s => s.AssetDependencies.All(d => taken.Contains(d.Slug))).ToList();
+            if (ready.Count == 0)
             {
-                continue;
+                var stuck = pending[0];
+                var missing = stuck.AssetDependencies.First(d => !taken.Contains(d.Slug)).Slug;
+                throw new InvalidOperationException("Seed asset '" + stuck.Slug + "': depends on unknown asset '" + missing
+                    + "' (missing, or part of a dependency cycle).");
             }
 
-            await ImportOneAsync(seed, cancellationToken);
-            taken.Add(seed.Slug);
-            created++;
+            foreach (var seed in ready)
+            {
+                await ImportOneAsync(seed, cancellationToken);
+                taken.Add(seed.Slug);
+                pending.Remove(seed);
+                created++;
+            }
         }
 
         return created;
