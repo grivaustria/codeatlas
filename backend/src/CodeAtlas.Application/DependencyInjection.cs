@@ -8,6 +8,7 @@ using CodeAtlas.Application.Features.Search;
 using CodeAtlas.Application.Features.Seeding;
 using CodeAtlas.Application.Features.Tags;
 using CodeAtlas.Application.Features.Technologies;
+using CodeAtlas.Application.Features.Preview;
 using CodeAtlas.Application.Features.Versions;
 using CodeAtlas.Application.Features.Workspaces;
 using CodeAtlas.Domain.Users;
@@ -40,8 +41,10 @@ public static class DependencyInjection
         services.AddScoped<SearchService>();
         services.AddScoped<DashboardService>();
         services.AddScoped<WorkspaceService>();
+        services.AddScoped<PreviewDependencyService>();
         services.AddScoped<IDataSeeder, AssetTypeSeeder>();
         services.AddScoped<IDataSeeder, TechnologySeeder>();
+        services.AddScoped<IDataSeeder, PreviewDependencySeeder>();
         services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.Section));
         services.AddScoped<ContentSeeder>();
         services.AddScoped<IDataSeeder>(sp => sp.GetRequiredService<ContentSeeder>());

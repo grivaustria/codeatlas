@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using CodeAtlas.Application.Common.Files;
 using CodeAtlas.Application.Common.Responses;
+using CodeAtlas.Application.Common.Text;
 using CodeAtlas.Domain.Assets;
 
 namespace CodeAtlas.Application.Features.Versions;
@@ -220,7 +221,7 @@ public sealed partial record VersionSnapshot(
             }
 
             var name = (input.PackageName ?? string.Empty).Trim();
-            var nameOk = kind == DependencyKind.Npm ? NpmName().IsMatch(name) : kind == DependencyKind.NuGet && NuGetName().IsMatch(name);
+            var nameOk = kind == DependencyKind.Npm ? PackageRules.IsNpmName(name) : kind == DependencyKind.NuGet && PackageRules.IsNuGetName(name);
             if (!DependencyKind.All.Contains(kind))
             {
                 errors.Add(field + ".Kind: use npm, nuget or asset.");
@@ -234,7 +235,7 @@ public sealed partial record VersionSnapshot(
             }
 
             var range = string.IsNullOrWhiteSpace(input.VersionRange) ? null : input.VersionRange.Trim();
-            if (range is not null && !VersionRange().IsMatch(range))
+            if (range is not null && !PackageRules.IsVersionRange(range))
             {
                 errors.Add(field + ".VersionRange: use a version range such as ^1.2.0 (at most 64 characters).");
             }
@@ -294,14 +295,4 @@ public sealed partial record VersionSnapshot(
 
     [GeneratedRegex("^[a-z0-9+#.-]{1,32}$")]
     private static partial Regex LanguageId();
-
-    // npm's rules: lower case, optional scope, at most 214 characters.
-    [GeneratedRegex(@"^(?=.{1,214}$)(@[a-z0-9-~][a-z0-9-._~]*/)?[a-z0-9-~][a-z0-9-._~]*$")]
-    private static partial Regex NpmName();
-
-    [GeneratedRegex(@"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$")]
-    private static partial Regex NuGetName();
-
-    [GeneratedRegex(@"^[0-9A-Za-z.^~<>=*|\-+ \[\](),]{1,64}$")]
-    private static partial Regex VersionRange();
 }
