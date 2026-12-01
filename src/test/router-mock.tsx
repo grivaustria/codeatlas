@@ -8,8 +8,17 @@ import { vi } from 'vitest';
 export const navigateSpy = vi.fn();
 
 export const routerMock = {
-  Link: ({ children, to, ...rest }: { children: ReactNode; to: string; className?: string }) => (
-    <a href={to} className={rest.className}>
+  Link: ({
+    children,
+    to,
+    ...rest
+  }: {
+    children: ReactNode;
+    to: string;
+    className?: string;
+    'aria-label'?: string;
+  }) => (
+    <a href={to} className={rest.className} aria-label={rest['aria-label']}>
       {children}
     </a>
   ),

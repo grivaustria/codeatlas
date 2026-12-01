@@ -2,22 +2,44 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { assetKeys } from '../assets/assets.keys';
 import { dashboardKeys } from '../dashboard/dashboard.keys';
 import { searchKeys } from '../search/search.keys';
-import { createVersion } from './versions.api';
+import { createVersion, restoreVersion } from './versions.api';
 import { versionKeys } from './versions.keys';
-import type { VersionInput } from './versions.types';
+import type { RestoreInput, VersionInput } from './versions.types';
 
 /** Saves a snapshot as a new version (D-13). */
 export function useCreateVersion() {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidateAfterVersion();
   return useMutation({
     mutationFn: ({ assetUid, input }: { assetUid: string; input: VersionInput }) =>
       createVersion(assetUid, input),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: versionKeys.all });
-      // currentVersion, updatedAt and docs search change with it.
-      queryClient.invalidateQueries({ queryKey: assetKeys.all });
-      queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
-      queryClient.invalidateQueries({ queryKey: searchKeys.all });
-    },
+    onSuccess: invalidate,
   });
+}
+
+/** Restores a version as a new current one (D-41). */
+export function useRestoreVersion() {
+  const invalidate = useInvalidateAfterVersion();
+  return useMutation({
+    mutationFn: ({
+      assetUid,
+      version,
+      input,
+    }: {
+      assetUid: string;
+      version: string;
+      input: RestoreInput;
+    }) => restoreVersion(assetUid, version, input),
+    onSuccess: invalidate,
+  });
+}
+
+/** A new version changes histories, currentVersion, updatedAt and docs search. */
+function useInvalidateAfterVersion() {
+  const queryClient = useQueryClient();
+  return () => {
+    queryClient.invalidateQueries({ queryKey: versionKeys.all });
+    queryClient.invalidateQueries({ queryKey: assetKeys.all });
+    queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
+    queryClient.invalidateQueries({ queryKey: searchKeys.all });
+  };
 }
