@@ -5,6 +5,7 @@ using CodeAtlas.Application.Features.AssetTypes;
 using CodeAtlas.Application.Features.Auth;
 using CodeAtlas.Application.Features.Categories;
 using CodeAtlas.Application.Features.Dashboard;
+using CodeAtlas.Application.Features.Execution;
 using CodeAtlas.Application.Features.Search;
 using CodeAtlas.Application.Features.Seeding;
 using CodeAtlas.Application.Features.Tags;
@@ -45,6 +46,8 @@ public static class DependencyInjection
         services.AddScoped<PreviewDependencyService>();
         services.AddScoped<ImportService>();
         services.AddScoped<ExportService>();
+        services.AddScoped<ExecutionService>();
+        services.AddScoped<JobDispatcher>();
         services.AddScoped<IDataSeeder, AssetTypeSeeder>();
         services.AddScoped<IDataSeeder, TechnologySeeder>();
         services.AddScoped<IDataSeeder, PreviewDependencySeeder>();
