@@ -26,7 +26,7 @@ The brief suggested `src/features/<feature>/`. CodeAtlas keeps the harness layou
 | `asset-types`, `technologies`, `categories` | `settings/asset-types`, `settings/technologies`, `categories` | 1 |
 | `tags`, `versions`, `search` (and `assets` extended: tags, favorite, view) | `tags`, `documentation`, `assets/detail` (tabs), `assets/content` (editor + save-version dialog), Ctrl+K | 2 (compare/restore UI: 6) |
 | `workspaces` (open, save drafts, session, reset) | `assets/workspace` (route `/assets/$slug/workspace`, opened from asset detail); Scratch reuses the editor in Phase 5 | 3 |
-| `preview` (no API: Sandpack/iframe) | editor right panel, asset preview tab | 4–5 |
+| `preview` (allow-list API; previews themselves call no API) | `components/preview/` (builder, bundler guard, lazy Sandpack frame, panel) in the editor's right panel and the asset Preview tab; Settings → Preview packages | 4–5 |
 | `scratch` | `scratch` | 5 |
 | `execution` | editor bottom panel | 7 |
 
@@ -40,7 +40,9 @@ The brief suggested `src/features/<feature>/`. CodeAtlas keeps the harness layou
 
 One `<WorkspaceEditor>` used by every asset type, the asset detail page and Scratch: file tree, Monaco with one model per file (`file:///workspace/<path>` URIs so TS module resolution works), tabs, toolbar, resizable panels. The asset-type differences are data (template, preview kind, property schema), not separate editors. Monaco and Sandpack are lazy-loaded chunks used only on editor/preview routes (NFR-PERF-02).
 
-Built in Phase 3 (`src/components/workspace-editor/`): `@monaco-editor/react` on the local `monaco-editor` bundle with Vite `?worker` workers and React types fed to the TS worker (D-18); panels from `react-resizable-panels` via `components/ui/resizable.tsx`, layout as `{ panelId: percent }` (D-19); the code surface is a `surface` prop (default: the lazy Monaco pane), so tests run the real shell with a plain textarea surface. Ctrl+S, Ctrl+Shift+F and Ctrl+P work in the whole editor (Monaco forwards them); Ctrl+Enter is reserved for Run (Phase 4). While Monaco has focus its own chords (Ctrl+K …) win over the app's Ctrl+K palette.
+Built in Phase 3 (`src/components/workspace-editor/`): `@monaco-editor/react` on the local `monaco-editor` bundle with Vite `?worker` workers and React types fed to the TS worker (D-18); panels from `react-resizable-panels` via `components/ui/resizable.tsx`, layout as `{ panelId: percent }` (D-19); the code surface is a `surface` prop (default: the lazy Monaco pane), so tests run the real shell with a plain textarea surface. Ctrl+S, Ctrl+Shift+F and Ctrl+P work in the whole editor (Monaco forwards them); Ctrl+Enter runs the preview. While Monaco has focus its own chords (Ctrl+K …) win over the app's Ctrl+K palette.
+
+Built in Phase 4 (`src/components/preview/`): `buildPreview` turns files into a Sandpack setup (template inference, entry convention with a generated React entry, dependencies = imports on the allow-list, blocked packages reported; D-26…D-28); `resolveBundler` refuses a same-origin bundler (D-25); `SandpackFrame` (lazy chunk) reports console, status and errors; `PreviewPanel` handles the states and takes the frame as a prop, so tests run the real panel with a plain frame. A Vite plugin adds the production CSP meta (`src/utils/csp.ts`, D-29).
 
 ## 5. Theming and layout
 
