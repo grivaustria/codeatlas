@@ -105,4 +105,28 @@ describe('Export buttons', () => {
     expect(await screen.findByRole('link', { name: /useToggle/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Export the assets/ })).toBeNull();
   });
+  it('downloads a TypeScript helper as an npm package', async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<AssetDetailPage slug="format-bytes" previewFrame={PlainFrame} />);
+    await user.click(await screen.findByRole('button', { name: 'Download as an npm package' }));
+    await waitFor(() =>
+      expect(download).toHaveBeenCalledWith(
+        '/api/assets/a1/versions/current/npm-package',
+        'codeatlas-format-bytes-current.tgz',
+        { auth: true }
+      )
+    );
+  });
+
+  it('offers no npm package for a snippet', async () => {
+    request.mockImplementation(async (path: string) => {
+      if (path.endsWith('/view')) return result(5);
+      if (path.endsWith('/versions/current')) return result(versionFixture());
+      if (path === '/api/preview-dependencies') return result([]);
+      return result(assetFixture({ type: { code: 'snippet', name: 'Snippet' } }));
+    });
+    renderWithQuery(<AssetDetailPage slug="format-bytes" previewFrame={PlainFrame} />);
+    expect(await screen.findByRole('button', { name: 'Download ZIP' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Download as an npm package' })).toBeNull();
+  });
 });
