@@ -1,3 +1,4 @@
+import type { AssetInput } from '../assets/assets.types';
 /** Panel sizes in percent per panel id, as react-resizable-panels reports them (D-19). */
 export type PanelLayout = Record<string, number>;
 
@@ -52,6 +53,25 @@ export type Workspace = {
   settings: Partial<EditorSettings> | null;
   session: WorkspaceSession | null;
 };
+
+/** A scratch project in the Scratch Workspace list (D-35). */
+export type ScratchSummary = {
+  uid: string;
+  name: string;
+  template: Workspace['template'];
+  fileCount: number;
+  updatedAt: string;
+  isActive: boolean;
+};
+
+export type ScratchCreateInput = {
+  name: string;
+  template: Workspace['template'];
+  files: { path: string; content: string }[];
+};
+
+/** Promote a scratch project (D-36): the saved revision and the new asset's fields. */
+export type PromoteInput = { revision: number; asset: AssetInput };
 
 /** The whole draft set (D-20); `revision` is the one the editor loaded (stale = 409). */
 export type WorkspaceSaveInput = {

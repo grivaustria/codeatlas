@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { openAssetWorkspace } from './workspaces.api';
+import { getWorkspace, listScratch, openAssetWorkspace } from './workspaces.api';
 import { workspaceKeys } from './workspaces.keys';
 
 /**
@@ -15,5 +15,25 @@ export function useAssetWorkspace(assetUid: string | undefined) {
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
+  });
+}
+
+/** A scratch project with its drafts; same caching rules as an asset workspace. */
+export function useWorkspace(uid: string, enabled = true) {
+  return useQuery({
+    queryKey: workspaceKeys.item(uid),
+    queryFn: ({ signal }) => getWorkspace(uid, signal),
+    enabled,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+}
+
+/** The Scratch Workspace list (D-35). */
+export function useScratchList(archived: boolean) {
+  return useQuery({
+    queryKey: workspaceKeys.scratch(archived),
+    queryFn: ({ signal }) => listScratch(archived, signal),
   });
 }
