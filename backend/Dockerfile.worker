@@ -1,0 +1,28 @@
+# CodeAtlas execution worker (D-47, D-48). Build from the backend folder: docker build -f Dockerfile.worker -t codeatlas-worker .
+# It starts one sibling container per job through the host's Docker engine, so it needs the engine socket
+# (-v /var/run/docker.sock:/var/run/docker.sock). That socket is root-equivalent on the host: run the worker on
+# a host (or VM) that holds nothing but the worker and its job containers, never next to the API or the database.
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
+COPY src/CodeAtlas.Domain/CodeAtlas.Domain.csproj src/CodeAtlas.Domain/
+COPY src/CodeAtlas.Application/CodeAtlas.Application.csproj src/CodeAtlas.Application/
+COPY src/CodeAtlas.Infrastructure/CodeAtlas.Infrastructure.csproj src/CodeAtlas.Infrastructure/
+COPY src/CodeAtlas.Worker/CodeAtlas.Worker.csproj src/CodeAtlas.Worker/
+RUN dotnet restore src/CodeAtlas.Worker/CodeAtlas.Worker.csproj
+
+COPY src/ src/
+RUN dotnet publish src/CodeAtlas.Worker/CodeAtlas.Worker.csproj -c Release -o /app --no-restore -p:UseAppHost=false
+
+# Only the docker CLI is needed (the engine is the host's).
+FROM docker:27-cli AS docker-cli
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+ENV DOTNET_ENVIRONMENT=Production \
+    DOTNET_EnableDiagnostics=0
+COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=build /app .
+ENTRYPOINT ["dotnet", "CodeAtlas.Worker.dll"]
