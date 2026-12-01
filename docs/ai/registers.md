@@ -32,6 +32,13 @@
 | D-15 | Markdown rendered with react-markdown (raw HTML skipped) + rehype-sanitize; code rendered as React text tokens with prism-react-renderer; no `dangerouslySetInnerHTML` | 2026-11-30 | owner | replaces DOMPurify in `security.md`; libraries approved by the owner |
 | D-16 | Anonymous visitors see only tags used by active Public assets, and no dependencies on assets they cannot read | 2026-11-30 | owner | extends D-09 |
 | D-17 | Seed content lives in `seed/`, imported by a seeder that runs only when `Seed:ContentPath` is set; idempotent by slug; provenance recorded per asset; all seeded assets Private | 2026-11-30 | owner | FR-LIB-09, R-04 |
+| D-18 | Monaco via `@monaco-editor/react` with `loader.config({ monaco })` on the bundled `monaco-editor`; workers are Vite `?worker` imports; no CDN; lazy chunk on the workspace route only; React types fed to the TS worker from `@types/react` (`?raw`) | 2026-12-01 | owner | NFR-PERF-02, FR-EDIT-02 |
+| D-19 | Resizable/collapsible panels with `react-resizable-panels` through `components/ui/resizable.tsx`; sizes and collapsed flags serialized to `WorkspaceSession.LayoutJson` | 2026-12-01 | owner | FR-EDIT-01 |
+| D-20 | One asset workspace per asset (owner only), created on first open from the current version (`BaseVersionId`); save writes the whole draft set with a `revision` check (stale 409, unchanged = no-op 200); removed draft files/folders are hard-deleted; versions never touched; Reset re-copies the current version; limits as the version snapshot plus 100 folders | 2026-12-01 | owner | FR-EDIT-04; versions from a workspace are Phase 6 |
+| D-21 | Session writes (tabs, active file, layout, settings) are UI state: client-debounced (1.5 s) and written with `ExecuteUpdateAsync`, no audit row; first insert audited | 2026-12-01 | owner | same exemption as D-12 |
+| D-22 | Editor settings (font size, tab size, word wrap, minimap) live in `EditorWorkspace.SettingsJson` and are saved with the session write | 2026-12-01 | owner | ERD |
+| D-23 | Empty folders stored in `WorkspaceFolder` (Path, UQ per workspace); folders holding files are derived from file paths; ERD v2.1 adds it and `EditorWorkspace.Revision` | 2026-12-01 | owner | |
+| D-24 | Toolbar Download saves the active file only; a ZIP export arrives with Phase 7 import/export | 2026-12-01 | owner | FR-EDIT-03 |
 
 ## Open questions
 
