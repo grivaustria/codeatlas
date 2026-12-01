@@ -36,6 +36,31 @@ export type VersionDependency = {
   asset: { uid: string; slug: string; name: string } | null;
 };
 
+/** The 8 property kinds (D-32). */
+export type PropertyKind =
+  'string' | 'number' | 'boolean' | 'select' | 'multiselect' | 'color' | 'object' | 'array';
+
+/** Kind-specific options; only the keys of the property's kind are allowed. */
+export type PropertySchema = {
+  maxLength?: number;
+  multiline?: boolean;
+  min?: number;
+  max?: number;
+  step?: number;
+  options?: string[];
+  itemKind?: 'string' | 'number' | 'boolean';
+};
+
+/** A configurable property of a component version (D-31). Values are JSON data, never code. */
+export type VersionProperty = {
+  name: string;
+  label: string;
+  kind: PropertyKind;
+  schema: PropertySchema | null;
+  defaultValue: unknown;
+  isRequired: boolean;
+};
+
 export type VersionDetail = {
   version: string;
   changeDescription: string;
@@ -45,6 +70,7 @@ export type VersionDetail = {
   docs: VersionDoc[];
   examples: VersionExample[];
   dependencies: VersionDependency[];
+  properties: VersionProperty[];
 };
 
 export type Bump = 'patch' | 'minor' | 'major';
@@ -69,6 +95,14 @@ export type VersionInput = {
     packageName?: string | null;
     versionRange?: string | null;
     dependsOnAssetUid?: string | null;
+  }[];
+  properties?: {
+    name: string;
+    label?: string | null;
+    kind: PropertyKind;
+    schema?: PropertySchema | null;
+    defaultValue?: unknown;
+    isRequired: boolean;
   }[];
 };
 
