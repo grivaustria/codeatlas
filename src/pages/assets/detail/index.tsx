@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Archive, ArchiveRestore, Eye, FilePen, Lock, Pencil } from 'lucide-react';
+import { Archive, ArchiveRestore, Eye, FilePen, Lock, Pencil, SquareCode } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useAsset, useRecordAssetView, useSetAssetActive } from '@/api/assets';
 import type { Asset } from '@/api/assets';
@@ -89,6 +89,11 @@ export function AssetDetailPage({ slug, tab = 'overview', onTabChange }: AssetDe
         {signedIn ? (
           <div className="flex flex-wrap gap-2">
             <FavoriteToggle asset={a} />
+            <Button asChild>
+              <Link to="/assets/$slug/workspace" params={{ slug: a.slug }}>
+                <SquareCode aria-hidden /> Open in editor
+              </Link>
+            </Button>
             <Button variant="outline" asChild>
               <Link to="/assets/$slug/content" params={{ slug: a.slug }}>
                 <FilePen aria-hidden /> Edit content

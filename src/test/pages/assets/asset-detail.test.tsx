@@ -73,6 +73,7 @@ describe('AssetDetailPage', () => {
     await screen.findByRole('heading', { name: 'Format bytes' });
     expect(screen.queryByRole('button', { name: /favorites/ })).not.toBeInTheDocument();
     expect(screen.queryByText(/Edit details/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Open in editor/ })).not.toBeInTheDocument();
     unmount();
 
     useAuthStore.getState().setAccessToken('token');
@@ -82,6 +83,10 @@ describe('AssetDetailPage', () => {
       'false'
     );
     expect(screen.getByText(/Edit details/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Open in editor/ })).toHaveAttribute(
+      'href',
+      '/assets/$slug/workspace'
+    );
   });
 
   it('shows source files without tests, and tests on their own tab', async () => {
