@@ -125,8 +125,13 @@ Manifest `codeatlas.json`: `{ format: "codeatlas-asset", formatVersion: 1, name,
 | GET | `/runs/{uid}` | owner (own runs) | | `Run`: `{ uid, runtime, status: queued / running / succeeded / failed / timed-out / cancelled, entryPath, timeoutMs, queuedAt, startedAt, finishedAt, cancelRequested, result: { exitCode, durationMs, stdout, stderr, stdoutTruncated, stderrTruncated } \| null }`; poll while queued or running |
 | POST | `/runs/{uid}/cancel` | owner | | `Run`: a queued run is cancelled at once; a running one gets `cancelRequested` and the worker stops it within a second |
 
+## Phase 7c — npm package
+
+| Method | Path | Auth | Body / query | Returns |
+|---|---|---|---|---|
+| GET | `/assets/{uid}/versions/{version}/npm-package` | anon (Public) / owner | `version` = semver or `current` | `application/gzip` `codeatlas-<slug>-<version>.tgz`: `package/package.json` (`@codeatlas/<slug>`, `"private": true`, entry, peers, dependencies), the TypeScript source (no `preview.tsx`, no tests), `package/README.md`; deterministic bytes (D-50); 400 when the asset is not a component, hook or helper on React or TypeScript, has no `.ts`/`.tsx` source, or has several files and no `index.ts`; 404 hidden asset or unknown version |
+
 ## Later phases (planned contract)
 
 | Phase | Endpoints |
 |---|---|
-| 7c | `GET /assets/{uid}/versions/{v}/npm-package` (D-50) |
