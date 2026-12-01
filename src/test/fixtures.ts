@@ -1,5 +1,6 @@
 import type { Asset } from '@/api/assets';
 import type { VersionDetail } from '@/api/versions';
+import type { Workspace, WorkspaceFile } from '@/api/workspaces';
 
 /** An asset as the API returns it; override what a test cares about. */
 export function assetFixture(overrides: Partial<Asset> = {}): Asset {
@@ -66,4 +67,37 @@ export function versionFixture(overrides: Partial<VersionDetail> = {}): VersionD
 /** The `{ data, meta }` shape `apiRequest` resolves with. */
 export function result<T>(data: T) {
   return { data, meta: { timestamp: '', requestId: '' } };
+}
+
+export function workspaceFile(path: string, content: string): WorkspaceFile {
+  return {
+    path,
+    language: 'typescript',
+    content,
+    sizeBytes: content.length,
+    sha256: 'b'.repeat(64),
+  };
+}
+
+/** An asset workspace as the API returns it: three files, one empty folder, no session yet. */
+export function workspaceFixture(overrides: Partial<Workspace> = {}): Workspace {
+  return {
+    uid: 'w1',
+    name: 'Format bytes',
+    kind: 'asset',
+    assetUid: 'a1',
+    assetSlug: 'format-bytes',
+    baseVersion: '1.0.1',
+    currentVersion: '1.0.1',
+    revision: 1,
+    files: [
+      workspaceFile('README.md', '# Format bytes'),
+      workspaceFile('src/format-bytes.ts', 'export const formatBytes = 1;'),
+      workspaceFile('src/lib/units.ts', 'export const units = [];'),
+    ],
+    folders: ['assets'],
+    settings: null,
+    session: null,
+    ...overrides,
+  };
 }
