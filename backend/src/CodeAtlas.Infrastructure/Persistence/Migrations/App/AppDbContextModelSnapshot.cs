@@ -911,6 +911,77 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
                     b.ToTable("Technology", "app");
                 });
 
+            modelBuilder.Entity("CodeAtlas.Domain.Preview.PreviewDependency", b =>
+                {
+                    b.Property<int>("PreviewDependencyId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("PreviewDependencyId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DeviceName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("IPAddress")
+                        .HasMaxLength(45)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(45)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("PackageName")
+                        .IsRequired()
+                        .HasMaxLength(214)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(214)");
+
+                    b.Property<string>("Template")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("VersionRange")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("PreviewDependencyId");
+
+                    b.HasIndex("CreatedBy");
+
+                    b.HasIndex("Uid")
+                        .IsUnique();
+
+                    b.HasIndex("UpdatedBy");
+
+                    b.HasIndex("Template", "PackageName")
+                        .IsUnique()
+                        .HasFilter("\"IsActive\" = TRUE");
+
+                    b.ToTable("PreviewDependency", "app");
+                });
+
             modelBuilder.Entity("CodeAtlas.Domain.Users.AppUser", b =>
                 {
                     b.Property<int>("AppUserId")
@@ -1612,6 +1683,19 @@ namespace CodeAtlas.Infrastructure.Persistence.Migrations.App
                 });
 
             modelBuilder.Entity("CodeAtlas.Domain.Classification.Technology", b =>
+                {
+                    b.HasOne("CodeAtlas.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("CodeAtlas.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("CodeAtlas.Domain.Preview.PreviewDependency", b =>
                 {
                     b.HasOne("CodeAtlas.Domain.Users.AppUser", null)
                         .WithMany()
