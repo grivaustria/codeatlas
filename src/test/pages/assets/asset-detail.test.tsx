@@ -1,9 +1,11 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiPaged, apiRequest } from '@/api/client';
 import { ApiError } from '@/api/client';
 import { AssetDetailPage } from '@/pages/assets/detail';
 import { useAuthStore } from '@/stores/auth-store';
+import { PlainFrame } from '@/test/components/preview/plain-frame';
 import { assetFixture, result, versionFixture } from '@/test/fixtures';
 import { renderWithQuery } from '@/test/render-with-query';
 
@@ -22,6 +24,7 @@ function mockApi(asset = assetFixture(), version = versionFixture()) {
   request.mockImplementation(async (path: string) => {
     if (path.endsWith('/view')) return result(asset.viewCount + 1);
     if (path.endsWith('/versions/current')) return result(version);
+    if (path === '/api/preview-dependencies') return result([]);
     return result(asset);
   });
   paged.mockResolvedValue({
@@ -143,5 +146,36 @@ describe('AssetDetailPage', () => {
     });
     renderWithQuery(<AssetDetailPage slug="format-bytes" tab="source" />);
     expect(await screen.findByRole('button', { name: /retry|try again/i })).toBeInTheDocument();
+  });
+
+  it('previews the current version for a visitor in the separate frame', async () => {
+    mockApi(
+      assetFixture(),
+      versionFixture({
+        files: [
+          {
+            path: 'preview.tsx',
+            language: 'typescript',
+            content: 'export default () => null;',
+            sizeBytes: 26,
+            sha256: 'c'.repeat(64),
+          },
+        ],
+      })
+    );
+    renderWithQuery(
+      <AssetDetailPage slug="format-bytes" tab="preview" previewFrame={PlainFrame} />
+    );
+    const frame = await screen.findByRole('region', { name: 'Preview frame' });
+    expect(within(frame).getByText('entry: /__codeatlas/index.tsx')).toBeInTheDocument();
+    expect(await screen.findByText('Preview: Ready')).toBeInTheDocument();
+    expect(screen.getByText('rendered run 0')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /Run again/ }));
+    expect(within(frame).getByText('run: 1')).toBeInTheDocument();
+    expect(request).toHaveBeenCalledWith(
+      '/api/preview-dependencies',
+      expect.objectContaining({ query: { template: 'react-ts' } })
+    );
   });
 });
