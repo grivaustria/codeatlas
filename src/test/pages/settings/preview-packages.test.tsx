@@ -34,7 +34,7 @@ beforeEach(() => {
     totalCount: 0,
     totalPages: 0,
   });
-  request.mockImplementation(async (path: string, options?: { method?: string }) =>
+  request.mockImplementation(async (_path: string, options?: { method?: string }) =>
     options?.method ? result(entries[0]) : result(entries)
   );
 });
