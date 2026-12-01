@@ -25,6 +25,10 @@ public sealed class WorkspacesController(WorkspaceService service) : ApiControll
     public async Task<ActionResult<ApiResponse<WorkspaceSessionDto>>> SaveSession(Guid uid, WorkspaceSessionInput body, CancellationToken cancellationToken) =>
         Envelope(await service.SaveSessionAsync(uid, body, cancellationToken));
 
+    [HttpPut("workspaces/{uid:guid}/template")]
+    public async Task<ActionResult<ApiResponse<WorkspaceDto>>> SetTemplate(Guid uid, WorkspaceTemplateInput body, CancellationToken cancellationToken) =>
+        Envelope(await service.SetTemplateAsync(uid, body, cancellationToken));
+
     [HttpPost("workspaces/{uid:guid}/reset")]
     public async Task<ActionResult<ApiResponse<WorkspaceDto>>> Reset(Guid uid, CancellationToken cancellationToken) =>
         Envelope(await service.ResetAsync(uid, cancellationToken));

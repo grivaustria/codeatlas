@@ -17,6 +17,7 @@ public sealed record WorkspaceDto(
     Guid Uid,
     string Name,
     string Kind,
+    string? Template,
     Guid? AssetUid,
     string? AssetSlug,
     string? BaseVersion,
@@ -35,6 +36,9 @@ public sealed record WorkspaceSaveInput(
     [Range(0, int.MaxValue)] int Revision,
     IReadOnlyList<VersionFileInput>? Files,
     IReadOnlyList<string>? Folders);
+
+/// <summary>The preview template (D-26); null lets the editor infer it from the files.</summary>
+public sealed record WorkspaceTemplateInput([MaxLength(16)] string? Template);
 
 /// <summary>UI state (D-21): open tabs in order, the active file, panel layout and editor settings (D-22).</summary>
 public sealed record WorkspaceSessionInput(
