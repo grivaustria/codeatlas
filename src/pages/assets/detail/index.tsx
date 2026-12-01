@@ -10,6 +10,7 @@ import { FavoriteToggle } from '@/components/shared/favorite-toggle';
 import { MarkdownView } from '@/components/shared/markdown-view';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/state-views';
 import { Badge } from '@/components/ui/badge';
+import { ExportButton } from '@/components/shared/export-button';
 import { Button } from '@/components/ui/button';
 import { isTestFile } from '@/constants/doc-sections';
 import { sectionByTypeCode } from '@/constants/library-sections';
@@ -92,34 +93,61 @@ export function AssetDetailPage(props: AssetDetailPageProps) {
             </ul>
           ) : null}
         </div>
-        {signedIn ? (
-          <div className="flex flex-wrap gap-2">
-            <FavoriteToggle asset={a} />
-            <Button asChild>
-              <Link to="/assets/$slug/workspace" params={{ slug: a.slug }}>
-                <SquareCode aria-hidden /> Open in editor
-              </Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link to="/assets/$slug/content" params={{ slug: a.slug }}>
-                <FilePen aria-hidden /> Edit content
-              </Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link to="/assets/$slug/edit" params={{ slug: a.slug }}>
-                <Pencil aria-hidden /> Edit details
-              </Link>
-            </Button>
-            <Button
-              variant="outline"
-              disabled={setActive.isPending}
-              onClick={() => setActive.mutate({ uid: a.uid, active: !a.isActive })}
-            >
-              {a.isActive ? <Archive aria-hidden /> : <ArchiveRestore aria-hidden />}
-              {a.isActive ? 'Archive' : 'Restore'}
-            </Button>
-          </div>
-        ) : null}
+        <div className="flex flex-wrap items-start gap-2">
+          {a.currentVersion ? (
+            <>
+              <ExportButton
+                label="Download ZIP"
+                target={{
+                  kind: 'version',
+                  assetUid: a.uid,
+                  slug: a.slug,
+                  version: 'current',
+                  part: 'all',
+                }}
+              />
+              <ExportButton
+                label="Docs ZIP"
+                ariaLabel="Download the documentation as a ZIP"
+                target={{
+                  kind: 'version',
+                  assetUid: a.uid,
+                  slug: a.slug,
+                  version: 'current',
+                  part: 'docs',
+                }}
+              />
+            </>
+          ) : null}
+          {signedIn ? (
+            <>
+              <FavoriteToggle asset={a} />
+              <Button asChild>
+                <Link to="/assets/$slug/workspace" params={{ slug: a.slug }}>
+                  <SquareCode aria-hidden /> Open in editor
+                </Link>
+              </Button>
+              <Button variant="outline" asChild>
+                <Link to="/assets/$slug/content" params={{ slug: a.slug }}>
+                  <FilePen aria-hidden /> Edit content
+                </Link>
+              </Button>
+              <Button variant="outline" asChild>
+                <Link to="/assets/$slug/edit" params={{ slug: a.slug }}>
+                  <Pencil aria-hidden /> Edit details
+                </Link>
+              </Button>
+              <Button
+                variant="outline"
+                disabled={setActive.isPending}
+                onClick={() => setActive.mutate({ uid: a.uid, active: !a.isActive })}
+              >
+                {a.isActive ? <Archive aria-hidden /> : <ArchiveRestore aria-hidden />}
+                {a.isActive ? 'Archive' : 'Restore'}
+              </Button>
+            </>
+          ) : null}
+        </div>
       </header>
       {setActive.isError ? <ErrorState error={setActive.error} /> : null}
 

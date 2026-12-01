@@ -76,6 +76,8 @@ export type WorkspaceEditorProps = {
   onSessionChange: (input: WorkspaceSessionInput) => void;
   /** Creates a version from the saved drafts (D-38); absent for scratch projects. */
   onCreateVersion?: (input: WorkspaceVersionInput) => Promise<VersionDetail>;
+  /** Downloads the saved files as a ZIP (D-46); the editor saves unsaved drafts first. Rejects on failure. */
+  onExportZip?: () => Promise<unknown>;
   /** Discards the drafts on the server; resolves with the fresh workspace. Absent for scratch (no Reset). */
   onReset?: () => Promise<Workspace>;
   onDirtyChange?: (dirty: boolean) => void;
@@ -208,6 +210,17 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
     if (await save()) setVersionOpen(true);
   }, [save]);
 
+  // The export holds saved files only, so unsaved drafts are saved first (as for Create version).
+  const exportZip = useCallback(async () => {
+    const onExportZip = callbacks.current.onExportZip;
+    if (!onExportZip || !(await save())) return;
+    try {
+      await onExportZip();
+    } catch {
+      // The caller shows the error.
+    }
+  }, [save]);
+
   const reset = useCallback(async () => {
     const onReset = callbacks.current.onReset;
     if (!onReset) return;
@@ -279,6 +292,7 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
           onTogglePanel={togglePanel}
           onReset={workspace.kind === 'scratch' ? undefined : () => void reset()}
           onCreateVersion={props.onCreateVersion ? () => void startVersion() : undefined}
+          onDownloadZip={props.onExportZip ? () => void exportZip() : undefined}
           baseVersion={workspace.baseVersion}
           onRun={run}
           onTemplateChange={changeTemplate}
