@@ -18,6 +18,7 @@ import { DependenciesTab, ExamplesTab } from './_components/content-tabs';
 import type { DetailTab } from './_components/detail-tab-ids';
 import { DetailTabs } from './_components/detail-tabs';
 import { HistoryTab } from './_components/history-tab';
+import { ConfigurationTab } from './_components/configuration-tab';
 import { PreviewTab } from './_components/preview-tab';
 import { SourceTab } from './_components/source-tab';
 
@@ -171,7 +172,16 @@ function AssetContent({
     if (version.isError)
       return <ErrorState error={version.error} onRetry={() => version.refetch()} />;
     const v = version.data;
-    if (active === 'preview') return <PreviewTab files={files} frame={previewFrame} />;
+    if (active === 'preview')
+      return (
+        <PreviewTab
+          files={files}
+          properties={v.properties}
+          source={{ asset: asset.slug, version: v.version, name: asset.name }}
+          frame={previewFrame}
+        />
+      );
+    if (active === 'configuration') return <ConfigurationTab properties={v.properties} />;
     if (active === 'source') return <SourceTab files={sources} emptyTitle="No source files yet" />;
     if (active === 'tests') return <SourceTab files={tests} emptyTitle="No tests yet" />;
     if (active === 'docs') return <AssetDocs docs={v.docs} slug={asset.slug} editable={signedIn} />;
