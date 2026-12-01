@@ -156,6 +156,8 @@ jobs:
       - name: Container tests
         env:
           CODEATLAS_CONTAINER_TESTS: '1'
+        shell: bash
         run: |
+          set -o pipefail
           dotnet test --project tests/CodeAtlas.UnitTests -- --filter-class "*ContainerRunnerTests" | tee container-tests.txt
           grep -q "skipped: 0" container-tests.txt
