@@ -2,6 +2,7 @@ using CodeAtlas.Application.Common.Persistence;
 using CodeAtlas.Domain.Assets;
 using CodeAtlas.Domain.Classification;
 using CodeAtlas.Domain.Users;
+using CodeAtlas.Domain.Workspaces;
 using CodeAtlas.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
@@ -40,6 +41,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     public DbSet<AssetDependency> AssetDependencies => Set<AssetDependency>();
 
+    public DbSet<EditorWorkspace> EditorWorkspaces => Set<EditorWorkspace>();
+
+    public DbSet<WorkspaceFile> WorkspaceFiles => Set<WorkspaceFile>();
+
+    public DbSet<WorkspaceFolder> WorkspaceFolders => Set<WorkspaceFolder>();
+
+    public DbSet<WorkspaceSession> WorkspaceSessions => Set<WorkspaceSession>();
+
     public async Task ExecuteInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken = default)
     {
         // Through the execution strategy so a retrying provider can replay the whole unit.
@@ -74,6 +83,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             {
                 e.Property(x => x.InputJson).HasColumnType("jsonb");
                 e.Property(x => x.ExpectedOutputJson).HasColumnType("jsonb");
+            });
+            modelBuilder.Entity<EditorWorkspace>().Property(x => x.SettingsJson).HasColumnType("jsonb");
+            modelBuilder.Entity<WorkspaceSession>(e =>
+            {
+                e.Property(x => x.OpenTabsJson).HasColumnType("jsonb");
+                e.Property(x => x.LayoutJson).HasColumnType("jsonb");
             });
         }
     }

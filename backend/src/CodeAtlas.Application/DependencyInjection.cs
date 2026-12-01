@@ -9,6 +9,7 @@ using CodeAtlas.Application.Features.Seeding;
 using CodeAtlas.Application.Features.Tags;
 using CodeAtlas.Application.Features.Technologies;
 using CodeAtlas.Application.Features.Versions;
+using CodeAtlas.Application.Features.Workspaces;
 using CodeAtlas.Domain.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
@@ -38,6 +39,7 @@ public static class DependencyInjection
         services.AddScoped<VersionService>();
         services.AddScoped<SearchService>();
         services.AddScoped<DashboardService>();
+        services.AddScoped<WorkspaceService>();
         services.AddScoped<IDataSeeder, AssetTypeSeeder>();
         services.AddScoped<IDataSeeder, TechnologySeeder>();
         services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.Section));
