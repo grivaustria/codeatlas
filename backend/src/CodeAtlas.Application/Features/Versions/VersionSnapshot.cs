@@ -285,16 +285,8 @@ public sealed partial record VersionSnapshot(
         }
     }
 
-    private static string? CompactJson(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return null;
-        }
-
-        using var document = JsonDocument.Parse(text);
-        return JsonSerializer.Serialize(document.RootElement, Compact);
-    }
+    /// <summary>Canonical text, so a value read back from jsonb compares equal to the one that was saved.</summary>
+    private static string? CompactJson(string? text) => CanonicalJson.Normalize(text);
 
     [GeneratedRegex("^[a-z0-9+#.-]{1,32}$")]
     private static partial Regex LanguageId();
