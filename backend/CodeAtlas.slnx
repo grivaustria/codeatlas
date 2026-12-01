@@ -4,6 +4,7 @@
     <Project Path="src/CodeAtlas.Application/CodeAtlas.Application.csproj" />
     <Project Path="src/CodeAtlas.Infrastructure/CodeAtlas.Infrastructure.csproj" />
     <Project Path="src/CodeAtlas.Api/CodeAtlas.Api.csproj" />
+    <Project Path="src/CodeAtlas.Worker/CodeAtlas.Worker.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CodeAtlas.UnitTests/CodeAtlas.UnitTests.csproj" />
