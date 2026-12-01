@@ -12,6 +12,7 @@ vi.mock('@/api/client', async (importOriginal) => ({
   apiPaged: vi.fn(),
   apiRequest: vi.fn(),
 }));
+// Layout only: links render as anchors and navigation is a spy; no router is mounted here.
 vi.mock('@tanstack/react-router', async () => (await import('@/test/router-mock')).routerMock);
 
 const paged = vi.mocked(apiPaged);
