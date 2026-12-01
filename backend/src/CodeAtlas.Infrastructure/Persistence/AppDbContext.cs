@@ -1,6 +1,7 @@
 using CodeAtlas.Application.Common.Persistence;
 using CodeAtlas.Domain.Assets;
 using CodeAtlas.Domain.Classification;
+using CodeAtlas.Domain.Preview;
 using CodeAtlas.Domain.Users;
 using CodeAtlas.Domain.Workspaces;
 using CodeAtlas.Infrastructure.Persistence.Configurations;
@@ -48,6 +49,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<WorkspaceFolder> WorkspaceFolders => Set<WorkspaceFolder>();
 
     public DbSet<WorkspaceSession> WorkspaceSessions => Set<WorkspaceSession>();
+
+    public DbSet<PreviewDependency> PreviewDependencies => Set<PreviewDependency>();
 
     public async Task ExecuteInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken = default)
     {

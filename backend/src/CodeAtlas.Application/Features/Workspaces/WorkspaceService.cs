@@ -4,6 +4,7 @@ using CodeAtlas.Application.Common.Persistence;
 using CodeAtlas.Application.Common.Responses;
 using CodeAtlas.Application.Features.Versions;
 using CodeAtlas.Domain.Assets;
+using CodeAtlas.Domain.Preview;
 using CodeAtlas.Domain.Workspaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -73,6 +74,22 @@ public sealed class WorkspaceService(IAppDbContext db, IRequestContext request, 
             await SaveRevisionAsync(cancellationToken);
         }
 
+        return await GetAsync(uid, cancellationToken);
+    }
+
+    /// <summary>Sets the preview template (D-26); null means "infer from the files". Reset keeps it.</summary>
+    public async Task<WorkspaceDto> SetTemplateAsync(Guid uid, WorkspaceTemplateInput input, CancellationToken cancellationToken)
+    {
+        var template = string.IsNullOrWhiteSpace(input.Template) ? null : input.Template.Trim().ToLowerInvariant();
+        if (template is not null && !PreviewTemplate.All.Contains(template))
+        {
+            throw ApiException.Validation("Template: use one of " + string.Join(", ", PreviewTemplate.All) + ".");
+        }
+
+        var workspace = await db.EditorWorkspaces.SingleOrDefaultAsync(w => w.Uid == uid && w.IsActive, cancellationToken)
+            ?? throw ApiException.NotFound("Workspace");
+        workspace.Template = template;
+        await db.SaveChangesAsync(cancellationToken);
         return await GetAsync(uid, cancellationToken);
     }
 
@@ -234,6 +251,7 @@ public sealed class WorkspaceService(IAppDbContext db, IRequestContext request, 
             w.Uid,
             w.Name,
             w.Kind,
+            w.Template,
             w.Asset?.Uid,
             w.Asset?.Slug,
             w.BaseVersion?.Version,

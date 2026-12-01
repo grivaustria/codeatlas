@@ -1,5 +1,6 @@
 using CodeAtlas.Domain.Assets;
 using CodeAtlas.Domain.Classification;
+using CodeAtlas.Domain.Preview;
 using CodeAtlas.Domain.Users;
 using CodeAtlas.Domain.Workspaces;
 using Microsoft.EntityFrameworkCore;
@@ -47,6 +48,8 @@ public interface IAppDbContext
     DbSet<WorkspaceFolder> WorkspaceFolders { get; }
 
     DbSet<WorkspaceSession> WorkspaceSessions { get; }
+
+    DbSet<PreviewDependency> PreviewDependencies { get; }
 
     /// <summary>Runs <paramref name="work"/> (which may call SaveChanges several times) in one transaction.</summary>
     Task ExecuteInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken = default);
