@@ -1,11 +1,13 @@
 import { ENDPOINTS } from '@/constants/endpoints';
 import { apiRequest } from '../client';
 import type { Asset } from '../assets/assets.types';
+import type { VersionDetail } from '../versions/versions.types';
 import type {
   PromoteInput,
   ScratchCreateInput,
   ScratchSummary,
   Workspace,
+  WorkspaceVersionInput,
   WorkspaceSaveInput,
   WorkspaceSession,
   WorkspaceSessionInput,
@@ -109,6 +111,20 @@ export async function setScratchActive(uid: string, active: boolean): Promise<Sc
 export async function promoteScratch(uid: string, input: PromoteInput): Promise<Asset> {
   return (
     await apiRequest<Asset>(ENDPOINTS.workspaces.promote(uid), {
+      method: 'POST',
+      body: input,
+      auth: true,
+    })
+  ).data;
+}
+
+/** Saves the workspace's saved files as the asset's next version (D-38). */
+export async function createWorkspaceVersion(
+  uid: string,
+  input: WorkspaceVersionInput
+): Promise<VersionDetail> {
+  return (
+    await apiRequest<VersionDetail>(ENDPOINTS.workspaces.versions(uid), {
       method: 'POST',
       body: input,
       auth: true,

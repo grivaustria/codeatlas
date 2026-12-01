@@ -9,7 +9,7 @@ function combo(event: KeyboardEvent): string {
 
 /**
  * Editor shortcuts while focus is anywhere inside the editor (FR-EDIT-03). Monaco forwards the same
- * keys itself when it has focus. Ctrl+Enter runs the preview.
+ * keys itself when it has focus. Ctrl+Enter runs the preview; Ctrl+Shift+S creates a version.
  */
 export function useEditorShortcuts(handlers: ShortcutHandlers) {
   return useCallback(
@@ -19,6 +19,7 @@ export function useEditorShortcuts(handlers: ShortcutHandlers) {
         'Mod+Shift+F': handlers.format,
         'Mod+P': handlers.quickOpen,
         'Mod+Enter': handlers.run,
+        'Mod+Shift+S': handlers.createVersion,
       };
       const action = actions[combo(event)];
       if (action) {

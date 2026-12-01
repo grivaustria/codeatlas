@@ -30,6 +30,7 @@ export function versionFixture(overrides: Partial<VersionDetail> = {}): VersionD
     changeDescription: 'Add the helper',
     createdAt: '2026-11-30T00:00:00Z',
     isCurrent: true,
+    restoredFrom: null,
     files: [
       {
         path: 'src/format-bytes.ts',

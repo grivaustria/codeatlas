@@ -132,7 +132,11 @@ describe('AssetContentPage', () => {
     expect(dialog).toHaveTextContent('1.0.2');
     await user.click(screen.getByRole('radio', { name: /Minor/ }));
     expect(screen.getByTestId('next-version')).toHaveTextContent('1.1.0');
+    await user.click(screen.getByRole('button', { name: 'Save version' }));
+    expect(await screen.findByText('Describe what changed.')).toBeInTheDocument();
+    expect(request.mock.calls.some(([, o]) => o?.method === 'POST')).toBe(false);
 
+    await user.type(screen.getByLabelText('What changed?'), 'Usage section');
     request.mockResolvedValueOnce(result(versionFixture({ version: '1.1.0' })));
     await user.click(screen.getByRole('button', { name: 'Save version' }));
     await waitFor(() =>
@@ -144,9 +148,11 @@ describe('AssetContentPage', () => {
     const body = request.mock.calls.find(([, o]) => o?.method === 'POST')![1]!.body as {
       bump: string;
       baseVersion: string;
+      changeDescription: string;
       docs: { section: string; markdown: string }[];
     };
     expect(body.bump).toBe('minor');
+    expect(body.changeDescription).toBe('Usage section');
     expect(body.baseVersion).toBe('1.0.1');
     expect(body.docs.map((d) => d.section)).toEqual(['overview', 'usage', 'edgeCases']);
     await waitFor(() =>
@@ -158,23 +164,36 @@ describe('AssetContentPage', () => {
 });
 
 describe('SaveVersionDialog', () => {
-  it('offers no bump for the first version and limits the description', async () => {
+  it('offers no bump for the first version, requires a description and limits it', async () => {
     const user = userEvent.setup();
+    const onSubmit = vi.fn(async () => versionFixture({ version: '1.0.0' }));
+    const onSaved = vi.fn();
     renderWithQuery(
       <SaveVersionDialog
         open
         onOpenChange={vi.fn()}
-        assetUid="a1"
         baseVersion={null}
-        body={() => toSnapshotBody(undefined)}
-        onSaved={vi.fn()}
+        onSubmit={onSubmit}
+        onSaved={onSaved}
       />
     );
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
     expect(screen.getByTestId('next-version')).toHaveTextContent('1.0.0');
-    await user.click(screen.getByLabelText('What changed? (optional)'));
+    await user.click(screen.getByRole('button', { name: 'Save version' }));
+    expect(await screen.findByText('Describe what changed.')).toBeInTheDocument();
+
+    await user.click(screen.getByLabelText('What changed?'));
     await user.paste('x'.repeat(1001));
-    expect(screen.getByText('At most 1000 characters.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Save version' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Save version' }));
+    expect(await screen.findByText('At most 1000 characters.')).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await user.clear(screen.getByLabelText('What changed?'));
+    await user.type(screen.getByLabelText('What changed?'), '  First release  ');
+    await user.click(screen.getByRole('button', { name: 'Save version' }));
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({ bump: 'patch', changeDescription: 'First release' })
+    );
+    expect(onSaved).toHaveBeenCalled();
   });
 });
