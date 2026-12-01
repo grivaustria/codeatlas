@@ -23,12 +23,14 @@ import { DependenciesSection } from './dependencies-section';
 import { DocsSection } from './docs-section';
 import { ExamplesSection } from './examples-section';
 import { FilesSection } from './files-section';
+import { PropertiesSection } from './properties-section';
 
 const PART_LABELS: Record<ContentPart, string> = {
   files: 'Files',
   docs: 'Documentation',
   examples: 'Examples',
   dependencies: 'Dependencies',
+  properties: 'Properties',
 };
 
 type AssetContentPageProps = { slug: string; part?: ContentPart; section?: string };
@@ -148,6 +150,7 @@ function ContentEditor({ asset, version, initialPart, initialSection }: ContentE
           {part === 'docs' ? <DocsSection initialSection={initialSection} /> : null}
           {part === 'examples' ? <ExamplesSection /> : null}
           {part === 'dependencies' ? <DependenciesSection assetUid={asset.uid} /> : null}
+          {part === 'properties' ? <PropertiesSection /> : null}
         </div>
       </form>
 
