@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
 
 namespace CodeAtlas.Application.Features.Versions;
 
@@ -14,6 +15,9 @@ public sealed record DependencyAssetDto(Guid Uid, string Slug, string Name);
 
 public sealed record VersionDependencyDto(string Kind, string? PackageName, string? VersionRange, DependencyAssetDto? Asset);
 
+/// <summary>A configurable property (D-31, D-32); schema and default are JSON values.</summary>
+public sealed record VersionPropertyDto(string Name, string Label, string Kind, JsonElement? Schema, JsonElement? DefaultValue, bool IsRequired);
+
 public sealed record VersionDetailDto(
     string Version,
     string ChangeDescription,
@@ -22,7 +26,8 @@ public sealed record VersionDetailDto(
     IReadOnlyList<VersionFileDto> Files,
     IReadOnlyList<VersionDocDto> Docs,
     IReadOnlyList<VersionExampleDto> Examples,
-    IReadOnlyList<VersionDependencyDto> Dependencies);
+    IReadOnlyList<VersionDependencyDto> Dependencies,
+    IReadOnlyList<VersionPropertyDto> Properties);
 
 public sealed record VersionFileInput(
     [Required, MaxLength(260)] string Path,
@@ -44,6 +49,15 @@ public sealed record VersionDependencyInput(
     [MaxLength(64)] string? VersionRange,
     Guid? DependsOnAssetUid);
 
+/// <summary>A property of the version (D-32); the rules live in <see cref="PropertyRules"/>.</summary>
+public sealed record VersionPropertyInput(
+    [Required, MaxLength(64)] string Name,
+    [MaxLength(64)] string? Label,
+    [Required, MaxLength(16)] string Kind,
+    JsonElement? Schema,
+    JsonElement? DefaultValue,
+    bool IsRequired);
+
 /// <summary>
 /// A full snapshot of the asset's content (D-13). <see cref="BaseVersion"/> is the version the edit started
 /// from (null when the asset has none yet); a different current version means someone saved in between.
@@ -55,4 +69,5 @@ public sealed record VersionInput(
     IReadOnlyList<VersionFileInput>? Files,
     IReadOnlyList<VersionDocInput>? Docs,
     IReadOnlyList<VersionExampleInput>? Examples,
-    IReadOnlyList<VersionDependencyInput>? Dependencies);
+    IReadOnlyList<VersionDependencyInput>? Dependencies,
+    IReadOnlyList<VersionPropertyInput>? Properties = null);

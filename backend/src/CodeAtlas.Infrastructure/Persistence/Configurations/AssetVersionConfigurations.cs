@@ -58,6 +58,19 @@ internal sealed class AssetExampleConfiguration : IEntityTypeConfiguration<Asset
     }
 }
 
+internal sealed class AssetPropertyConfiguration : IEntityTypeConfiguration<AssetProperty>
+{
+    public void Configure(EntityTypeBuilder<AssetProperty> builder)
+    {
+        builder.HasKey(e => e.AssetPropertyId);
+        builder.Property(e => e.Name).HasMaxLength(64).IsUnicode(false).IsRequired();
+        builder.Property(e => e.Label).Text(64);
+        builder.Property(e => e.Kind).Code(16);
+        builder.HasIndex(e => new { e.AssetVersionId, e.Name }).IsUnique();
+        builder.HasOne(e => e.AssetVersion).WithMany(v => v.Properties).HasForeignKey(e => e.AssetVersionId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
 internal sealed class AssetDependencyConfiguration : IEntityTypeConfiguration<AssetDependency>
 {
     public void Configure(EntityTypeBuilder<AssetDependency> builder)

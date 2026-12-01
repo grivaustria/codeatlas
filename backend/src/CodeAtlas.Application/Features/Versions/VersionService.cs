@@ -33,7 +33,7 @@ public sealed class VersionService(IAppDbContext db, IRequestContext request)
         var asset = await VisibleAssetAsync(assetUid, cancellationToken);
         var rows = db.AssetVersions.AsNoTracking()
             .Include(v => v.Files).Include(v => v.Documentation).Include(v => v.Examples)
-            .Include(v => v.Dependencies).ThenInclude(d => d.DependsOnAsset)
+            .Include(v => v.Dependencies).ThenInclude(d => d.DependsOnAsset).Include(v => v.Properties)
             .Where(v => v.AssetId == asset.AssetId);
         rows = string.Equals(version, Current, StringComparison.OrdinalIgnoreCase)
             ? rows.Where(v => v.AssetVersionId == asset.CurrentVersionId)
@@ -107,6 +107,11 @@ public sealed class VersionService(IAppDbContext db, IRequestContext request)
                 Kind = d.Kind, PackageName = d.PackageName, VersionRange = d.VersionRange,
                 DependsOnAssetId = d.AssetUid is { } uid ? assetIds[uid] : null,
             }).ToList(),
+            Properties = snapshot.Properties.Select((p, i) => new AssetProperty
+            {
+                Name = p.Name, Label = p.Label, Kind = p.Kind, SchemaJson = p.SchemaJson, DefaultValueJson = p.DefaultValueJson,
+                IsRequired = p.IsRequired, SortOrder = i,
+            }).ToList(),
         };
 
     /// <summary>Uid → id of every asset the snapshot depends on; each must be active and not the asset itself.</summary>
@@ -133,7 +138,7 @@ public sealed class VersionService(IAppDbContext db, IRequestContext request)
     private async Task<AssetVersion> LoadAsync(int versionId, CancellationToken cancellationToken) =>
         await db.AssetVersions.AsNoTracking()
             .Include(v => v.Files).Include(v => v.Documentation).Include(v => v.Examples)
-            .Include(v => v.Dependencies).ThenInclude(d => d.DependsOnAsset)
+            .Include(v => v.Dependencies).ThenInclude(d => d.DependsOnAsset).Include(v => v.Properties)
             .SingleAsync(v => v.AssetVersionId == versionId, cancellationToken);
 
     private async Task<Asset> VisibleAssetAsync(Guid uid, CancellationToken cancellationToken)
@@ -165,6 +170,10 @@ public sealed class VersionService(IAppDbContext db, IRequestContext request)
                     d.PackageName,
                     d.VersionRange,
                     d.DependsOnAsset is null ? null : new DependencyAssetDto(d.DependsOnAsset.Uid, d.DependsOnAsset.Slug, d.DependsOnAsset.Name)))
+                .ToList(),
+            v.Properties.OrderBy(p => p.SortOrder)
+                .Select(p => new VersionPropertyDto(
+                    p.Name, p.Label, p.Kind, PropertyRules.Element(p.SchemaJson), PropertyRules.Element(p.DefaultValueJson), p.IsRequired))
                 .ToList());
     }
 }

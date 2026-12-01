@@ -26,7 +26,8 @@ public sealed partial record VersionSnapshot(
     IReadOnlyList<SnapshotFile> Files,
     IReadOnlyList<SnapshotDoc> Docs,
     IReadOnlyList<SnapshotExample> Examples,
-    IReadOnlyList<SnapshotDependency> Dependencies)
+    IReadOnlyList<SnapshotDependency> Dependencies,
+    IReadOnlyList<SnapshotProperty> Properties)
 {
     public const int MaxFiles = 50;
     public const int MaxFileBytes = 256 * 1024;
@@ -37,7 +38,7 @@ public sealed partial record VersionSnapshot(
 
     private static readonly JsonSerializerOptions Compact = new() { WriteIndented = false };
 
-    public static VersionSnapshot Empty { get; } = new([], [], [], []);
+    public static VersionSnapshot Empty { get; } = new([], [], [], [], []);
 
     /// <summary>Validates <paramref name="input"/>; throws <c>VALIDATION_ERROR</c> listing every problem.</summary>
     public static VersionSnapshot From(VersionInput input)
@@ -47,12 +48,13 @@ public sealed partial record VersionSnapshot(
         var docs = BuildDocs(input.Docs ?? [], errors);
         var examples = BuildExamples(input.Examples ?? [], errors);
         var dependencies = BuildDependencies(input.Dependencies ?? [], errors);
+        var properties = PropertyRules.Build(input.Properties ?? [], errors);
         if (errors.Count > 0)
         {
             throw ApiException.Validation(string.Join(" | ", errors));
         }
 
-        return new VersionSnapshot(files, docs, examples, dependencies);
+        return new VersionSnapshot(files, docs, examples, dependencies, properties);
     }
 
     /// <summary>The snapshot stored in <paramref name="version"/> (children and dependency assets loaded).</summary>
@@ -63,7 +65,8 @@ public sealed partial record VersionSnapshot(
             version.Documentation.OrderBy(d => SectionOrder(d.Section)).Select(d => new SnapshotDoc(d.Section, d.Markdown)).ToList(),
             version.Examples.OrderBy(e => e.SortOrder)
                 .Select(e => new SnapshotExample(e.Title, e.Description, e.SampleCode, CompactJson(e.InputJson), CompactJson(e.ExpectedOutputJson))).ToList(),
-            Sorted(version.Dependencies.Select(d => new SnapshotDependency(d.Kind, d.PackageName, d.VersionRange, d.DependsOnAsset?.Uid))));
+            Sorted(version.Dependencies.Select(d => new SnapshotDependency(d.Kind, d.PackageName, d.VersionRange, d.DependsOnAsset?.Uid))),
+            PropertyRules.From(version.Properties));
 
     /// <summary>Hash of the whole snapshot; equal fingerprints mean nothing changed.</summary>
     public string Fingerprint() =>

@@ -32,6 +32,8 @@ public class AssetVersion : AuditableEntity
     public ICollection<AssetExample> Examples { get; set; } = [];
 
     public ICollection<AssetDependency> Dependencies { get; set; } = [];
+
+    public ICollection<AssetProperty> Properties { get; set; } = [];
 }
 
 /// <summary>One source file of a version. The content is untrusted code stored as data (D-06).</summary>
@@ -115,6 +117,51 @@ public class AssetDependency : AuditableEntity
     public int? DependsOnAssetId { get; set; }
 
     public Asset? DependsOnAsset { get; set; }
+}
+
+/// <summary>
+/// One configurable property of a component version (D-31, D-32). The schema and default are JSON data,
+/// never evaluated; the configuration panel builds its controls from them.
+/// </summary>
+public class AssetProperty : AuditableEntity
+{
+    public int AssetPropertyId { get; set; }
+
+    public int AssetVersionId { get; set; }
+
+    public AssetVersion? AssetVersion { get; set; }
+
+    /// <summary>The prop name: a JavaScript identifier, unique per version.</summary>
+    public string Name { get; set; } = string.Empty;
+
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>One of <see cref="PropertyKind.All"/>.</summary>
+    public string Kind { get; set; } = string.Empty;
+
+    /// <summary>Kind-specific options (options, min/max, item kind, …) as JSON; jsonb on PostgreSQL.</summary>
+    public string? SchemaJson { get; set; }
+
+    /// <summary>The default value as JSON; jsonb on PostgreSQL.</summary>
+    public string? DefaultValueJson { get; set; }
+
+    public bool IsRequired { get; set; }
+
+    public int SortOrder { get; set; }
+}
+
+public static class PropertyKind
+{
+    public const string Text = "string";
+    public const string Number = "number";
+    public const string Boolean = "boolean";
+    public const string Select = "select";
+    public const string MultiSelect = "multiselect";
+    public const string Color = "color";
+    public const string ObjectValue = "object";
+    public const string Array = "array";
+
+    public static readonly IReadOnlyList<string> All = [Text, Number, Boolean, Select, MultiSelect, Color, ObjectValue, Array];
 }
 
 /// <summary>Documentation sections, in display order (FR-DOC-01 plus <c>api</c> and <c>edgeCases</c>, D-14).</summary>
