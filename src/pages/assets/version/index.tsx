@@ -7,6 +7,7 @@ import type { VersionDetail } from '@/api/versions';
 import { AssetDocs } from '@/components/shared/asset-docs';
 import { ErrorState, LoadingState } from '@/components/shared/state-views';
 import { Badge } from '@/components/ui/badge';
+import { ExportButton } from '@/components/shared/export-button';
 import { Button } from '@/components/ui/button';
 import { useIsSignedIn } from '@/stores/auth-store';
 import { cn } from '@/utils/cn';
@@ -85,27 +86,33 @@ export function AssetVersionPage({ slug, version }: { slug: string; version: str
             </time>
           </div>
         </div>
-        {v.isCurrent ? null : (
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" asChild>
-              <Link
-                to="/assets/$slug/compare"
-                params={{ slug }}
-                search={{ from: v.version, to: 'current' }}
-              >
-                <GitCompare aria-hidden /> Compare with current
-              </Link>
-            </Button>
-            {signedIn ? (
-              <RestoreVersion
-                assetUid={a.uid}
-                slug={slug}
-                version={v.version}
-                currentVersion={a.currentVersion}
-              />
-            ) : null}
-          </div>
-        )}
+        <div className="flex flex-wrap items-start gap-2">
+          <ExportButton
+            label="Download ZIP"
+            target={{ kind: 'version', assetUid: a.uid, slug, version: v.version, part: 'all' }}
+          />
+          {v.isCurrent ? null : (
+            <>
+              <Button variant="outline" asChild>
+                <Link
+                  to="/assets/$slug/compare"
+                  params={{ slug }}
+                  search={{ from: v.version, to: 'current' }}
+                >
+                  <GitCompare aria-hidden /> Compare with current
+                </Link>
+              </Button>
+              {signedIn ? (
+                <RestoreVersion
+                  assetUid={a.uid}
+                  slug={slug}
+                  version={v.version}
+                  currentVersion={a.currentVersion}
+                />
+              ) : null}
+            </>
+          )}
+        </div>
       </header>
       <div className="flex flex-wrap gap-1 border-b" role="tablist" aria-label="Version">
         {TABS.map((t) => (

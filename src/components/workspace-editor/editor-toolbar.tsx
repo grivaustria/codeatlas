@@ -1,5 +1,6 @@
 import {
   Download,
+  FileArchive,
   PanelBottom,
   PanelLeft,
   PanelRight,
@@ -49,6 +50,8 @@ type EditorToolbarProps = {
   onReset?: () => void;
   /** Save, then create a version (Ctrl+Shift+S); absent for scratch projects (D-38). */
   onCreateVersion?: () => void;
+  /** Save, then download the workspace's saved files as a ZIP (D-46). */
+  onDownloadZip?: () => void;
   baseVersion: string | null;
   onRun: () => void;
   /** null = infer the template from the files. */
@@ -172,6 +175,11 @@ export function EditorToolbar(props: EditorToolbarProps) {
         >
           <Download aria-hidden />
         </ToolButton>
+        {props.onDownloadZip ? (
+          <ToolButton label="Download the project as a ZIP" onClick={props.onDownloadZip}>
+            <FileArchive aria-hidden />
+          </ToolButton>
+        ) : null}
         {onReset ? (
           <ToolButton label="Reset to the current version" onClick={() => setConfirmReset(true)}>
             <RotateCcw aria-hidden />
