@@ -26,18 +26,38 @@ Base path `/api`. camelCase routes, query names and JSON. Every response is the 
 | GET | `/categories/{uid}` | anon | | `Category` |
 | POST / PUT | `/categories`, `/categories/{uid}` | owner | `{ name, description?, parentUid?, sortOrder }` | `Category`; a parent cannot be itself or a descendant (400) |
 | POST | `/categories/{uid}/archive` · `/restore` | owner | | archive → 409 `IN_USE` while it has active children or assets |
-| GET | `/assets` | anon (Public only) / owner | list query + `type` (code), `category` (uid), `technology` (code), `visibility` (owner) | `AssetSummary[]` `{ uid, slug, name, summary, visibility, type{code,name}, category{uid,name}?, technology{code,name}?, createdAt, updatedAt, isActive }` |
+| GET | `/assets` | anon (Public only) / owner | list query + `type` (code), `category` (uid), `technology` (code), `visibility` (owner), `tag` (slugs, comma-separated, all must match; Phase 2), `hasDocs` (Phase 2); `search` also matches tag names | `AssetSummary[]` `{ uid, slug, name, summary, visibility, type{code,name}, category{uid,name}?, technology{code,name}?, createdAt, updatedAt, isActive, tags[{slug,name}], currentVersion, viewCount, isFavorite }` (last four: Phase 2) |
 | GET | `/assets/{slugOrUid}` | anon (Public only) / owner | | `AssetDetail` (summary + audit info for owner) |
 | POST | `/assets` | owner | `{ name, summary, typeCode, categoryUid?, technologyCode?, visibility }` | 201 `AssetDetail` |
 | PUT | `/assets/{uid}` | owner | same | `AssetDetail` |
 | POST | `/assets/{uid}/archive` · `/restore` | owner | | `AssetDetail` |
 | GET | `/dashboard/summary` | anon (Public counts) / owner (all) | | `{ totalAssets, byType[{code,name,count}], byTechnology[{code,name,count}], recentlyAdded[AssetSummary×5], recentlyModified[AssetSummary×5] }` |
 
+## Phase 2
+
+| Method | Path | Auth | Body / query | Returns |
+|---|---|---|---|---|
+| GET | `/tags` | anon (filters on public pages; visitors only get tags used by active Public assets, D-16) / owner | list query | `Tag[]` `{ uid, name, slug, assetCount, isActive }` (`assetCount`: Public assets only for visitors) |
+| GET | `/tags/{uid}` | anon (same rule) / owner | | `Tag` |
+| POST / PUT | `/tags`, `/tags/{uid}` | owner | `{ name }` (at most 50); rename re-slugs | 201 / 200 `Tag` |
+| POST | `/tags/{uid}/archive` · `/restore` | owner | | `Tag`; archived tags are hidden from assets and cannot be assigned; assignments are kept |
+| PUT | `/assets/{uid}/tags` | owner | `{ tagUids[] }` (at most 20 active tags) | `AssetDetail`; replaces the active tags |
+| GET | `/assets/{uid}/versions` | anon (Public assets) / owner | `page`, `pageSize` | `VersionSummary[]` `{ version, changeDescription, createdAt, fileCount, isCurrent }`, newest first |
+| GET | `/assets/{uid}/versions/{version}` | anon (Public assets) / owner | `version` = `1.2.3` or `current` | `VersionDetail` `{ version, changeDescription, createdAt, isCurrent, files[{path,language,content,sizeBytes,sha256}], docs[{section,markdown}], examples[{title,description,sampleCode,inputJson,expectedOutputJson}], dependencies[{kind,packageName,versionRange,asset{uid,slug,name}?}] }`; visitors never see dependencies on assets they cannot read |
+| POST | `/assets/{uid}/versions` | owner | `{ bump: patch/minor/major, changeDescription?, baseVersion, files[{path,language?,content}], docs[{section,markdown}], examples[...], dependencies[{kind,packageName?,versionRange?,dependsOnAssetUid?}] }` (full snapshot, D-13) | 201 `VersionDetail`; 400 `VALIDATION_ERROR` (paths, sizes, JSON, package names, "Nothing changed"); 409 `CONFLICT` when `baseVersion` is not the current version |
+| PUT / DELETE | `/assets/{uid}/favorite` | owner | | `AssetDetail` (idempotent) |
+| POST | `/assets/{uid}/view` | anon (visitors' visits count; Public assets only; rate limited per IP, `Session` policy) / owner | | new `viewCount` (D-12: no audit row, `updatedAt` unchanged) |
+| GET | `/search` | anon (Public assets only) / owner | `q` (2+ characters) | `SearchHit[]` `{ asset: AssetSummary, matchedIn: name/summary/tag/docs }`, at most 20 active assets |
+| GET | `/dashboard/summary` | as Phase 1 | | adds `favorites[AssetSummary x5]` (owner; empty for visitors) and `frequentlyAccessed[AssetSummary x5]` |
+
+Registering an asset (`POST /assets`) now also creates version 1.0.0 ("Registered", empty).
+
+**Limits per version:** 50 files of at most 256 KB, docs at most 128 KB per section, 30 examples (code and JSON at most 64 KB each), 50 dependencies; the whole request stays under the 1 MB body limit. Paths: relative, `[A-Za-z0-9._@-/]`, no `.`/`..`/empty segments, no drive letters, at most 260 characters, unique ignoring case.
+
 ## Later phases (planned contract)
 
 | Phase | Endpoints |
 |---|---|
-| 2 | `/tags` CRUD; `/assets/{uid}/tags` (PUT set); `/assets/{uid}/versions` (GET list, POST create); `/assets/{uid}/versions/{version}` (GET with files, docs, examples, dependencies); `/assets/{uid}/favorite` (PUT/DELETE); `/dashboard/summary` adds `favorites`, `frequentlyAccessed`; `/search?q=` (Ctrl+K across names, summaries, tags, docs) |
 | 3 | `/workspaces` (GET list, POST create from asset version or template); `/workspaces/{uid}` (GET with files); `/workspaces/{uid}/files` (PUT batch save: upserts, renames, deletes); `/workspaces/{uid}/session` (GET/PUT open tabs, layout) |
 | 5 | `/assets/{uid}/versions/{version}/properties` (GET/PUT schema); `/workspaces/{uid}/promote` (scratch → asset) |
 | 6 | `/assets/{uid}/versions/compare?from=&to=` (file diff); `/assets/{uid}/versions/{version}/restore` (creates a new version) |

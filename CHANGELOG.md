@@ -5,3 +5,13 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPrefix` in `scripts/harness.config.json`) that points at the released commit. Check out that branch to see or run an old version. Cut a release with `/release` (skill `release-versioning`).
 
 ## [Unreleased]
+
+### Added
+- Tags: create, rename, archive/restore, assign to assets, filter lists and search by tag; Tags page (Phase 2).
+- Immutable asset versions: 1.0.0 on register, a new version per content save with an owner-chosen semver bump; files, documentation (11 sections), examples (with input/output JSON) and dependencies per version.
+- Asset detail tabs (overview, source, documentation, examples, dependencies, tests, history), a content editor with live Markdown preview and a save-version dialog.
+- Favorites, view counts, dashboard Favorites and Frequently accessed; `/search` for Ctrl+K across names, summaries, tags and docs; Documentation page.
+- Seed library: 68 Private assets (35 from personal projects, 33 generic patterns) loaded by an idempotent content seeder (`Seed:ContentPath`).
+
+### Fixed
+- The content seeder resolves asset dependencies at any depth.
