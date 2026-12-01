@@ -12,10 +12,10 @@ Scope: `roadmap.md` Phase 7 and its scope details (FR-IO-01/02/03, FR-RUN-03/04,
 - [x] Export buttons (asset detail, version page, editor toolbar, assets list)
 
 ## PR (b) — Execution worker
-- [ ] `ExecutionJob` / `ExecutionResult` + migration `AddExecution`; enqueue, status, cancel API (D-47)
-- [ ] Worker service, docker runner with the D-48 isolation flags; runtimes dotnet, python, sql (D-49)
-- [ ] Runtime images and the `worker-containers` CI job (C# runs isolated; timeout, network, memory, pids, output cap)
-- [ ] Run from the editor (Ctrl+Enter) with polling and Cancel
+- [x] `ExecutionJob` / `ExecutionResult` + migration `AddExecution`; enqueue, status, cancel API (D-47)
+- [x] Worker service, docker runner with the D-48 isolation flags; runtimes dotnet, python, sql (D-49)
+- [x] Runtime images and the `worker-containers` CI job (C# runs isolated; timeout, network, memory, pids, output cap): official images (D-49); results come from CI only
+- [x] Run from the editor (Ctrl+Enter) with polling and Cancel
 
 ## PR (c) — npm package
 - [ ] Design `docs/architecture/npm-packages.md`

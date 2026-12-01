@@ -6,7 +6,7 @@ The only record of ERD versions, authors and dates. Rules and the update procedu
 
 | Module | Version | Since set |
 |---|---|---|
-| `codeatlas.md` | v2.4 | 6 |
+| `codeatlas.md` | v2.5 | 7 |
 
 ## Set 1 — 2026-11-30 20:30 +08:00 — repo owner — source rev `docs/specs/srs.md` (2026-11-30)
 
@@ -53,3 +53,11 @@ Unchanged modules: none (single module). Plans citing v2.2: none.
 Unchanged modules: none (single module). Plans citing v2.3: none.
 
 ## Checks
+
+## Set 7 — 2026-12-02 10:00 +08:00 — repo owner — source rev Phase 7b (migration `AddExecution`)
+
+| Module | From → To | Change | Type |
+|---|---|---|---|
+| `codeatlas.md` | v2.4 → v2.5 | `ExecutionJob` and `ExecutionResult` built (D-47): `FilesJson`, `EntryPath`, `WorkerName`, `CancelRequested` and the truncation flags added to the planned design; index (CreatedBy, Status) for the per-user limit; timestamps without time zone as elsewhere | MINOR (additive) |
+
+Unchanged modules: none (single module). Plans citing v2.4: none.

@@ -116,9 +116,17 @@ The planned `GET/PUT /assets/{uid}/versions/{version}/properties` was replaced b
 
 Manifest `codeatlas.json`: `{ format: "codeatlas-asset", formatVersion: 1, name, summary, type, technology, category, visibility, tags[], version, dependencies[{ kind, packageName, versionRange, assetSlug }], properties[], examples[], docs[]?, files[]? }`. Asset dependencies travel by slug and are dropped with a warning when the slug does not exist in the importing library. Downloads use `apiDownload` (`src/api/client.ts`, D-51).
 
+## Phase 7b — Server-side runs
+
+| Method | Path | Auth | Body / query | Returns |
+|---|---|---|---|---|
+| POST | `/workspaces/{uid}/runs` | owner | | 201 `Run` (queued): the workspace's **saved** files; 400 nothing runnable (C#, Python or SQL, one language, no web files; several `.py`/`.sql` need `main.py`/`main.sql`); 429 `TOO_MANY_REQUESTS` with 3 active runs |
+| POST | `/assets/{uid}/versions/{version}/runs` | owner | `version` = semver or `current` | 201 `Run`; 404 unknown version |
+| GET | `/runs/{uid}` | owner (own runs) | | `Run`: `{ uid, runtime, status: queued / running / succeeded / failed / timed-out / cancelled, entryPath, timeoutMs, queuedAt, startedAt, finishedAt, cancelRequested, result: { exitCode, durationMs, stdout, stderr, stdoutTruncated, stderrTruncated } \| null }`; poll while queued or running |
+| POST | `/runs/{uid}/cancel` | owner | | `Run`: a queued run is cancelled at once; a running one gets `cancelRequested` and the worker stops it within a second |
+
 ## Later phases (planned contract)
 
 | Phase | Endpoints |
 |---|---|
-| 7b | `POST /workspaces/{uid}/runs`, `POST /assets/{uid}/versions/{v}/runs`, `GET /runs/{uid}`, `POST /runs/{uid}/cancel` (D-47) |
 | 7c | `GET /assets/{uid}/versions/{v}/npm-package` (D-50) |

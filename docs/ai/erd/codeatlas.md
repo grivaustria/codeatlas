@@ -119,16 +119,19 @@ Design intent for the whole schema (all phases). The server code wins where they
 | WorkspaceSession | WorkspaceSessionId | PK | int | UQ (EditorWorkspaceId, AppUserId); AppUserId cascade |
 | | OpenTabsJson / LayoutJson | | jsonb | restored on reopen; updates skip the audit trail (D-21) |
 | | ActiveFilePath, LastOpenedAt | | varchar(260), timestamp | |
-| ExecutionJob | ExecutionJobId | PK | bigint | Phase 7 |
-| | EditorWorkspaceId / AssetVersionId | FK | int | one of them |
-| | Runtime | | varchar(32) | dotnet, python, sql, node |
-| | Status | | varchar(16) | queued, running, succeeded, failed, timed-out, cancelled |
-| | TimeoutMs / MemoryLimitMb / CpuLimit | | int / int / numeric | |
-| | QueuedAt / StartedAt / FinishedAt | | timestamptz | index (Status, QueuedAt) |
-| ExecutionResult | ExecutionResultId | PK | bigint | UQ (ExecutionJobId) |
-| | ExitCode, DurationMs | | int | |
-| | Stdout / Stderr | | text | truncated to 1 MB |
-| | TestsJson | | jsonb | test results |
+| ExecutionJob | ExecutionJobId | PK | bigint | Phase 7b (built, D-47); the queue: index (Status, QueuedAt) for the worker, index (CreatedBy, Status) for the per-user limit (3 active) |
+| | EditorWorkspaceId / AssetVersionId | FK | int | one of them; both cascade |
+| | Runtime | | varchar(32) | dotnet, python, sql (D-49) |
+| | Status | | varchar(16) | queued, running, succeeded, failed, timed-out, cancelled; claimed by a conditional update on `queued` |
+| | FilesJson | | text | the files copied in at enqueue (`[{ path, content }]`), redacted in the audit log |
+| | EntryPath | | varchar(260) | python / sql entry file; null for dotnet |
+| | TimeoutMs / MemoryLimitMb / CpuLimit | | int / int / numeric(4,2) | from the runtime's limits (D-48) |
+| | QueuedAt / StartedAt / FinishedAt | | timestamp | |
+| | WorkerName / CancelRequested | | varchar(120) / bool | the claiming worker; Cancel on a running job |
+| ExecutionResult | ExecutionResultId | PK | bigint | UQ (ExecutionJobId), cascade |
+| | ExitCode, DurationMs | | int (nullable), int | ExitCode null when no process ran |
+| | Stdout / Stderr | | text | capped at 1 MB each; `StdoutTruncated` / `StderrTruncated` bool; redacted in the audit log |
+| | TestsJson | | jsonb | reserved for test runners (not produced yet) |
 
 ## Preview (Phase 4)
 
