@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import { useAsset } from '@/api/assets';
+import { useVersion } from '@/api/versions';
 import { useAssetWorkspace } from '@/api/workspaces';
 import { ErrorState, LoadingState } from '@/components/shared/state-views';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,9 @@ type AssetWorkspacePageProps = {
 export function AssetWorkspacePage({ slug, surface, previewFrame }: AssetWorkspacePageProps) {
   const asset = useAsset(slug);
   const workspace = useAssetWorkspace(asset.data?.uid);
+  const baseVersion = workspace.data?.baseVersion;
+  // The Props panel follows the version the drafts came from; the editor does not wait for it.
+  const base = useVersion(asset.data?.uid, baseVersion ?? 'current', Boolean(baseVersion));
   const [loadCount, setLoadCount] = useState(0);
 
   if (asset.isPending) return <LoadingState />;
@@ -35,6 +39,7 @@ export function AssetWorkspacePage({ slug, surface, previewFrame }: AssetWorkspa
       workspace={workspace.data}
       surface={surface}
       previewFrame={previewFrame}
+      properties={base.data?.properties}
       onReload={async () => {
         await workspace.refetch();
         setLoadCount((c) => c + 1);
