@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Plus, SquareTerminal } from 'lucide-react';
+import { FileUp, Plus, SquareTerminal } from 'lucide-react';
 import { useDashboardSummary } from '@/api/dashboard';
 import { AssetRows } from '@/components/shared/asset-rows';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/state-views';
@@ -26,6 +26,11 @@ export function DashboardPage() {
             <Button variant="outline" asChild>
               <Link to="/scratch">
                 <SquareTerminal aria-hidden /> Open Scratch Workspace
+              </Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link to="/import">
+                <FileUp aria-hidden /> Import
               </Link>
             </Button>
             <Button asChild>

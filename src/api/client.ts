@@ -46,13 +46,9 @@ function buildUrl(path: string, query: RequestOptions['query']): string {
   return url.toString();
 }
 
-async function send<T>(
-  path: string,
-  options: RequestOptions,
-  token: string | null
-): Promise<{ response: Response; envelope: ApiEnvelope<T> | null }> {
+function requestInit(options: RequestOptions, token: string | null, accept: string): RequestInit {
   const isForm = options.body instanceof FormData;
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  const headers: Record<string, string> = { Accept: accept };
   if (options.body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -62,20 +58,27 @@ async function send<T>(
       : isForm
         ? (options.body as FormData)
         : JSON.stringify(options.body);
-  const response = await fetch(buildUrl(path, options.query), {
-    method: options.method ?? 'GET',
-    headers,
-    body,
-    signal: options.signal,
-  });
-  const text = await response.text();
-  let envelope: ApiEnvelope<T> | null = null;
+  return { method: options.method ?? 'GET', headers, body, signal: options.signal };
+}
+
+function parseEnvelope<T>(text: string): ApiEnvelope<T> | null {
   try {
-    envelope = text ? (JSON.parse(text) as ApiEnvelope<T>) : null;
+    return text ? (JSON.parse(text) as ApiEnvelope<T>) : null;
   } catch {
-    envelope = null;
+    return null;
   }
-  return { response, envelope };
+}
+
+async function send<T>(
+  path: string,
+  options: RequestOptions,
+  token: string | null
+): Promise<{ response: Response; envelope: ApiEnvelope<T> | null }> {
+  const response = await fetch(
+    buildUrl(path, options.query),
+    requestInit(options, token, 'application/json')
+  );
+  return { response, envelope: parseEnvelope<T>(await response.text()) };
 }
 
 export function storeTokens(tokens: TokenPair) {
@@ -149,4 +152,45 @@ export async function apiPaged<T>(path: string, options: RequestOptions = {}): P
     totalCount: meta.totalCount ?? data.length,
     totalPages: meta.totalPages ?? 1,
   };
+}
+
+export type Download = { blob: Blob; fileName: string };
+
+/** The file name from `Content-Disposition`, else `fallback` (the header may be hidden cross-origin). */
+function fileNameOf(response: Response, fallback: string): string {
+  const header = response.headers.get('Content-Disposition') ?? '';
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(header);
+  if (encoded) return decodeURIComponent(encoded[1]);
+  const plain = /filename="?([^";]+)"?/i.exec(header);
+  return plain ? plain[1] : fallback;
+}
+
+/**
+ * A file download (ZIP exports, D-46; approved addition 2026-12-01): same auth and refresh as `apiRequest`,
+ * but the body is returned as a Blob. Errors still arrive as the JSON envelope and throw `ApiError`.
+ */
+export async function apiDownload(
+  path: string,
+  fallbackName: string,
+  options: RequestOptions = {}
+): Promise<Download> {
+  const run = (token: string | null) =>
+    fetch(buildUrl(path, options.query), requestInit(options, token, '*/*'));
+  let token = options.auth ? useAuthStore.getState().accessToken : null;
+  let response = await run(token);
+
+  if (options.auth && response.status === 401) {
+    token = await refreshSession();
+    if (token) response = await run(token);
+  }
+
+  if (!response.ok) {
+    const envelope = parseEnvelope<unknown>(await response.text());
+    throw new ApiError(
+      response.status,
+      envelope?.error.type ?? 'SYSTEM_ERROR',
+      envelope?.error.message ?? `Request failed (${response.status}).`
+    );
+  }
+  return { blob: await response.blob(), fileName: fileNameOf(response, fallbackName) };
 }
