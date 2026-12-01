@@ -4,7 +4,7 @@ import type { Bump, VersionDetail, VersionInput } from '@/api/versions';
 export type SnapshotBody = Omit<VersionInput, 'bump' | 'changeDescription' | 'baseVersion'>;
 
 export function toSnapshotBody(version: VersionDetail | undefined): SnapshotBody {
-  if (!version) return { files: [], docs: [], examples: [], dependencies: [] };
+  if (!version) return { files: [], docs: [], examples: [], dependencies: [], properties: [] };
   return {
     files: version.files.map((f) => ({ path: f.path, language: f.language, content: f.content })),
     docs: version.docs.map((d) => ({ section: d.section, markdown: d.markdown })),
@@ -20,6 +20,15 @@ export function toSnapshotBody(version: VersionDetail | undefined): SnapshotBody
       packageName: d.packageName,
       versionRange: d.versionRange,
       dependsOnAssetUid: d.asset?.uid ?? null,
+    })),
+    // Properties are part of the snapshot (D-31): leaving them out would drop them on the next save.
+    properties: version.properties.map((p) => ({
+      name: p.name,
+      label: p.label,
+      kind: p.kind,
+      schema: p.schema,
+      defaultValue: p.defaultValue,
+      isRequired: p.isRequired,
     })),
   };
 }
