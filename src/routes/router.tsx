@@ -172,6 +172,21 @@ const assetContentRoute = createRoute({
   },
 });
 
+const AssetVersionLazy = lazyRouteComponent(
+  () => import('@/pages/assets/version'),
+  'AssetVersionPage'
+);
+
+// Read-only view of one version; visibility follows the asset (anonymous for Public assets).
+const assetVersionRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/assets/$slug/versions/$version',
+  component: function AssetVersionRoute() {
+    const { slug, version } = assetVersionRoute.useParams();
+    return <AssetVersionLazy key={`${slug}-${version}`} slug={slug} version={version} />;
+  },
+});
+
 // Monaco and the editor load only on this route (NFR-PERF-02).
 const AssetWorkspaceLazy = lazyRouteComponent(
   () => import('@/pages/assets/workspace'),
@@ -264,6 +279,7 @@ const routeTree = rootRoute.addChildren([
   editAssetRoute,
   assetContentRoute,
   assetWorkspaceRoute,
+  assetVersionRoute,
   scratchRoute,
   scratchWorkspaceRoute,
   categoriesRoute,
