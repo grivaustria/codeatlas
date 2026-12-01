@@ -56,6 +56,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     public async Task ExecuteInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken = default)
     {
+        // Inside an outer unit (an import registering several assets) the work joins it: all or nothing.
+        if (Database.CurrentTransaction is not null)
+        {
+            await work(cancellationToken);
+            return;
+        }
+
         // Through the execution strategy so a retrying provider can replay the whole unit.
         var strategy = Database.CreateExecutionStrategy();
         await strategy.ExecuteAsync(async () =>
