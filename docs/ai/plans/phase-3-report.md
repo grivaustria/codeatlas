@@ -125,6 +125,7 @@ The smoke run checked:
 - Renaming a file gives its Monaco model a new URI, so undo history for that file starts fresh.
 - While Monaco has focus, its own chords (Ctrl+K …) take precedence over the app's Ctrl+K palette.
 - The Phase 2 content editor still creates versions directly; the Phase 6 version UI replaces that flow. The workspace and the content editor are separate: a version saved from the content editor shows in the workspace as "newer version, Reset to load it".
+- The production build needs about 2–4 GB of Node heap: Vite re-bundles the TypeScript compiler for Monaco's TS worker. `npm run build` sets `--max-old-space-size=4096`. CI's first run hit the ~2 GB default and ran out of memory; this was reproduced locally with a 2 GB cap and passes with 4 GB.
 - Only React's types are available to TypeScript. Imports of other npm packages show "cannot find module" until Phase 4 decides the dependency allow-list.
 
 ## Remaining work
