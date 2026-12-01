@@ -1,0 +1,8 @@
+{
+  "name": "Fixture size label",
+  "summary": "A label that wraps the byte badge (a second level of asset dependencies).",
+  "type": "component",
+  "technology": "react",
+  "source": "generic",
+  "dependencies": [{ "asset": "fixture-byte-badge" }]
+}
