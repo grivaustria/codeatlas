@@ -13,10 +13,17 @@ import type { PanelImperativeHandle } from 'react-resizable-panels';
 import { useStore } from 'zustand';
 import type { Workspace, WorkspaceSaveInput, WorkspaceSessionInput } from '@/api/workspaces';
 import { LoadingState } from '@/components/shared/state-views';
-import { Badge } from '@/components/ui/badge';
+import type { PreviewTemplate } from '@/components/preview/preview-files';
+import type {
+  ConsoleLine,
+  PreviewError,
+  PreviewFrameProps,
+  PreviewStatus,
+} from '@/components/preview/preview-types';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
-import { DiagnosticsPanel } from './diagnostics-panel';
+import { BottomPanel } from './bottom-panel';
 import type { Diagnostic, EditorCommands, EditorSurfaceProps } from './editor-surface';
+import { EditorPreview } from './editor-preview';
 import { EditorTabs } from './editor-tabs';
 import { EditorToolbar, type PanelId } from './editor-toolbar';
 import { FileTree } from './explorer/file-tree';
@@ -67,14 +74,44 @@ export type WorkspaceEditorProps = {
   banner?: ReactNode;
   /** The code surface; defaults to the lazy Monaco pane (tests pass a plain one). */
   surface?: ComponentType<EditorSurfaceProps>;
+  /** Saves the preview template (D-26); null = infer from the files. */
+  onTemplateChange: (template: PreviewTemplate | null) => Promise<unknown>;
+  /** The preview frame; defaults to the lazy Sandpack frame (tests pass a plain one). */
+  previewFrame?: ComponentType<PreviewFrameProps>;
 };
 
+/** Preview errors and blocked packages as problems, next to the editor's diagnostics. */
+function previewProblems(error: PreviewError | null, blocked: string[]): Diagnostic[] {
+  const notListed = blocked.map((name) => ({
+    path: '(preview)',
+    line: 1,
+    column: 1,
+    severity: 'warning' as const,
+    message: `'${name}' is not on the preview allow-list, so the preview cannot load it.`,
+  }));
+  if (!error) return notListed;
+  const failed = {
+    path: error.path ?? '(preview)',
+    line: error.line ?? 1,
+    column: error.column ?? 1,
+    severity: 'error' as const,
+    message: error.message,
+  };
+  return [failed, ...notListed];
+}
+
 /**
- * The reusable multi-file editor (FR-EDIT-01…04): explorer, tabs and code surface, a preview placeholder
- * (Phase 4) and a problems panel, in resizable panels whose layout is restored from the server.
+ * The reusable multi-file editor (FR-EDIT-01…04, FR-RUN-01…03): explorer, tabs and code surface, a live
+ * preview and a problems/console panel, in resizable panels whose layout is restored from the server.
  */
 export function WorkspaceEditor(props: WorkspaceEditorProps) {
-  const { workspace, onDirtyChange, banner, surface: Surface = MonacoSurface } = props;
+  const {
+    workspace,
+    onDirtyChange,
+    banner,
+    surface: Surface = MonacoSurface,
+    previewFrame,
+  } = props;
   const [store] = useState(() => createWorkspaceStore(workspace));
   const layout = useStore(store, (s) => s.layout);
   const setLayout = useStore(store, (s) => s.setLayout);
@@ -83,6 +120,12 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
   const [commands, setCommands] = useState<EditorCommands | null>(null);
   const [diagnostics, setDiagnostics] = useState<Diagnostic[]>([]);
   const [quickOpen, setQuickOpen] = useState(false);
+  const [runKey, setRunKey] = useState(0);
+  const [ranFiles, setRanFiles] = useState(() => store.getState().files);
+  const [consoleLines, setConsoleLines] = useState<ConsoleLine[]>([]);
+  const [status, setStatus] = useState<PreviewStatus>('loading');
+  const [previewError, setPreviewError] = useState<PreviewError | null>(null);
+  const [blocked, setBlocked] = useState<string[]>([]);
   const callbacks = useRef(props);
   const explorerRef = useRef<PanelImperativeHandle | null>(null);
   const previewRef = useRef<PanelImperativeHandle | null>(null);
@@ -149,14 +192,30 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
     }
   }, [store]);
 
+  // Run: show the current buffers (also when auto refresh is off) and restart the frame.
+  const run = useCallback(() => {
+    setRanFiles(store.getState().files);
+    setRunKey((key) => key + 1);
+  }, [store]);
+
+  const changeTemplate = (template: PreviewTemplate | null) => {
+    store.getState().setTemplate(template);
+    callbacks.current.onTemplateChange(template).catch(() => undefined);
+  };
+
   const shortcuts = useMemo(
     () => ({
       save: () => void save(),
       format: () => commands?.format(),
       quickOpen: () => setQuickOpen(true),
+      run,
     }),
-    [save, commands]
+    [save, commands, run]
   );
+  const problems = [...diagnostics, ...previewProblems(previewError, blocked)];
+  const revealProblem = (d: Diagnostic) => {
+    if (d.path in store.getState().files) commands?.reveal(d.path, d.line, d.column);
+  };
   const onKeyDown = useEditorShortcuts(shortcuts);
 
   const panels: Record<PanelId, boolean> = {
@@ -188,6 +247,8 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
           onTogglePanel={togglePanel}
           onReset={() => void reset()}
           baseVersion={workspace.baseVersion}
+          onRun={run}
+          onTemplateChange={changeTemplate}
         />
         <ResizablePanelGroup
           orientation="vertical"
@@ -231,13 +292,15 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
                 minSize="15"
                 panelRef={previewRef}
               >
-                <section
-                  aria-label="Preview"
-                  className="text-muted-foreground flex h-full flex-col items-center justify-center gap-2 p-4 text-center text-sm"
-                >
-                  <Badge variant="muted">Phase 4</Badge>
-                  The live preview arrives with Phase 4.
-                </section>
+                <EditorPreview
+                  runKey={runKey}
+                  ranFiles={ranFiles}
+                  frame={previewFrame}
+                  onConsole={setConsoleLines}
+                  onStatus={setStatus}
+                  onError={setPreviewError}
+                  onBlocked={setBlocked}
+                />
               </ResizablePanel>
             </ResizablePanelGroup>
           </ResizablePanel>
@@ -249,20 +312,12 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
             minSize="10"
             panelRef={bottomRef}
           >
-            <section aria-label="Problems" className="flex h-full min-h-0 flex-col">
-              <div className="flex items-center gap-3 border-b px-3 py-1 text-xs font-semibold">
-                <span>Problems ({diagnostics.length})</span>
-                <span className="text-muted-foreground font-normal">
-                  Console <Badge variant="muted">Phase 4</Badge>
-                </span>
-              </div>
-              <div className="min-h-0 flex-1 overflow-auto">
-                <DiagnosticsPanel
-                  diagnostics={diagnostics}
-                  onSelect={(d) => commands?.reveal(d.path, d.line, d.column)}
-                />
-              </div>
-            </section>
+            <BottomPanel
+              problems={problems}
+              console={consoleLines}
+              status={status}
+              onSelectProblem={revealProblem}
+            />
           </ResizablePanel>
         </ResizablePanelGroup>
         <QuickOpenDialog open={quickOpen} onOpenChange={setQuickOpen} />
