@@ -124,6 +124,13 @@ public static class ArchiveReader
             return null;
         }
 
+        // The declared ratio rejects a bomb before any byte is inflated; a header that understates the size cannot
+        // help, because decompression stops at the declared length, and the measured ratio is checked while reading.
+        if (entry.Length > RatioFloorBytes && entry.Length > Math.Max(1, entry.CompressedLength) * MaxRatio)
+        {
+            throw Reject("the entry '" + Shown(path) + "' expands suspiciously (compression ratio over " + MaxRatio + ").");
+        }
+
         var bytes = ReadCapped(entry, path, ref total);
         if (bytes is null)
         {
