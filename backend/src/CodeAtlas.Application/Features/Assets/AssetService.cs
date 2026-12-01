@@ -153,14 +153,21 @@ public sealed class AssetService(IAppDbContext db, IRequestContext request, Time
     /// Inserts a new asset and its version 1.0.0 in one transaction. Asset and version reference each other,
     /// so the current-version pointer is set by a second, direct update (the inserts carry the audit trail).
     /// </summary>
+    /// <remarks><paramref name="attach"/> runs before the save, so a related change (a promoted workspace) shares the transaction.</remarks>
     public async Task RegisterAsync(
-        Asset entity, string description, VersionSnapshot snapshot, IReadOnlyDictionary<Guid, int> dependencyIds, CancellationToken cancellationToken)
+        Asset entity,
+        string description,
+        VersionSnapshot snapshot,
+        IReadOnlyDictionary<Guid, int> dependencyIds,
+        CancellationToken cancellationToken,
+        Action<AssetVersion>? attach = null)
     {
         await db.ExecuteInTransactionAsync(async ct =>
         {
             db.Assets.Add(entity);
             var version = VersionService.NewVersion(entity, SemanticVersion.Initial, description, snapshot, dependencyIds);
             db.AssetVersions.Add(version);
+            attach?.Invoke(version);
             await db.SaveChangesAsync(ct);
             await db.Assets.Where(a => a.AssetId == entity.AssetId)
                 .ExecuteUpdateAsync(set => set.SetProperty(a => a.CurrentVersionId, version.AssetVersionId), ct);
@@ -279,6 +286,14 @@ public sealed class AssetService(IAppDbContext db, IRequestContext request, Time
             a.CurrentVersion == null ? null : a.CurrentVersion.Version,
             a.ViewCount,
             userId != null && a.Favorites.Any(f => f.AppUserId == userId)));
+
+    /// <summary>A new, unsaved asset with <paramref name="input"/> applied and checked (type, category, technology, slug).</summary>
+    public async Task<Asset> PrepareNewAsync(AssetInput input, CancellationToken cancellationToken)
+    {
+        var entity = new Asset();
+        await ApplyAsync(entity, input, cancellationToken);
+        return entity;
+    }
 
     private async Task ApplyAsync(Asset entity, AssetInput input, CancellationToken cancellationToken)
     {

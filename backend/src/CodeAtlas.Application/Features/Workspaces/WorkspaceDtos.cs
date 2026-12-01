@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
+using CodeAtlas.Application.Features.Assets;
 using CodeAtlas.Application.Features.Versions;
 
 namespace CodeAtlas.Application.Features.Workspaces;
@@ -36,6 +37,30 @@ public sealed record WorkspaceSaveInput(
     [Range(0, int.MaxValue)] int Revision,
     IReadOnlyList<VersionFileInput>? Files,
     IReadOnlyList<string>? Folders);
+
+/// <summary>A scratch project in the Scratch Workspace list (D-35).</summary>
+public sealed record ScratchSummaryDto(Guid Uid, string Name, string? Template, int FileCount, DateTime UpdatedAt, bool IsActive);
+
+/// <summary>A new scratch project: name, optional template and its starting files (D-35).</summary>
+public sealed record ScratchCreateInput(
+    [Required, MaxLength(120)] string Name,
+    [MaxLength(16)] string? Template,
+    IReadOnlyList<VersionFileInput>? Files,
+    IReadOnlyList<string>? Folders);
+
+public sealed record WorkspaceNameInput([Required, MaxLength(120)] string Name);
+
+/// <summary>
+/// Promotes a scratch project (D-36). <see cref="Revision"/> is the saved revision the owner promotes; the asset
+/// fields are the same as when registering an asset.
+/// </summary>
+public sealed record PromoteInput([Range(0, int.MaxValue)] int Revision, [Required] AssetInput Asset);
+
+public sealed class ScratchQuery
+{
+    /// <summary>true lists archived scratch projects instead of active ones.</summary>
+    public bool Archived { get; set; }
+}
 
 /// <summary>The preview template (D-26); null lets the editor infer it from the files.</summary>
 public sealed record WorkspaceTemplateInput([MaxLength(16)] string? Template);
