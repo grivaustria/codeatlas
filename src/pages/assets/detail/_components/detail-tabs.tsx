@@ -3,10 +3,7 @@ import { cn } from '@/utils/cn';
 import { DETAIL_TABS, type DetailTab } from './detail-tab-ids';
 
 /** Sections later phases fill in (FR-LIB-03): shown disabled with their phase, never mocked. */
-const COMING = [
-  { label: 'Preview', phase: 'Phase 4' },
-  { label: 'Configuration', phase: 'Phase 5' },
-];
+const COMING = [{ label: 'Configuration', phase: 'Phase 5' }];
 
 type DetailTabsProps = {
   active: DetailTab;

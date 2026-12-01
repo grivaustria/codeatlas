@@ -1,9 +1,10 @@
 import { Link } from '@tanstack/react-router';
 import { Archive, ArchiveRestore, Eye, FilePen, Lock, Pencil, SquareCode } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ComponentType } from 'react';
 import { useAsset, useRecordAssetView, useSetAssetActive } from '@/api/assets';
 import type { Asset } from '@/api/assets';
 import { useVersion } from '@/api/versions';
+import type { PreviewFrameProps } from '@/components/preview/preview-types';
 import { AssetDocs } from '@/components/shared/asset-docs';
 import { FavoriteToggle } from '@/components/shared/favorite-toggle';
 import { MarkdownView } from '@/components/shared/markdown-view';
@@ -17,15 +18,19 @@ import { DependenciesTab, ExamplesTab } from './_components/content-tabs';
 import type { DetailTab } from './_components/detail-tab-ids';
 import { DetailTabs } from './_components/detail-tabs';
 import { HistoryTab } from './_components/history-tab';
+import { PreviewTab } from './_components/preview-tab';
 import { SourceTab } from './_components/source-tab';
 
 type AssetDetailPageProps = {
   slug: string;
   tab?: DetailTab;
   onTabChange?: (tab: DetailTab) => void;
+  /** The preview frame; the route leaves it unset (Sandpack). Tests pass a plain one. */
+  previewFrame?: ComponentType<PreviewFrameProps>;
 };
 
-export function AssetDetailPage({ slug, tab = 'overview', onTabChange }: AssetDetailPageProps) {
+export function AssetDetailPage(props: AssetDetailPageProps) {
+  const { slug, tab = 'overview', onTabChange, previewFrame } = props;
   const asset = useAsset(slug);
   const signedIn = useIsSignedIn();
   const setActive = useSetAssetActive();
@@ -117,7 +122,12 @@ export function AssetDetailPage({ slug, tab = 'overview', onTabChange }: AssetDe
       </header>
       {setActive.isError ? <ErrorState error={setActive.error} /> : null}
 
-      <AssetContent asset={a} tab={tab} onTabChange={onTabChange ?? (() => undefined)} />
+      <AssetContent
+        asset={a}
+        tab={tab}
+        onTabChange={onTabChange ?? (() => undefined)}
+        previewFrame={previewFrame}
+      />
     </article>
   );
 }
@@ -139,10 +149,12 @@ function AssetContent({
   asset,
   tab,
   onTabChange,
+  previewFrame,
 }: {
   asset: Asset;
   tab: DetailTab;
   onTabChange: (tab: DetailTab) => void;
+  previewFrame?: ComponentType<PreviewFrameProps>;
 }) {
   const signedIn = useIsSignedIn();
   const version = useVersion(asset.uid, 'current', Boolean(asset.currentVersion));
@@ -159,6 +171,7 @@ function AssetContent({
     if (version.isError)
       return <ErrorState error={version.error} onRetry={() => version.refetch()} />;
     const v = version.data;
+    if (active === 'preview') return <PreviewTab files={files} frame={previewFrame} />;
     if (active === 'source') return <SourceTab files={sources} emptyTitle="No source files yet" />;
     if (active === 'tests') return <SourceTab files={tests} emptyTitle="No tests yet" />;
     if (active === 'docs') return <AssetDocs docs={v.docs} slug={asset.slug} editable={signedIn} />;
