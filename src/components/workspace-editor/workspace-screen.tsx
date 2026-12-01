@@ -22,6 +22,7 @@ type WorkspaceScreenProps = {
   /** Replaces the editor with the server's drafts. */
   onReload: () => Promise<void>;
   onDirtyChange?: (dirty: boolean) => void;
+  properties?: WorkspaceEditorProps['properties'];
 };
 
 /**
@@ -29,7 +30,7 @@ type WorkspaceScreenProps = {
  * Shared by the asset editor and the Scratch Workspace (D-35).
  */
 export function WorkspaceScreen(props: WorkspaceScreenProps) {
-  const { workspace, header, surface, previewFrame, onReload, onDirtyChange } = props;
+  const { workspace, header, surface, previewFrame, onReload, onDirtyChange, properties } = props;
   const saveFiles = useSaveWorkspaceFiles();
   const saveSession = useSaveWorkspaceSession();
   const reset = useResetWorkspace();
@@ -96,6 +97,7 @@ export function WorkspaceScreen(props: WorkspaceScreenProps) {
           banner={banner}
           surface={surface}
           previewFrame={previewFrame}
+          properties={properties}
           onTemplateChange={(template) => setTemplate.mutateAsync({ uid: workspace.uid, template })}
         />
       </div>
