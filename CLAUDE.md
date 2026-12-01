@@ -86,6 +86,7 @@ When in doubt, match the surrounding file; never reformat a file you are not oth
 npm ci; dotnet restore backend/CodeAtlas.slnx
 docker compose up -d db; dotnet run --project backend/src/CodeAtlas.Api; npm run dev
 dotnet run --project backend/src/CodeAtlas.Api --launch-profile http-sqlite   # no Docker/Postgres: SQLite in App_Data/
+dotnet run --project backend/src/CodeAtlas.Worker   # execution worker for C#/Python/SQL runs (needs Docker; same DB settings as the API)
 npm run format               # frontend: Prettier on src/, always first before a commit
 npm run ci:check             # frontend: type-check && lint && format:check, always second (same as CI)
 npm test; dotnet test --solution backend/CodeAtlas.slnx

@@ -37,7 +37,7 @@ Source files are rows (`AssetFile.Content`, `WorkspaceFile.Content`), not blobs:
 
 ## 5. Execution (Phase 7)
 
-`ExecutionJob` rows act as the queue. A separate worker service (not the API process) claims jobs (`FOR UPDATE SKIP LOCKED`), starts a throw-away Docker container per job with `--network none`, read-only root, CPU/memory/pids limits and a wall-clock timeout, collects output into `ExecutionResult`, and removes the container. Runtimes are plugins (`IExecutionRuntime`: image, file layout, command). The API only enqueues and reads results.
+Built in Phase 7b (D-47…D-49, D-52). `ExecutionJob` rows are the queue: the API (`ExecutionService`) copies the files into the job, enqueues, reads and cancels; it never runs code. The worker (`src/CodeAtlas.Worker`, its own process and image) claims the oldest queued job with a conditional update on `Status = queued` (`JobDispatcher`; works on PostgreSQL and SQLite, so no `SKIP LOCKED`), runs it through `ISandboxRunner` (`DockerRunner`: the docker CLI, one `--rm` container per job, files in as a tar on stdin, isolation flags in D-48), stores `ExecutionResult` and fails jobs a lost worker left running. Runtimes are data (`RuntimeCatalog`: image, fixed script, environment, support files, limits). Real containers are tested only in CI (`worker-containers`).
 
 ## 6. Testing
 
