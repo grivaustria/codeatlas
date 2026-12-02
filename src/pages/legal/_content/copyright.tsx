@@ -1,6 +1,6 @@
 import type { LegalDocument } from '../legal.types';
 import { ContactLink } from './contact-link';
-import { COPYRIGHT_YEAR, OPERATOR } from './operator';
+import { COPYRIGHT_YEAR, OPERATOR, THIRD_PARTY_NOTICES_URL } from './operator';
 
 // Reviewer notes: complaints are handled by email and a written procedure; the restriction tools are
 // the existing Private/archive actions and the audit log is the trail (D-56). No form or queue.
@@ -47,12 +47,19 @@ export const copyrightPolicy: LegalDocument = {
       id: 'attribution',
       heading: 'Attribution and third-party code',
       body: (
-        <p>
-          Assets are written for CodeAtlas. Where an asset relies on third-party packages, those
-          packages remain under their own licences and their notices are kept. If you believe an
-          asset contains your work without the credit or licence it needs, report it as described
-          below.
-        </p>
+        <>
+          <p>
+            Assets are written for CodeAtlas. Where an asset relies on third-party packages, those
+            packages remain under their own licences and their notices are kept. If you believe an
+            asset contains your work without the credit or licence it needs, report it as described
+            below.
+          </p>
+          {/* status: implemented — public/third-party-notices.txt generated on every build (npm run notices, scripts/check-licenses.mjs; overrides in scripts/notices/). */}
+          <p>
+            CodeAtlas itself is built with open-source software. Its licences and copyright notices
+            are listed in the <a href={THIRD_PARTY_NOTICES_URL}>third-party notices</a>.
+          </p>
+        </>
       ),
     },
     {

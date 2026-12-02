@@ -17,3 +17,6 @@ coverage/
 
 # --- IDE state (Visual Studio) ---
 .vs/
+
+# Generated on every build and dev start (npm run notices); never edit by hand
+public/third-party-notices.txt
