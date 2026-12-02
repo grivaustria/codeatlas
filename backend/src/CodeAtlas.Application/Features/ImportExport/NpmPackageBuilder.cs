@@ -26,6 +26,9 @@ public static class NpmPackageBuilder
     private static readonly string[] ReactPackages = ["react", "react-dom"];
     private static readonly string[] EntryCandidates = ["index.ts", "index.tsx", "src/index.ts", "src/index.tsx"];
 
+    /// <summary>Root files the builder writes itself; a stored file with one of these names is kept beside them, renamed.</summary>
+    private static readonly string[] GeneratedNames = ["package.json", "README.md", LicenseTexts.FileName];
+
     /// <summary>The same timestamp `npm pack` writes, so equal content gives equal bytes.</summary>
     private static readonly DateTimeOffset FixedTime = new(1985, 10, 26, 8, 15, 0, TimeSpan.Zero);
 
@@ -67,11 +70,29 @@ public static class NpmPackageBuilder
 
         var files = version.Files
             .Where(f => f.Path != "preview.tsx" && !f.Path.Contains(".test.", StringComparison.Ordinal) && !f.Path.Contains(".spec.", StringComparison.Ordinal))
+            .Select(f => f with { Path = PackagePath(f.Path) })
             .OrderBy(f => f.Path, StringComparer.Ordinal)
             .ToList();
         return files.Any(IsTypeScript)
             ? files
             : throw ApiException.Validation("Version " + version.Version + " has no TypeScript (.ts or .tsx) source to package.");
+    }
+
+    /// <summary>
+    /// A stored root <c>LICENSE</c>, <c>README.md</c> or <c>package.json</c> (an import keeps upstream licence files)
+    /// would be a second tar entry with the same name and, on extraction, replace the generated one. It is kept as
+    /// <c>LICENSE.upstream</c>, <c>README.upstream.md</c> or <c>package.upstream.json</c> instead.
+    /// </summary>
+    internal static string PackagePath(string path)
+    {
+        var generated = GeneratedNames.FirstOrDefault(name => string.Equals(name, path, StringComparison.OrdinalIgnoreCase));
+        if (generated is null)
+        {
+            return path;
+        }
+
+        var dot = path.LastIndexOf('.');
+        return dot <= 0 ? path + ".upstream" : path[..dot] + ".upstream" + path[dot..];
     }
 
     internal static string Entry(IReadOnlyList<VersionFileDto> files)

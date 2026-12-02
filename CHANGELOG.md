@@ -9,6 +9,16 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 ### Changed
 - CI is two workflows: `frontend.yml` (jobs `build`, `gates`, `leaks`, replacing `ci.yml`, `quality-gates.yml` and `leak-guard.yml`) and `backend.yml` (unchanged).
 
+### Fixed
+- Stage 4 review of the legal programme:
+  - The third-party notices now include shadcn/ui (`src/components/ui/`, MIT; `legal.notices.vendored`) and packages' own `ThirdPartyNotices.txt` files (Monaco's embedded notices).
+  - An npm package no longer contains two `LICENSE` (or `README.md`, `package.json`) entries: a stored root file with one of those names is kept as `LICENSE.upstream`, `README.upstream.md` or `package.upstream.json`.
+  - A copyright holder with line breaks, control or bidirectional-text characters is refused (server and form), since it is written into LICENSE files.
+  - The copyright year may be any year some time zone has reached (UTC+14), so the form and server agree on New Year's morning.
+  - An asset whose licence was later deactivated can still be edited.
+  - Privacy policy: the one-month limit now names the audit log; the hosting provider's logs are marked as not yet covered (Q-02); the owner's session token and the preview bundler's own browser storage are disclosed.
+  - The nodebox licence exception applies to version 0.1.8 only.
+
 ### Added
 - Third-party notices for the front end: `npm run notices` (run before every build and dev start) writes `public/third-party-notices.txt` with the licence and notice texts of every package in the bundle, including the build tools whose code ships, and upstream texts (`scripts/notices/`) for the seven packages that ship none. Served at `/third-party-notices.txt` and linked from the footer and the Copyright and Licensing Policy. Harness `check-licenses.mjs` updated from the kit (`--ecosystem`, `--include`, plain-text notices, overrides).
 - Legal programme Phases 5–6: the owner's runbook `docs/ai/legal-procedures.md` (copyright and abuse reports, privacy requests, breach response, changing a legal page) and the programme report `docs/ai/plans/legal-program-report.md` (ten deliverables, outstanding gaps, provisions for a lawyer, pre-launch checklist).

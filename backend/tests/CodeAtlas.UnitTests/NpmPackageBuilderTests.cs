@@ -100,6 +100,31 @@ public sealed class NpmPackageBuilderTests
     }
 
     [Fact]
+    public void Stored_root_licence_readme_and_package_json_are_kept_beside_the_generated_ones()
+    {
+        var version = Version([File("index.ts"), File("LICENSE", "UPSTREAM LICENCE"), File("readme.md", "UPSTREAM README"), File("package.json", "{}"), File("docs/LICENSE", "NESTED")]);
+        var tar = NpmPackageBuilder.Build(Asset(), version);
+
+        var names = new List<string>();
+        using (var gzip = new GZipStream(new MemoryStream(tar), CompressionMode.Decompress))
+        using (var reader = new TarReader(gzip))
+        {
+            while (reader.GetNextEntry() is { } entry)
+            {
+                names.Add(entry.Name);
+            }
+        }
+
+        Assert.Equal(names.Count, names.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        var entries = Read(tar);
+        Assert.Contains("All rights reserved.", entries["package/LICENSE"], StringComparison.Ordinal);
+        Assert.Equal("UPSTREAM LICENCE", entries["package/LICENSE.upstream"]);
+        Assert.Equal("UPSTREAM README", entries["package/readme.upstream.md"]);
+        Assert.Equal("{}", entries["package/package.upstream.json"]);
+        Assert.Equal("NESTED", entries["package/docs/LICENSE"]);
+    }
+
+    [Fact]
     public void A_helper_with_one_file_uses_it_as_the_entry_and_has_no_peers()
     {
         var entries = Read(NpmPackageBuilder.Build(Asset("helper", "typescript"), Version([File("format-bytes.ts")])));

@@ -3,6 +3,9 @@ import type { AssetInput } from '@/api/assets';
 
 export const MIN_COPYRIGHT_YEAR = 1970;
 
+/** Line breaks, control and format (e.g. bidirectional) characters: the holder is written into LICENSE files. */
+const HIDDEN_CHARACTERS = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+
 /** Mirrors the backend AssetInput rules, including the publish gate (legal programme Phase 3). */
 export const assetSchema = z
   .object({
@@ -17,13 +20,21 @@ export const assetSchema = z
     technologyCode: z.string(),
     visibility: z.enum(['Private', 'Public']),
     licenseCode: z.string(),
-    copyrightHolder: z.string().trim().max(200, 'At most 200 characters.'),
+    copyrightHolder: z
+      .string()
+      .trim()
+      .max(200, 'At most 200 characters.')
+      .refine(
+        (holder) => !HIDDEN_CHARACTERS.test(holder),
+        'Use one line of plain text (no line breaks or control characters).'
+      ),
     copyrightYear: z
       .string()
       .trim()
       .regex(/^(\d{4})?$/, 'Use a four-digit year.'),
   })
   .superRefine((values, ctx) => {
+    // The browser's own year: the server accepts any year some time zone has reached (UTC+14).
     const year = Number(values.copyrightYear);
     if (values.copyrightYear && (year < MIN_COPYRIGHT_YEAR || year > new Date().getFullYear())) {
       ctx.addIssue({
