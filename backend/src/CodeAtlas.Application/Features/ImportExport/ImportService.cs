@@ -42,7 +42,7 @@ public sealed class ImportService(IAppDbContext db, AssetService assets, Version
             foreach (var (choice, candidate) in chosen)
             {
                 var asset = await assets.PrepareNewAsync(
-                    new AssetInput(choice.Name, choice.Summary, choice.TypeCode, choice.CategoryUid, choice.TechnologyCode, choice.Visibility), ct);
+                    new AssetInput(choice.Name, choice.Summary, choice.TypeCode, choice.CategoryUid, choice.TechnologyCode, choice.Visibility, choice.LicenseCode, choice.CopyrightHolder, choice.CopyrightYear), ct);
                 foreach (var tag in candidate.Draft.Tags)
                 {
                     asset.AssetTags.Add(new AssetTag { Tag = await TagAsync(tag, ct) });

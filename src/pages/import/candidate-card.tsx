@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import type { AssetFieldOptions } from '@/pages/assets/form/asset-fields';
+import { LicenseFields } from '@/pages/assets/form/license-fields';
 import type { ImportValues } from './import-schema';
 
 type SelectProps = { id: string; label: string; error?: string; children: ReactNode };
@@ -169,6 +170,20 @@ export function CandidateCard(props: CandidateCardProps) {
                 <option value="Public">Public (anyone can read)</option>
               </Select>
             </div>
+            <LicenseFields
+              idPrefix={id('')}
+              licenses={options.licenses}
+              fields={{
+                licenseCode: register(`items.${index}.licenseCode`),
+                copyrightHolder: register(`items.${index}.copyrightHolder`),
+                copyrightYear: register(`items.${index}.copyrightYear`),
+              }}
+              errors={{
+                licenseCode: fieldErrors?.licenseCode?.message,
+                copyrightHolder: fieldErrors?.copyrightHolder?.message,
+                copyrightYear: fieldErrors?.copyrightYear?.message,
+              }}
+            />
           </div>
         ) : null}
         {candidate.files.length > 0 ? (

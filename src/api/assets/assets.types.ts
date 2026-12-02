@@ -24,6 +24,19 @@ export type Asset = {
   viewCount: number;
   /** Always false for visitors. */
   isFavorite: boolean;
+  /** The licence the owner chose; null = not confirmed yet (all rights reserved). Required for Public. */
+  license: AssetLicense | null;
+  copyrightHolder: string | null;
+  copyrightYear: number | null;
+};
+
+export type AssetLicense = {
+  code: string;
+  spdxId: string | null;
+  name: string;
+  summary: string;
+  requirements: string;
+  fullTextUrl: string | null;
 };
 
 export type AssetInput = {
@@ -33,6 +46,10 @@ export type AssetInput = {
   categoryUid?: string | null;
   technologyCode?: string | null;
   visibility: Visibility;
+  /** Required (with holder and year) when visibility is Public. */
+  licenseCode?: string | null;
+  copyrightHolder?: string | null;
+  copyrightYear?: number | null;
 };
 
 export type AssetListParams = PagedParams & {

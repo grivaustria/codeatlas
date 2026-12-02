@@ -2,11 +2,17 @@ import { ENDPOINTS } from '@/constants/endpoints';
 import type { Paged } from '../api-types';
 import { apiPaged, apiRequest } from '../client';
 import type {
+  License,
   ReferenceEntity as EntityOf,
   ReferenceInput as InputOf,
   ReferenceKind,
   ReferenceParams,
 } from './classification.types';
+
+/** Licences (read-only reference data): the first 100, in display order. */
+export function listLicenses(signal?: AbortSignal): Promise<Paged<License>> {
+  return apiPaged<License>(ENDPOINTS.licenses.list, { query: { pageSize: 100 }, signal });
+}
 
 /** The three reference resources share one REST shape: list, get, create, update, archive, restore. */
 export function listReference<K extends ReferenceKind>(

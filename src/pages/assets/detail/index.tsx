@@ -17,6 +17,7 @@ import { isTestFile } from '@/constants/doc-sections';
 import { sectionByTypeCode } from '@/constants/library-sections';
 import { useIsSignedIn } from '@/stores/auth-store';
 import { DependenciesTab, ExamplesTab } from './_components/content-tabs';
+import { LicensePanel } from './_components/license-panel';
 import type { DetailTab } from './_components/detail-tab-ids';
 import { DetailTabs } from './_components/detail-tabs';
 import { HistoryTab } from './_components/history-tab';
@@ -269,6 +270,7 @@ function OverviewPanel({
         <dt className="text-muted-foreground">Slug</dt>
         <dd className="font-mono">{asset.slug}</dd>
       </dl>
+      <LicensePanel asset={asset} />
     </div>
   );
 }

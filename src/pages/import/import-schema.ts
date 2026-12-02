@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { ImportCandidate, ImportChoice } from '@/api/import-export';
-import { assetSchema } from '@/pages/assets/form/asset-schema';
+import { assetSchema, licenseDefaults, toLicenseInput } from '@/pages/assets/form/asset-schema';
 
 const itemSchema = z.object({
   include: z.boolean(),
@@ -10,6 +10,9 @@ const itemSchema = z.object({
   categoryUid: z.string(),
   technologyCode: z.string(),
   visibility: z.enum(['Private', 'Public']),
+  licenseCode: z.string(),
+  copyrightHolder: z.string(),
+  copyrightYear: z.string(),
 });
 
 /** Every included candidate must pass the asset rules (mirrors the backend ImportChoice / AssetInput). */
@@ -37,6 +40,8 @@ export function toImportValues(candidates: ImportCandidate[]): ImportValues {
       categoryUid: c.categoryUid ?? '',
       technologyCode: c.technologyCode ?? '',
       visibility: c.visibility,
+      // An archive never decides the licence: the owner chooses it here (legal programme Phase 3).
+      ...licenseDefaults(),
     })),
   };
 }
@@ -58,6 +63,7 @@ export function toImportChoices(
             technologyCode: item.technologyCode || null,
             categoryUid: item.categoryUid || null,
             visibility: item.visibility,
+            ...toLicenseInput(item),
           },
         ]
       : []

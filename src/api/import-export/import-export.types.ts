@@ -37,6 +37,10 @@ export type ImportChoice = {
   technologyCode: string | null;
   categoryUid: string | null;
   visibility: 'Private' | 'Public';
+  /** Required (with holder and year) when visibility is Public. */
+  licenseCode: string | null;
+  copyrightHolder: string | null;
+  copyrightYear: number | null;
 };
 
 export type ImportedAsset = { uid: string; slug: string; name: string; version: string };

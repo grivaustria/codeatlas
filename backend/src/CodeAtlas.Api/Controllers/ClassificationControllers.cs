@@ -2,6 +2,7 @@ using CodeAtlas.Application.Common.Paging;
 using CodeAtlas.Application.Common.Responses;
 using CodeAtlas.Application.Features.AssetTypes;
 using CodeAtlas.Application.Features.Categories;
+using CodeAtlas.Application.Features.Licenses;
 using CodeAtlas.Application.Features.Technologies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -108,4 +109,17 @@ public sealed class CategoriesController(CategoryService service) : ApiControlle
     [HttpPost("{uid:guid}/restore")]
     public async Task<ActionResult<ApiResponse<CategoryDto>>> Restore(Guid uid, CancellationToken cancellationToken) =>
         Envelope(await service.SetActiveAsync(uid, true, cancellationToken));
+}
+
+/// <summary>Licences an asset can carry (legal programme Phase 3): read-only reference data, readable anonymously.</summary>
+[Route("api/[controller]")]
+public sealed class LicensesController(LicenseService service) : ApiControllerBase
+{
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<LicenseDto>>>> List([FromQuery] PagedQuery query, CancellationToken cancellationToken)
+    {
+        var result = await service.ListAsync(query, cancellationToken);
+        return Paged(result.Page, result.Sort, result.Filters);
+    }
 }

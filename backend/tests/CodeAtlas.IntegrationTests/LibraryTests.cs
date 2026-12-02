@@ -14,7 +14,7 @@ public sealed class LibraryTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
     private static async Task<JsonElement> CreateAssetAsync(HttpClient owner, string name, string visibility, string type = "component", string? technology = "react", Guid? category = null)
     {
-        var response = await owner.PostAsJsonAsync("/api/assets", new { name, summary = name + " summary", typeCode = type, technologyCode = technology, categoryUid = category, visibility }, Ct);
+        var response = await owner.PostAsJsonAsync("/api/assets", new { name, summary = name + " summary", typeCode = type, technologyCode = technology, categoryUid = category, visibility, licenseCode = TestLicense.CodeFor(visibility), copyrightHolder = TestLicense.Holder, copyrightYear = TestLicense.Year }, Ct);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return await DataAsync(response);
     }

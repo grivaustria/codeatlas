@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useIsSignedIn } from '@/stores/auth-store';
-import { listReference } from './classification.api';
+import { listLicenses, listReference } from './classification.api';
 import { classificationKeys } from './classification.keys';
 import type { ReferenceKind, ReferenceParams } from './classification.types';
 
@@ -17,4 +17,13 @@ export function useReferenceList<K extends ReferenceKind>(kind: K, params: Refer
 /** Active options for selects and filters (first 100, in display order). */
 export function useReferenceOptions<K extends ReferenceKind>(kind: K) {
   return useReferenceList(kind, { pageSize: 100 });
+}
+
+/** The licences an asset can carry (seeded reference data; rarely changes). */
+export function useLicenseOptions() {
+  return useQuery({
+    queryKey: classificationKeys.licenses(),
+    queryFn: ({ signal }) => listLicenses(signal),
+    staleTime: 60 * 60 * 1000,
+  });
 }
