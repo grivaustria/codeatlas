@@ -1,0 +1,20 @@
+# Line endings: LF in the repository and in the working tree (Prettier writes LF). Without this, core.autocrlf
+# made every formatted file show as modified with no content change.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.zip binary
+*.tgz binary
+*.db binary
