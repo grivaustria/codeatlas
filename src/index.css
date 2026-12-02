@@ -24,6 +24,8 @@
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
   --success: oklch(0.6 0.15 150);
+  /* Brand amber: the sort in the CodeAtlas mark (decoration only, never text). */
+  --brand: oklch(0.555 0.163 48.998);
   --warning: oklch(0.62 0.15 70);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
@@ -52,6 +54,7 @@
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.985 0 0);
   --success: oklch(0.72 0.15 150);
+  --brand: oklch(0.769 0.188 70.08);
   --warning: oklch(0.8 0.15 80);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 16%);
@@ -84,6 +87,7 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
+  --color-brand: var(--brand);
   --color-warning: var(--warning);
   --color-border: var(--border);
   --color-input: var(--input);
