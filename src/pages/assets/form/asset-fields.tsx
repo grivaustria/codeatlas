@@ -1,16 +1,18 @@
 import type { ComponentProps } from 'react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
-import type { AssetType, Category, Technology } from '@/api/classification';
+import type { AssetType, Category, License, Technology } from '@/api/classification';
 import { FormField } from '@/components/shared/form-field';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import type { AssetValues } from './asset-schema';
+import { LicenseFields } from './license-fields';
 
 export type AssetFieldOptions = {
   types: AssetType[];
   categories: Category[];
   technologies: Technology[];
+  licenses: License[];
 };
 
 type SelectFieldProps = ComponentProps<typeof NativeSelect> & {
@@ -46,7 +48,7 @@ type AssetFieldsProps = {
   options: AssetFieldOptions;
 };
 
-/** Name, summary, type, technology, category and visibility: shared by Register and Promote (D-36). */
+/** Name, summary, type, technology, category, visibility and licence: shared by Register and Promote (D-36). */
 export function AssetFields({ register, errors, options }: AssetFieldsProps) {
   return (
     <>
@@ -100,6 +102,19 @@ export function AssetFields({ register, errors, options }: AssetFieldsProps) {
           <option value="Public">Public (anyone can read)</option>
         </SelectField>
       </div>
+      <LicenseFields
+        licenses={options.licenses}
+        fields={{
+          licenseCode: register('licenseCode'),
+          copyrightHolder: register('copyrightHolder'),
+          copyrightYear: register('copyrightYear'),
+        }}
+        errors={{
+          licenseCode: errors.licenseCode?.message,
+          copyrightHolder: errors.copyrightHolder?.message,
+          copyrightYear: errors.copyrightYear?.message,
+        }}
+      />
     </>
   );
 }

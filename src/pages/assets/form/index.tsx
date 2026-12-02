@@ -4,15 +4,15 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useAsset, useSaveAsset, useSetAssetTags } from '@/api/assets';
 import type { Asset } from '@/api/assets';
-import { useReferenceOptions } from '@/api/classification';
-import type { AssetType, Category, Technology } from '@/api/classification';
+import { useLicenseOptions, useReferenceOptions } from '@/api/classification';
+import type { AssetType, Category, License, Technology } from '@/api/classification';
 import { useSaveTag, useTagOptions } from '@/api/tags';
 import type { Tag } from '@/api/tags';
 import { ErrorState, LoadingState } from '@/components/shared/state-views';
 import { TagPicker } from '@/components/shared/tag-picker';
 import { Button } from '@/components/ui/button';
 import { AssetFields } from './asset-fields';
-import { assetSchema, toAssetInput, type AssetValues } from './asset-schema';
+import { assetSchema, licenseDefaults, toAssetInput, type AssetValues } from './asset-schema';
 
 /** Create (no slug) or edit (slug) an asset's metadata. */
 export function AssetFormPage({ slug, typeCode }: { slug?: string; typeCode?: string }) {
@@ -20,10 +20,11 @@ export function AssetFormPage({ slug, typeCode }: { slug?: string; typeCode?: st
   const types = useReferenceOptions('assetTypes');
   const categories = useReferenceOptions('categories');
   const technologies = useReferenceOptions('technologies');
+  const licenses = useLicenseOptions();
   const tags = useTagOptions();
   // The selects are uncontrolled: render the form only once every option list is loaded, so the
   // default values find their options.
-  const queries = [types, categories, technologies, tags, ...(slug ? [existing] : [])];
+  const queries = [types, categories, technologies, licenses, tags, ...(slug ? [existing] : [])];
   const failed = queries.find((q) => q.isError);
   if (failed) return <ErrorState error={failed.error} onRetry={() => failed.refetch()} />;
   if (queries.some((q) => q.isPending)) return <LoadingState />;
@@ -35,6 +36,7 @@ export function AssetFormPage({ slug, typeCode }: { slug?: string; typeCode?: st
         types: types.data!.items,
         categories: categories.data!.items,
         technologies: technologies.data!.items,
+        licenses: licenses.data!.items,
         tags: tags.data!.items,
       }}
     />
@@ -45,6 +47,7 @@ type Options = {
   types: AssetType[];
   categories: Category[];
   technologies: Technology[];
+  licenses: License[];
   tags: Tag[];
 };
 
@@ -78,6 +81,7 @@ function AssetForm({
       categoryUid: asset?.category?.uid ?? '',
       technologyCode: asset?.technology?.code ?? '',
       visibility: asset?.visibility ?? 'Private',
+      ...licenseDefaults(asset),
     },
   });
 

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiPaged, apiRequest } from '@/api/client';
 import { AssetFormPage } from '@/pages/assets/form';
+import { licenseFixtures } from '@/test/fixtures';
 import { renderWithQuery } from '@/test/render-with-query';
 
 vi.mock('@/api/client', async (importOriginal) => ({
@@ -51,6 +52,7 @@ beforeEach(() => {
           isActive: true,
         },
       ]);
+    if (path === '/api/licenses') return page(licenseFixtures());
     return page([]);
   });
 });
@@ -91,8 +93,62 @@ describe('AssetFormPage', () => {
           technologyCode: 'react',
           categoryUid: null,
           visibility: 'Private',
+          licenseCode: null,
+          copyrightHolder: null,
+          copyrightYear: null,
         },
       })
     );
+  });
+
+  it('refuses to make an asset Public without a licence and notice, then sends them', async () => {
+    request.mockResolvedValue({
+      data: { slug: 'use-debounce', uid: 'a1' },
+      meta: { timestamp: '', requestId: 'r' },
+    });
+    renderWithQuery(<AssetFormPage typeCode="hook" />);
+
+    await userEvent.type(await screen.findByLabelText('Name'), 'useDebounce');
+    await userEvent.type(screen.getByLabelText('Summary'), 'Debounces a changing value.');
+    await userEvent.selectOptions(screen.getByLabelText('Visibility'), 'Public');
+    expect(screen.getByLabelText('Licence')).toHaveValue('');
+    await userEvent.click(screen.getByRole('button', { name: 'Register' }));
+
+    expect(
+      await screen.findByText('A Public asset needs a licence (or All rights reserved).')
+    ).toBeInTheDocument();
+    expect(screen.getByText('A Public asset needs a copyright holder.')).toBeInTheDocument();
+    expect(screen.getByText('A Public asset needs a copyright year.')).toBeInTheDocument();
+    expect(request).not.toHaveBeenCalled();
+
+    await userEvent.selectOptions(screen.getByLabelText('Licence'), 'all-rights-reserved');
+    await userEvent.type(screen.getByLabelText('Copyright holder'), '  Example Holder ');
+    await userEvent.type(screen.getByLabelText('Year'), '2025');
+    await userEvent.click(screen.getByRole('button', { name: 'Register' }));
+
+    await vi.waitFor(() =>
+      expect(request).toHaveBeenCalledWith(
+        '/api/assets',
+        expect.objectContaining({
+          body: expect.objectContaining({
+            visibility: 'Public',
+            licenseCode: 'all-rights-reserved',
+            copyrightHolder: 'Example Holder',
+            copyrightYear: 2025,
+          }),
+        })
+      )
+    );
+  });
+
+  it('rejects a copyright year in the future', async () => {
+    renderWithQuery(<AssetFormPage typeCode="hook" />);
+    await userEvent.type(
+      await screen.findByLabelText('Year'),
+      String(new Date().getFullYear() + 1)
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Register' }));
+    expect(await screen.findByText(/Use a year from 1970 to this year/)).toBeInTheDocument();
+    expect(request).not.toHaveBeenCalled();
   });
 });

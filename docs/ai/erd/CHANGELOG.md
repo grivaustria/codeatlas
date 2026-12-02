@@ -6,7 +6,7 @@ The only record of ERD versions, authors and dates. Rules and the update procedu
 
 | Module | Version | Since set |
 |---|---|---|
-| `codeatlas.md` | v2.5 | 7 |
+| `codeatlas.md` | v2.6 | 8 |
 
 ## Set 1 — 2026-11-30 20:30 +08:00 — repo owner — source rev `docs/specs/srs.md` (2026-11-30)
 
@@ -61,3 +61,11 @@ Unchanged modules: none (single module). Plans citing v2.3: none.
 | `codeatlas.md` | v2.4 → v2.5 | `ExecutionJob` and `ExecutionResult` built (D-47): `FilesJson`, `EntryPath`, `WorkerName`, `CancelRequested` and the truncation flags added to the planned design; index (CreatedBy, Status) for the per-user limit; timestamps without time zone as elsewhere | MINOR (additive) |
 
 Unchanged modules: none (single module). Plans citing v2.4: none.
+
+## Set 8 — 2026-12-02 10:45 +08:00 — repo owner — source rev legal programme Phase 3a (migration `AddLicensing`)
+
+| Module | From → To | Change | Type |
+|---|---|---|---|
+| `codeatlas.md` | v2.5 → v2.6 | `License` reference table built (seeded); `Asset.LicenseId` (FK, nullable, restrict), `CopyrightHolder`, `CopyrightYear` added; Public requires all three (D-54, `plans/legal-program.md` Phase 3) | MINOR (additive) |
+
+Unchanged modules: none (single module). Plans citing v2.5: none.

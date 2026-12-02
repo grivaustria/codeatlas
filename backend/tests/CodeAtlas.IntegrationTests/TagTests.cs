@@ -23,7 +23,7 @@ public sealed class TagTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
     private static async Task<JsonElement> CreateAssetAsync(HttpClient owner, string name, string visibility)
     {
-        var response = await owner.PostAsJsonAsync("/api/assets", new { name, summary = "summary", typeCode = "helper", visibility }, Ct);
+        var response = await owner.PostAsJsonAsync("/api/assets", new { name, summary = "summary", typeCode = "helper", visibility, licenseCode = TestLicense.CodeFor(visibility), copyrightHolder = TestLicense.Holder, copyrightYear = TestLicense.Year }, Ct);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return await DataAsync(response);
     }

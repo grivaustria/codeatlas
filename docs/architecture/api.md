@@ -22,6 +22,7 @@ Base path `/api`. camelCase routes, query names and JSON. Every response is the 
 | POST | `/assetTypes/{uid}/archive` · `/restore` | owner | | `AssetType`; archive → 409 `IN_USE` while active assets use it |
 | GET/POST/PUT | `/technologies…` | as asset types | `{ code, name, language, sortOrder }` | `Technology` |
 | POST | `/technologies/{uid}/archive` · `/restore` | owner | | 409 `IN_USE` while used |
+| GET | `/licenses` | anon | | `License` list (read-only reference data; legal programme Phase 3) |
 | GET | `/categories` | anon | list query + `parent` (uid or `root`) | `Category[]` `{ uid, name, slug, description, parentUid, parentName, sortOrder, assetCount, isActive }` |
 | GET | `/categories/{uid}` | anon | | `Category` |
 | POST / PUT | `/categories`, `/categories/{uid}` | owner | `{ name, description?, parentUid?, sortOrder }` | `Category`; a parent cannot be itself or a descendant (400) |

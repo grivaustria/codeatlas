@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { useReferenceOptions } from '@/api/classification';
+import { useLicenseOptions, useReferenceOptions } from '@/api/classification';
 import {
   useConfirmImport,
   usePreviewImport,
@@ -121,7 +121,8 @@ export function ImportPage() {
   const types = useReferenceOptions('assetTypes');
   const categories = useReferenceOptions('categories');
   const technologies = useReferenceOptions('technologies');
-  const lists = [types, categories, technologies];
+  const licenses = useLicenseOptions();
+  const lists = [types, categories, technologies, licenses];
   const failed = lists.find((q) => q.isError);
 
   const restart = () => {
@@ -143,6 +144,7 @@ export function ImportPage() {
             types: types.data!.items,
             categories: categories.data!.items,
             technologies: technologies.data!.items,
+            licenses: licenses.data!.items,
           }}
           onBack={restart}
           onDone={setResult}

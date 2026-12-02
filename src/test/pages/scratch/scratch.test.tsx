@@ -153,6 +153,9 @@ describe('ScratchPage', () => {
           categoryUid: null,
           technologyCode: null,
           visibility: 'Private',
+          licenseCode: null,
+          copyrightHolder: null,
+          copyrightYear: null,
         },
       })
     );

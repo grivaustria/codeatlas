@@ -46,6 +46,13 @@ Design intent for the whole schema (all phases). The server code wins where they
 | | Slug | UQ (active) | varchar(80) | |
 | | Description | | varchar(500) | nullable |
 | | SortOrder | | int | |
+| License | LicenseId | PK | int | Legal programme Phase 3 (built: migration `AddLicensing`); read-only reference data, seeded: all-rights-reserved, mit, apache-2.0, gpl-3.0-or-later |
+| | Code | UQ (active) | varchar(40) | stable code, e.g. `mit` |
+| | SpdxId | | varchar(64) | SPDX id; null for all rights reserved |
+| | Name | | varchar(100) | |
+| | Summary / Requirements | | varchar(1000) | plain-language guide; the full text governs |
+| | FullTextUrl | | varchar(300) | steward's official text; null for all rights reserved |
+| | SortOrder | | int | |
 | Tag | TagId | PK | int | Phase 2 (built: migration `AddTags`) |
 | | Name | | varchar(50) | |
 | | Slug | UQ (active) | varchar(50) | |
@@ -62,6 +69,8 @@ Design intent for the whole schema (all phases). The server code wins where they
 | | Slug | UQ (active) | varchar(140) | generated from Name, unique |
 | | Summary | | varchar(500) | |
 | | Visibility | | varchar(16) | `Private` \| `Public` |
+| | LicenseId | FK | int | → License, nullable, restrict; legal programme Phase 3; required (with the notice) for `Public`, enforced in `AssetService`; never assigned automatically |
+| | CopyrightHolder / CopyrightYear | | varchar(200) / int | nullable; the copyright notice; required for `Public` |
 | | CurrentVersionId | FK | int | → AssetVersion, nullable, no action; always the latest version (D-13); set by a direct update on register |
 | | ViewCount / LastViewedAt | | int (default 0) / timestamptz | Phase 2; updated directly, not audited (D-12) |
 | AssetTag | AssetTagId | PK | int | Phase 2; UQ (AssetId, TagId); hard-deleted when unassigned |
@@ -144,4 +153,4 @@ Design intent for the whole schema (all phases). The server code wins where they
 
 ## Links
 
-AppUser 1—* RefreshToken · AssetType 1—* Asset · Category 1—* Asset · Category 1—* Category (parent) · Technology 1—* Asset · Asset 1—* AssetVersion · Asset 1—1 AssetVersion (current) · AssetVersion 1—* AssetFile / AssetDocumentation / AssetExample / AssetProperty / AssetDependency · Asset *—* Tag (AssetTag) · Asset *—* AppUser (AssetFavorite) · EditorWorkspace 1—* WorkspaceFile · EditorWorkspace 1—* WorkspaceFolder · EditorWorkspace 1—* WorkspaceSession · Asset 1—0..1 EditorWorkspace (active) · EditorWorkspace 1—* ExecutionJob · ExecutionJob 1—1 ExecutionResult · every table *—1 AppUser (CreatedBy, UpdatedBy).
+AppUser 1—* RefreshToken · AssetType 1—* Asset · Category 1—* Asset · Category 1—* Category (parent) · Technology 1—* Asset · License 1—* Asset · Asset 1—* AssetVersion · Asset 1—1 AssetVersion (current) · AssetVersion 1—* AssetFile / AssetDocumentation / AssetExample / AssetProperty / AssetDependency · Asset *—* Tag (AssetTag) · Asset *—* AppUser (AssetFavorite) · EditorWorkspace 1—* WorkspaceFile · EditorWorkspace 1—* WorkspaceFolder · EditorWorkspace 1—* WorkspaceSession · Asset 1—0..1 EditorWorkspace (active) · EditorWorkspace 1—* ExecutionJob · ExecutionJob 1—1 ExecutionResult · every table *—1 AppUser (CreatedBy, UpdatedBy).

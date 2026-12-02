@@ -68,6 +68,9 @@ public sealed class ImportTests(ApiFactory factory) : IClassFixture<ApiFactory>
             technologyCode = c.GetProperty("technologyCode").GetString(),
             categoryUid = (string?)null,
             visibility = c.GetProperty("visibility").GetString(),
+            licenseCode = TestLicense.CodeFor(c.GetProperty("visibility").GetString()),
+            copyrightHolder = TestLicense.Holder,
+            copyrightYear = TestLicense.Year,
         }).ToArray(),
     };
 

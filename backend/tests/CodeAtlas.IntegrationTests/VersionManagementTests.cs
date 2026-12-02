@@ -22,7 +22,7 @@ public sealed class VersionManagementTests(ApiFactory factory) : IClassFixture<A
     private static async Task<string> CreateAssetAsync(HttpClient owner, string visibility = "Private")
     {
         var name = "Managed " + Guid.NewGuid().ToString("N")[..8];
-        var response = await owner.PostAsJsonAsync("/api/assets", new { name, summary = "s", typeCode = "helper", technologyCode = "typescript", visibility }, Ct);
+        var response = await owner.PostAsJsonAsync("/api/assets", new { name, summary = "s", typeCode = "helper", technologyCode = "typescript", visibility, licenseCode = TestLicense.CodeFor(visibility), copyrightHolder = TestLicense.Holder, copyrightYear = TestLicense.Year }, Ct);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await DataAsync(response)).GetProperty("uid").GetString()!;
     }
