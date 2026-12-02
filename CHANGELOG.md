@@ -6,6 +6,9 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ## [Unreleased]
 
+### Changed
+- CI is two workflows: `frontend.yml` (jobs `build`, `gates`, `leaks`, replacing `ci.yml`, `quality-gates.yml` and `leak-guard.yml`) and `backend.yml` (unchanged).
+
 ### Added
 - Third-party notices for the front end: `npm run notices` (run before every build and dev start) writes `public/third-party-notices.txt` with the licence and notice texts of every package in the bundle, including the build tools whose code ships, and upstream texts (`scripts/notices/`) for the seven packages that ship none. Served at `/third-party-notices.txt` and linked from the footer and the Copyright and Licensing Policy. Harness `check-licenses.mjs` updated from the kit (`--ecosystem`, `--include`, plain-text notices, overrides).
 - Legal programme Phases 5–6: the owner's runbook `docs/ai/legal-procedures.md` (copyright and abuse reports, privacy requests, breach response, changing a legal page) and the programme report `docs/ai/plans/legal-program-report.md` (ten deliverables, outstanding gaps, provisions for a lawyer, pre-launch checklist).
