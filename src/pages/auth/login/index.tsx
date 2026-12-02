@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { useLogin } from '@/api/auth';
 import { ApiError } from '@/api/client';
+import { BrandMark } from '@/components/shared/brand-mark';
 import { FormField } from '@/components/shared/form-field';
 import { ErrorState } from '@/components/shared/state-views';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,7 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
   return (
     <Card className="mx-auto mt-10 w-full max-w-sm">
       <CardHeader>
+        <BrandMark size={48} label="CodeAtlas" className="mb-2" />
         <CardTitle>Sign in</CardTitle>
         <CardDescription>Use the owner account.</CardDescription>
       </CardHeader>
