@@ -18,7 +18,7 @@ Audits a screen against **`docs/ai/design-guideline.md`** (the project's design 
 2. Read the screen's code: the page entry, its components and modals, and the API module it uses.
 3. Walk every checklist section below. For each, note the evidence you inspected (`path:line`).
 4. If the dev server is running and you can drive a browser, check the states the code cannot prove: focus order, contrast, responsive widths, loading/empty/error. Otherwise mark those checks **Not verified**.
-5. Optional helpers if installed: `ui-ux-pro-max` for a focused accessibility or pattern query (`python -B .claude/skills/ui-ux-pro-max/scripts/search.py "<query>" --domain ux -n 3`); `make-interfaces-feel-better` for small-detail polish. **The guideline wins every conflict.**
+5. Optional helpers if installed: `ui-ux-pro-max` for a focused accessibility or pattern query (`python -B .claude/skills/ui-ux-pro-max/scripts/search.py "<query>" --domain ux -n 3`); `impeccable` (`critique` for a scored UX review, `audit` for accessibility, performance and responsive checks; instructions only, no detector); `accessibility` for WCAG detail; `make-interfaces-feel-better` for small-detail polish. **The guideline wins every conflict.**
 6. Report in the format below. Do not edit code unless the user asked for fixes.
 
 ## Checklist
