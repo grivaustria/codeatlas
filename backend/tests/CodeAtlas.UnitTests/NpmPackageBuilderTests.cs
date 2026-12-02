@@ -75,10 +75,14 @@ public sealed class NpmPackageBuilderTests
             ]);
         var entries = Read(NpmPackageBuilder.Build(Asset(), version));
 
-        Assert.Equal(["package/README.md", "package/package.json", "package/src/index.ts", "package/src/status-badge.tsx"], entries.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(["package/LICENSE", "package/README.md", "package/package.json", "package/src/index.ts", "package/src/status-badge.tsx"], entries.Keys.Order(StringComparer.Ordinal));
         using var json = JsonDocument.Parse(entries["package/package.json"]);
         var root = json.RootElement;
         Assert.Equal("@codeatlas/status-badge", root.GetProperty("name").GetString());
+        // No licence confirmed (legal Phase 3b): npm's UNLICENSED, an all-rights-reserved LICENSE and a README line.
+        Assert.Equal("UNLICENSED", root.GetProperty("license").GetString());
+        Assert.Contains("All rights reserved.", entries["package/LICENSE"], StringComparison.Ordinal);
+        Assert.Contains("## Licence\n\nAll rights reserved: no licence is granted. See LICENSE.", entries["package/README.md"], StringComparison.Ordinal);
         Assert.Equal("1.2.0", root.GetProperty("version").GetString());
         Assert.True(root.GetProperty("private").GetBoolean());
         Assert.Equal("./src/index.ts", root.GetProperty("exports").GetProperty(".").GetString());
