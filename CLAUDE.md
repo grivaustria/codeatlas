@@ -13,7 +13,7 @@ CodeAtlas ("Your engineering knowledge, organized and reusable") is a personal e
 - **Branches:** work branch `feature/<topic>` from `development`, in a git worktree. Never commit directly to `main` or `development` (enforced: `guard-bash` hook). Version branches `release/vX.Y.Z` are frozen release snapshots: never commit to them (skill `release-versioning`).
 - **Commits and pushes:** only when the developer asks. AI attribution trailers in commits/PRs: not allowed.
 - **Before every commit (frontend), always, in this order:** `npm run format`, then `npm run ci:check` (type-check, lint, format check). Fix every failure, re-stage what `format` changed, and only then commit. Enforced: the `precommit-gates` hook runs `precommit` from `scripts/harness.config.json` before every `git commit` and blocks it on a failure; CI runs the same `ci:check` (`.github/workflows/ci.yml` / `.azuredevops/pipelines/ci.yml`).
-- **Third-party skills** (`frontend-design`, `make-interfaces-feel-better`, `ui-ux-pro-max`) are advisory: this file and `docs/ai/design-guideline.md` win every conflict.
+- **Third-party skills** (UI: `frontend-design`, `impeccable`, `make-interfaces-feel-better`, `ui-ux-pro-max`, and the web-quality set `accessibility`, `best-practices`, `core-web-vitals`, `performance`, `seo`, `web-quality-audit`; .NET: `dotnet-webapi`, `optimizing-ef-core-queries`, `analyzing-dotnet-performance`, `microbenchmarking`) are advisory: this file, `docs/ai/design-guideline.md` and `docs/ai/CLAUDE.dotnet.md` win every conflict. Each has a "Project scope" section; none may install packages or tools, or send project content to an outside service, without the owner's approval.
 
 ## 2. Tech stack
 
@@ -169,4 +169,5 @@ If an automated test is genuinely impractical, say why in the PR and give a scri
 | The task touches domain terms or rules | `domain-context` |
 | Reading or updating a work item | `github-issues` / `azure-boards` (every write needs approval) |
 | Checking a file, screen or module for compliance | `compliance-audit` (reports; changes code only when asked) |
-| A screen's look, layout or accessibility | `ui-review` (always); optional `make-interfaces-feel-better`, `frontend-design`, `ui-ux-pro-max`. The guideline wins every conflict |
+| A screen's look, layout or accessibility | `ui-review` (always); optional `impeccable` (`/impeccable critique|audit|polish <target>`), `accessibility`, `web-quality-audit`, `make-interfaces-feel-better`, `frontend-design`, `ui-ux-pro-max`. The guideline wins every conflict |
+| Backend performance or a new endpoint | `optimizing-ef-core-queries`, `analyzing-dotnet-performance`, `dotnet-webapi` (advisory: the project's controllers, envelope and `ef-migration-guard` win); `microbenchmarking` only in an owner-approved benchmark project |
