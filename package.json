@@ -21,7 +21,8 @@
     "check:compliance": "node scripts/compliance-diff.mjs",
     "baseline:measure": "node scripts/measure-baseline.mjs",
     "doc:claims": "node scripts/doc-claims.mjs",
-    "check:leaks": "node scripts/check-leaks.mjs"
+    "check:leaks": "node scripts/check-leaks.mjs",
+    "check:licenses": "node scripts/check-licenses.mjs"
   },
   "dependencies": {
     "@codesandbox/sandpack-react": "^2.20.0",
