@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
-import { useReferenceOptions } from '@/api/classification';
+import { useLicenseOptions, useReferenceOptions } from '@/api/classification';
 import { usePromoteScratch, useWorkspace } from '@/api/workspaces';
 import { ErrorState, LoadingState } from '@/components/shared/state-views';
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { AssetFields, type AssetFieldOptions } from '@/pages/assets/form/asset-fields';
-import { assetSchema, toAssetInput, type AssetValues } from '@/pages/assets/form/asset-schema';
+import {
+  assetSchema,
+  licenseDefaults,
+  toAssetInput,
+  type AssetValues,
+} from '@/pages/assets/form/asset-schema';
 
 type PromoteDialogProps = {
   open: boolean;
@@ -46,6 +51,7 @@ function PromoteForm({ uid, name, dirty, revision, options, onOpenChange }: Prom
       categoryUid: '',
       technologyCode: '',
       visibility: 'Private',
+      ...licenseDefaults(),
     },
   });
 
@@ -92,7 +98,8 @@ export function PromoteDialog(props: PromoteDialogProps) {
   const types = useReferenceOptions('assetTypes');
   const categories = useReferenceOptions('categories');
   const technologies = useReferenceOptions('technologies');
-  const queries = [workspace, types, categories, technologies];
+  const licenses = useLicenseOptions();
+  const queries = [workspace, types, categories, technologies, licenses];
   const failed = queries.find((q) => q.isError);
 
   const body = () => {
@@ -106,6 +113,7 @@ export function PromoteDialog(props: PromoteDialogProps) {
           types: types.data!.items,
           categories: categories.data!.items,
           technologies: technologies.data!.items,
+          licenses: licenses.data!.items,
         }}
       />
     );

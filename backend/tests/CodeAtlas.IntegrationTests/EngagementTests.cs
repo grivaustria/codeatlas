@@ -19,7 +19,7 @@ public sealed class EngagementTests(ApiFactory factory) : IClassFixture<ApiFacto
 
     private static async Task<JsonElement> CreateAssetAsync(HttpClient owner, string name, string visibility, string summary = "summary")
     {
-        var response = await owner.PostAsJsonAsync("/api/assets", new { name, summary, typeCode = "snippet", visibility }, Ct);
+        var response = await owner.PostAsJsonAsync("/api/assets", new { name, summary, typeCode = "snippet", visibility, licenseCode = TestLicense.CodeFor(visibility), copyrightHolder = TestLicense.Holder, copyrightYear = TestLicense.Year }, Ct);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return await DataAsync(response);
     }

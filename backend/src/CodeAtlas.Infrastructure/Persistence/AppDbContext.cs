@@ -23,6 +23,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     public DbSet<Technology> Technologies => Set<Technology>();
 
+    public DbSet<License> Licenses => Set<License>();
+
     public DbSet<Category> Categories => Set<Category>();
 
     public DbSet<Asset> Assets => Set<Asset>();

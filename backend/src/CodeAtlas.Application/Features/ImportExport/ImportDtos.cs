@@ -73,7 +73,10 @@ public sealed record ImportChoice(
     [Required, MaxLength(32)] string TypeCode,
     Guid? CategoryUid,
     [MaxLength(32)] string? TechnologyCode,
-    [Required, RegularExpression("^(Private|Public)$", ErrorMessage = "Use Private or Public.")] string Visibility);
+    [Required, RegularExpression("^(Private|Public)$", ErrorMessage = "Use Private or Public.")] string Visibility,
+    [MaxLength(40)] string? LicenseCode = null,
+    [MaxLength(200)] string? CopyrightHolder = null,
+    [Range(1970, 9999)] int? CopyrightYear = null);
 
 public sealed record ImportConfirmInput([Required, MinLength(1), MaxLength(100)] IReadOnlyList<ImportChoice> Items);
 

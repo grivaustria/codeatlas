@@ -1,5 +1,6 @@
 using CodeAtlas.Application.Common.Persistence;
 using CodeAtlas.Application.Features.ImportExport;
+using CodeAtlas.Application.Features.Licenses;
 using CodeAtlas.Application.Features.Assets;
 using CodeAtlas.Application.Features.AssetTypes;
 using CodeAtlas.Application.Features.Auth;
@@ -36,6 +37,7 @@ public static class DependencyInjection
 
         services.AddScoped<AssetTypeService>();
         services.AddScoped<TechnologyService>();
+        services.AddScoped<LicenseService>();
         services.AddScoped<CategoryService>();
         services.AddScoped<TagService>();
         services.AddScoped<AssetService>();
@@ -50,6 +52,7 @@ public static class DependencyInjection
         services.AddScoped<JobDispatcher>();
         services.AddScoped<IDataSeeder, AssetTypeSeeder>();
         services.AddScoped<IDataSeeder, TechnologySeeder>();
+        services.AddScoped<IDataSeeder, LicenseSeeder>();
         services.AddScoped<IDataSeeder, PreviewDependencySeeder>();
         services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.Section));
         services.AddScoped<ContentSeeder>();

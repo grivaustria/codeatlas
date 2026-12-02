@@ -22,6 +22,8 @@ public interface IAppDbContext
 
     DbSet<Technology> Technologies { get; }
 
+    DbSet<License> Licenses { get; }
+
     DbSet<Category> Categories { get; }
 
     DbSet<Asset> Assets { get; }
