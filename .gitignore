@@ -20,3 +20,9 @@ coverage/
 
 # Generated on every build and dev start (npm run notices); never edit by hand
 public/third-party-notices.txt
+
+# --- local-only (never commit) ---
+/self-improve.md
+/.claude/
+/seed/
+/docs/
