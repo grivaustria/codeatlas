@@ -34,7 +34,7 @@ Dependencies point inward: Api → Application + Infrastructure; Infrastructure 
 
 ## 3. Conventions (non-negotiable)
 
-- **Keys and audit columns.** Every entity derives from `AuditableEntity` and declares its own surrogate key `<Entity>Id` (int; `long` for high-volume logs), **including join tables** (never composite keys: add a unique index on the FK pair instead). `AuditableEntity` adds `Uid` (public Guid, unique), `IsActive` (soft delete/archive), `CreatedBy`, `CreatedAt`, `UpdatedBy`, `UpdatedAt`, `DeviceName`, `IPAddress`.
+- **Keys and audit columns.** Every entity derives from `AuditableEntity` and declares its own surrogate key `<Entity>Id` (int; `long` for high-volume logs), **including join tables** (never composite keys: add a unique index on the FK pair instead). `AuditableEntity` adds `Uid` (public Guid, unique), `IsActive` (soft delete/archive), `CreatedBy`, `CreatedAt`, `UpdatedBy`, `UpdatedAt`, `DeviceName`, `IPAddress`. `DeviceName` and `IPAddress` (and the `logs` schema) are **personal data**: give them a row in the personal data inventory, a retention period and a purge or anonymisation job, and name them in the privacy notice (`docs/ai/legal-compliance.md` §4).
 - **Ids in the API.** Expose `Uid`, never the int key.
 - **Audit.** `AuditInterceptor` stamps the audit columns from `IRequestContext` (JWT `sub`, User-Agent, connection IP) and writes one `AuditLog` row per change to the `logs` schema after the save. Callers never set audit fields. Add secret or bulky columns to `RedactedProperties`.
 - **Table names** = class names (singular), schema `app`; audit trail in schema `logs`.

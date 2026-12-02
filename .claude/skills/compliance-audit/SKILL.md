@@ -79,6 +79,22 @@ The stack file holds the module, screen and form tables (§A–§C). These apply
 | E4 | Tests query like a user (UI) | `getByRole\|getByLabelText\|getByPlaceholderText` | Present, rather than test ids or class selectors |
 | E5 | Location | the path | Under `<test root>/<module>/<feature>/`; shared fixtures in one shared folder |
 
+### §L: Legal (`docs/ai/legal-compliance.md`; judge the hits with `legal-review`)
+
+| # | Check | Search | Pass |
+| --- | --- | --- | --- |
+| L1 | Copied code keeps its licence | `copyright\s*(\(c\)\|©\|\d{4})\|all rights reserved\|SPDX-License-Identifier\|licensed under the` | Each hit is the project's own header, or allow-listed third-party code with its notice and a register row |
+| L2 | Outside sources attributed | `stackoverflow\.com\|gist\.github\.com\|github\.com/.+/(blob\|tree)/` | Code written for the project, or licensed and attributed |
+| L3 | No card numbers | 13–19 digits starting 3–6, Luhn-valid, not a processor test card | 0 hits (violation) |
+| L4 | Fictional data only | email addresses outside `example.*`/`.test`/`.invalid`; `\d{3}-\d{2}-\d{4}` | Real-looking data replaced by fictional data |
+| L5 | Tracking needs consent | analytics/telemetry SDK names (`gtag(`, `@sentry/`, `posthog`, …) | Strictly necessary or consent-gated; in the privacy notice |
+| L6 | Cookies listed | `document\.cookie\|Set-Cookie\|Response\.Cookies\.Append` | Strictly necessary or consent-gated; in the cookie notice |
+| L7 | No third-party CDNs or font hosts | `fonts\.googleapis\.com\|cdn\.jsdelivr\.net\|unpkg\.com\|cdnjs` | Self-hosted, licence checked |
+| L8 | No personal data in logs | a log call naming `email\|phone\|address\|password\|…` | Log ids, not personal data |
+| L9 | No dynamic code or raw HTML | `eval\(\|new Function\(\|dangerouslySetInnerHTML\|innerHTML\s*=\|Process\.Start\(\|CSharpScript\.` | None, or sanitised / sandboxed per `legal-program.md` §4.1 |
+
+Dependency licences are checked by `npm run check:licenses`, not by a search.
+
 ---
 
 ## Step 3: the judgment checks

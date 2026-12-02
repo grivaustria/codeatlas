@@ -84,6 +84,22 @@
       ".md"
     ]
   },
+  "legal": {
+    "$comment": "docs/ai/legal-compliance.md. jurisdictions/distribution/ownLicense document the legal profile (§0). licenses: lists of SPDX ids with * wildcards; omit a list to use the defaults in scripts/check-licenses.mjs; unknown: review | deny; exceptions: owner-approved packages ({ package (glob), version?, license?, reason, approvedBy, date }) — the baseline, so existing debt is recorded once. testCards: extra processor test card numbers allowed by rule L3.",
+    "jurisdictions": [
+      "PH-DPA",
+      "<others depending on where readers are: CONFIRM>"
+    ],
+    "distribution": "saas",
+    "ownLicense": "<proprietary | MIT — decide>",
+    "licenses": {
+      "enabled": true,
+      "unknown": "review",
+      "includeDev": false,
+      "exceptions": []
+    },
+    "testCards": []
+  },
   "tracker": {
     "kind": "github",
     "github": {

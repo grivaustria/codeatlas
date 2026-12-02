@@ -102,6 +102,15 @@ if (audit.kind === 'npm') {
   console.log('\nSKIP  audit (gates.audit.kind is not npm)');
 }
 
+// 4. Dependency licences (docs/ai/legal-compliance.md §2): fails only on a denied licence with no recorded exception,
+// so existing debt is recorded once in legal.licenses.exceptions and never re-flagged.
+if (config.legal?.licenses?.enabled === false) console.log('\nSKIP  licences (legal.licenses.enabled is false)');
+else if (!existsSync(join(root, 'scripts', 'check-licenses.mjs'))) console.log('\nSKIP  licences (scripts/check-licenses.mjs not installed)');
+else {
+  const status = runLine(`"${process.execPath}" scripts/check-licenses.mjs --quiet`);
+  record('licences', status === 0, status === 0 ? 'no blocking licences (npm run check:licenses for the review list)' : 'denied licence without an exception: npm run check:licenses');
+}
+
 console.log('\n## check:all summary');
 results.forEach((r) => console.log(`- ${r.ok ? 'PASS' : 'FAIL'}  ${r.gate.padEnd(11)} ${r.detail}`));
 const failed = results.filter((r) => !r.ok);

@@ -39,6 +39,14 @@ Stage 4 of `CLAUDE.md` §10. The reviewer is never the author. Keep this skill i
 - Server: every new endpoint requires authentication; any anonymous endpoint has a justification note.
 - Client: no personal data in `localStorage`/`sessionStorage`; no `console.*`; no secret in a client-bundled env var (`<PUBLIC_ENV_PREFIX>_*`); client-side checks not presented as security.
 
+**Legal: licences, copyright, privacy** (`docs/ai/legal-compliance.md`; run `legal-review` when any line applies)
+- `npm run check:licenses` has no BLOCKING package (re-run it); every new REVIEW licence has the owner's recorded exception.
+- No copied code, text or media without an allow-listed licence, its notice, and a *Third-party code and assets* register row (`L1`, `L2` hits explained). No licence notice removed.
+- New personal-data fields have an inventory row (purpose, basis, retention); fixtures and seeds use fictional data (`L4`); no card data (`L3`).
+- No tracking, analytics, non-essential cookies or third-party fonts/CDNs without consent gating and owner approval (`L5`–`L7`).
+- No user-supplied code executed in the server process; raw HTML sanitised (`L9`).
+- Legal text is a marked draft; nothing in the PR claims the product "is compliant".
+
 **Server specifics** (skip if not applicable)
 - Migrations: new files only; no edit to an applied migration or a hand-edited model snapshot; seeds idempotent; no reseed that wipes user data or grants (run `ef-migration-guard` or your stack's equivalent).
 - API contracts (OpenAPI, protobuf, GraphQL): additive changes only; removed fields reserved/deprecated, never renumbered or repurposed; exact path case.
@@ -67,6 +75,7 @@ Stage 4 of `CLAUDE.md` §10. The reviewer is never the author. Keep this skill i
 | Reproduce-first | OK / n findings / n/a (not a defect) | before/after runs: … |
 | Gates | OK / … | check:all summary: … |
 | Security and personal data | … | … |
+| Legal (licences, copyright, privacy) | … | check:licenses: … |
 | Server or client specifics | … | … |
 | Docs and lessons | … | … |
 
@@ -78,4 +87,4 @@ Not checked: <list, with why>
 Verdict: Block (any HIGH) | Needs changes | Approve
 ```
 
-HIGH: a security or personal-data issue, a weakened test, a missing reproduce-first test for a defect, a regression in `check:all`, an edited applied migration. Never mark something checked that you did not open.
+HIGH: a security or personal-data issue, a denied dependency licence without an exception, copied code or media without an allowed licence and notice, a card number, tracking before consent, user code executed in the server process, a weakened test, a missing reproduce-first test for a defect, a regression in `check:all`, an edited applied migration. Never mark something checked that you did not open.
