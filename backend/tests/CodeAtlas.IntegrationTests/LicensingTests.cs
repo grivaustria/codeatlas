@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using CodeAtlas.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CodeAtlas.IntegrationTests;
 
@@ -97,8 +100,52 @@ public sealed class LicensingTests(ApiFactory factory) : IClassFixture<ApiFactor
         Assert.Equal(HttpStatusCode.BadRequest, unknown.StatusCode);
         Assert.Contains("LicenseCode", (await unknown.ReadEnvelopeAsync()).GetProperty("error").GetProperty("message").GetString(), StringComparison.Ordinal);
 
-        var future = await owner.PostAsJsonAsync("/api/assets", Body(Unique("Future"), "Public", "mit", "Holder", DateTime.UtcNow.Year + 1), Ct);
+        var future = await owner.PostAsJsonAsync("/api/assets", Body(Unique("Future"), "Public", "mit", "Holder", DateTime.UtcNow.Year + 2), Ct);
         Assert.Equal(HttpStatusCode.BadRequest, future.StatusCode);
         Assert.Contains("CopyrightYear", (await future.ReadEnvelopeAsync()).GetProperty("error").GetProperty("message").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_asset_keeps_a_licence_that_was_deactivated_after_it_was_chosen()
+    {
+        var owner = await factory.CreateOwnerClientAsync();
+        var name = Unique("Deactivated");
+        var created = await owner.PostAsJsonAsync("/api/assets", Body(name, "Public", "gpl-3.0-or-later", "Holder", 2024), Ct);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var uid = (await DataAsync(created)).GetProperty("uid").GetGuid();
+
+        await SetActiveAsync("gpl-3.0-or-later", false);
+        try
+        {
+            var kept = await owner.PutAsJsonAsync("/api/assets/" + uid, Body(name + " edited", "Public", "gpl-3.0-or-later", "Holder", 2024), Ct);
+            Assert.Equal(HttpStatusCode.OK, kept.StatusCode);
+
+            var other = await owner.PostAsJsonAsync("/api/assets", Body(Unique("New"), "Public", "gpl-3.0-or-later", "Holder", 2024), Ct);
+            Assert.Equal(HttpStatusCode.BadRequest, other.StatusCode);
+        }
+        finally
+        {
+            await SetActiveAsync("gpl-3.0-or-later", true);
+        }
+    }
+
+    private async Task SetActiveAsync(string code, bool active)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db.Licenses.Where(l => l.Code == code).ExecuteUpdateAsync(s => s.SetProperty(l => l.IsActive, active), Ct);
+    }
+
+    [Theory]
+    [InlineData("Owner\nPermission is NOT granted")]
+    [InlineData("Own\rer")]
+    [InlineData("Owner\u202E")]
+    [InlineData("Own\u2028er")]
+    public async Task A_holder_with_line_breaks_or_hidden_characters_is_refused(string holder)
+    {
+        var owner = await factory.CreateOwnerClientAsync();
+        var response = await owner.PostAsJsonAsync("/api/assets", Body(Unique("Hidden"), "Public", "mit", holder, 2024), Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("CopyrightHolder", (await response.ReadEnvelopeAsync()).GetProperty("error").GetProperty("message").GetString(), StringComparison.Ordinal);
     }
 }

@@ -93,7 +93,7 @@ public sealed class ExportTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var owner = await factory.CreateOwnerClientAsync();
         var (uid, _, _) = await ImportAsync(owner);
-        var update =await owner.PutAsJsonAsync($"/api/assets/{uid}", new
+        var update = await owner.PutAsJsonAsync($"/api/assets/{uid}", new
         {
             name = Unique("Licensed card"),
             summary = "summary",

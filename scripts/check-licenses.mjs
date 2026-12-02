@@ -149,9 +149,10 @@ const licenseOf = (meta) => {
 // ---------- collect packages ----------
 const packages = [];
 const add = (ecosystem, name, version, license, licenseFiles = [], homepage = '') => packages.push({ ecosystem, name, version, license, licenseFiles, homepage });
-// Every licence, copying and notice file a package ships (Apache-2.0 requires its NOTICE as well as the licence).
+// Every licence, copying and notice file a package ships (Apache-2.0 requires its NOTICE as well as the licence;
+// some packages also bundle others' notices in ThirdPartyNotices.txt).
 const licenseFilesIn = (dir) =>
-  existsSync(dir) ? readdirSync(dir).filter((f) => /^(licen[cs]e|copying|notice)([.-]|$)/i.test(f)).sort().map((f) => join(dir, f)) : [];
+  existsSync(dir) ? readdirSync(dir).filter((f) => /^(licen[cs]e|copying|notice|third-?party-?notices)([.-]|$)/i.test(f)).sort().map((f) => join(dir, f)) : [];
 const homepageOf = (dir) => {
   try {
     const pj = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
@@ -290,7 +291,12 @@ const stale = policy.exceptions.filter((e) => !results.some((r) => glob(e.packag
 if (opt('notices')) {
   const target = resolve(root, opt('notices'));
   const text = target.endsWith('.txt');
-  const sorted = [...results].sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
+  // Code copied into the repo rather than installed (e.g. generated UI primitives) has no lockfile entry:
+  // legal.notices.vendored lists it as { name, license, file, version?, source? } so its notice ships too.
+  const vendored = (Array.isArray(config.legal?.notices?.vendored) ? config.legal.notices.vendored : [])
+    .filter((v) => v && typeof v.name === 'string' && typeof v.file === 'string' && !/^<.*>$/.test(v.name))
+    .map((v) => ({ ecosystem: 'vendored', name: v.name, version: v.version ?? '', license: v.license ?? '', licenseFiles: [resolve(root, v.file)], homepage: v.source ?? '' }));
+  const sorted = [...results, ...vendored].sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
   const project = typeof config.project === 'string' && !/^<.*>$/.test(config.project) ? config.project : 'This software';
   const rule = '='.repeat(78);
   const out = text
@@ -312,11 +318,11 @@ if (opt('notices')) {
     if (!bodies.length) missingNames.push(r.name);
     const fallback = `No licence text is included in this package. Licence: ${r.license || 'unknown'}${r.homepage ? `; see ${r.homepage}` : ''}.`;
     if (text) {
-      out.push(rule, `${r.name} ${r.version}`, `Licence: ${r.license || 'unknown'}`, rule, '');
+      out.push(rule, `${r.name} ${r.version}`.trim(), `Licence: ${r.license || 'unknown'}`, rule, '');
       if (bodies.length) bodies.forEach((b) => out.push(b, ''));
       else out.push(fallback, '');
     } else {
-      out.push(`## ${r.name} ${r.version}`, '', `Licence: ${r.license || 'unknown'}`, '');
+      out.push(`## ${r.name} ${r.version}`.trim(), '', `Licence: ${r.license || 'unknown'}`, '');
       if (bodies.length) bodies.forEach((b) => out.push('```', b, '```', ''));
       else out.push(`_${fallback} Add the text by hand before distributing._`, '');
     }

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using CodeAtlas.Application.Common.Context;
 using CodeAtlas.Application.Common.Paging;
 using CodeAtlas.Application.Common.Persistence;
@@ -352,12 +353,19 @@ public sealed class AssetService(IAppDbContext db, IRequestContext request, Time
         int? licenseId = null;
         if (!string.IsNullOrWhiteSpace(input.LicenseCode))
         {
-            licenseId = (await db.Licenses.SingleOrDefaultAsync(l => l.Code == input.LicenseCode && l.IsActive, cancellationToken)
+            // The asset's current licence stays usable after it is deactivated, so the asset can still be edited.
+            licenseId = (await db.Licenses.SingleOrDefaultAsync(l => l.Code == input.LicenseCode && (l.IsActive || l.LicenseId == entity.LicenseId), cancellationToken)
                 ?? throw ApiException.Validation("LicenseCode: no active licence has the code '" + input.LicenseCode + "'.")).LicenseId;
         }
 
         var holder = string.IsNullOrWhiteSpace(input.CopyrightHolder) ? null : input.CopyrightHolder.Trim();
-        if (input.CopyrightYear > clock.GetUtcNow().Year)
+        if (holder is not null && holder.Any(IsHiddenCharacter))
+        {
+            // The holder is written into LICENSE files: no line breaks, control or bidirectional-text characters.
+            throw ApiException.Validation("CopyrightHolder: use one line of plain text (no line breaks or control characters).");
+        }
+
+        if (input.CopyrightYear > LatestCopyrightYear(clock.GetUtcNow()))
         {
             throw ApiException.Validation("CopyrightYear: the year can't be in the future.");
         }
@@ -371,6 +379,15 @@ public sealed class AssetService(IAppDbContext db, IRequestContext request, Time
         entity.CopyrightHolder = holder;
         entity.CopyrightYear = input.CopyrightYear;
     }
+
+    /// <summary>
+    /// The latest year a notice may carry: the year somewhere on Earth has reached (UTC+14), so an owner in any time
+    /// zone can use their own new year from its first minute.
+    /// </summary>
+    internal static int LatestCopyrightYear(DateTimeOffset utcNow) => utcNow.ToOffset(TimeSpan.FromHours(14)).Year;
+
+    internal static bool IsHiddenCharacter(char c) =>
+        char.IsControl(c) || CharUnicodeInfo.GetUnicodeCategory(c) is UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator;
 
     private async Task<string> UniqueSlugAsync(string slug, int exceptId, CancellationToken cancellationToken)
     {
