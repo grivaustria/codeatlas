@@ -34,7 +34,7 @@ export const copyrightPolicy: LegalDocument = {
             CodeAtlas, but not copy, modify, publish or redistribute it without my written
             permission, except as the law allows.
           </p>
-          {/* status: documented only — per-asset licences arrive in legal-program.md Phase 3; until then every asset is all rights reserved. */}
+          {/* status: implemented — per-asset licences (legal Phase 3a): AssetService.ApplyLicenseAsync gate, license-panel.tsx; LICENSE in downloads (Phase 3b, LicenseTexts.cs). Unlicensed assets show "all rights reserved". */}
           <p>
             An asset may show a different licence (for example MIT or Apache License 2.0). If it
             does, that licence applies to that asset, and you must follow its conditions, such as
@@ -93,7 +93,7 @@ export const copyrightPolicy: LegalDocument = {
             outcome.
           </li>
           <li>Every change to an asset is recorded in the site&apos;s audit log.</li>
-          {/* status: implemented — Private visibility and archiving exist; audit log in logs.AuditLog. Procedure itself: documented only. */}
+          {/* status: implemented — Private visibility and archiving exist; audit log in logs.AuditLog (kept 30 days, D-55). Procedure: documented only, docs/ai/legal-procedures.md §1. */}
         </ul>
       ),
     },

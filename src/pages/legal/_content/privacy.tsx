@@ -168,7 +168,7 @@ export const privacyNotice: LegalDocument = {
       heading: 'If something goes wrong',
       body: (
         <>
-          {/* [CONFIRM: legal] breach notification thresholds and period (NPC breach-management rules); status: documented only — no written response plan yet. */}
+          {/* [CONFIRM: legal] breach notification thresholds and period (NPC breach-management rules); status: documented only — written plan docs/ai/legal-procedures.md §4, not yet exercised. */}
           <p>
             If a personal data breach is likely to put you at real risk of serious harm, I will
             notify the National Privacy Commission and the people affected within the period and in

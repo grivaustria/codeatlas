@@ -16,6 +16,7 @@ Reference documents for **<project>**. `CLAUDE.md` holds the rules; these hold t
 | — | [Design guideline](design-guideline.md) | The visual standard: palette, type, components, tables, modals, accessibility |
 | — | [Registers](registers.md) | Risks `R-`, decisions `D-`, personal data inventory `PD-`, third-party code `TP-`, open questions `Q-` |
 | — | [Legal compliance](legal-compliance.md) | Legal profile; copyright and code provenance; dependency licences; assets and brands; personal data and privacy laws; other regimes; what the AI never claims |
+| — | [Legal procedures](legal-procedures.md) | Owner's runbook: copyright and abuse reports, privacy requests, breach response, changing a legal page |
 | — | [Legal programme](legal-program.md) | Phased build of legal pages, content licensing, privacy requests, takedown workflow, code sandbox; deliverables; pre-launch checklist |
 | — | [Legal page drafts](templates/legal/README.md) | Terms, privacy policy, code-usage disclaimer, copyright and licensing policy, acceptable use (drafts for legal review) |
 | — | [Lessons](12-lessons.md) | Generic lessons worth knowing before the first task |
