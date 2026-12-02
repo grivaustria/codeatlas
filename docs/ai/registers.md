@@ -11,6 +11,9 @@
 | R-03 | No local Docker/Postgres on the dev machine: Postgres-only behaviour (jsonb, migrations) untested locally | backend | Run integration tests on SQLite locally and on Postgres in CI; report Postgres checks as not verified until CI or Docker runs them | Open |
 | R-04 | Imported personal-project source still carries project names, content or private references | `seed/` | Generalise names and props while importing; read every seed asset before committing; `npm run check:leaks` | Open |
 | R-05 | Preview code (including Private assets) and dependency fetching go to CodeSandbox's hosted bundler origin (Q-01, D-25) | preview | Keep previews on a separate origin only; never post tokens or app data into the frame; switch `VITE_SANDPACK_BUNDLER_URL` to a self-hosted bundler if third-party exposure becomes unacceptable | Open |
+| R-06 | `@codesandbox/nodebox` (via `@codesandbox/sandpack-react`) is under the Sustainable Use License: non-commercial or internal use only | `package-lock.json`, preview | Accepted while CodeAtlas is non-commercial (D-53); any commercial plan reopens this before it ships | Accepted |
+| R-07 | No retention period or purge for audit IPs/device names and `logs.AuditLog` | every `AuditableEntity` table, `logs` schema | Don't add new personal-data columns without an inventory row and retention; purge job planned (`plans/legal-program.md` Phase 4) | Open |
+| R-08 | Public assets carry no licence or copyright notice; visitors copy code without stated terms | asset pages | Don't assign licences automatically; Public requires an owner-confirmed licence once Phase 3 lands | Open |
 
 ## Decisions
 
@@ -68,6 +71,11 @@
 | D-50 | npm package first cut (`docs/architecture/npm-packages.md`): `GET /assets/{uid}/versions/{v}/npm-package` returns a deterministic source `.tgz` (`@codeatlas/<slug>`, the asset version, `"private": true`, entry `index.ts(x)` or the single source file, react/react-dom as peers, npm dependencies, README from the docs) for component, hook and helper assets on React or TypeScript; same visibility as version reads; built as data in the API, never compiled; no publishing; a compiled build in the worker is designed, not built | 2026-12-02 | owner | FR-IO-03 |
 | D-51 | Approved one-off addition to the do-not-touch `src/api/client.ts`: `apiDownload(path, fallbackName, options)` returns `{ blob, fileName }` with the same auth and refresh as `apiRequest`; errors still arrive as the JSON envelope (`ApiError`). Raw `fetch` stays banned elsewhere | 2026-12-01 | owner | FR-IO-02 |
 | D-52 | The worker is its own process and image (`Dockerfile.worker`, docker CLI only) and reaches the host's Docker engine through its socket, which is root-equivalent: it runs on a dedicated host or VM, never next to the API or the database. Locally it needs Docker; without it every run fails with "The worker cannot start containers" | 2026-12-02 | owner | FR-RUN-04 |
+| D-53 | CodeAtlas is non-commercial; the `nodebox` Sustainable Use License is accepted on that basis and recorded as an exception; any commercial plan reopens R-06 | 2026-12-02 | owner | Q-03 |
+| D-54 | Default licence for the owner's assets and the app: all rights reserved (proprietary); other licences only per asset, chosen by the owner | 2026-12-02 | owner | Q-04 |
+| D-55 | Legal pages name the owner as an individual operator with the owner's contact email; governing law Philippines [CONFIRM: legal]; logs and audit IP/device data kept one month | 2026-12-02 | owner | Q-05, R-07 |
+| D-56 | Only the owner publishes: no complaint form, queue or admin UI; complaints by email, handled by a written procedure with Private/archive as the restriction tools and the audit log as the trail | 2026-12-02 | owner | Q-06 |
+| D-57 | Legal pages are static content in the SPA (no database, no admin editing); changes ship as code with a new version and date | 2026-12-02 | owner | Q-07 |
 
 ## Personal data inventory
 
@@ -75,8 +83,8 @@ Every kind of personal data the product holds (`docs/ai/legal-compliance.md` §4
 
 | ID | Data | Where stored | Purpose | Legal basis | Retention → then | Shared with |
 |---|---|---|---|---|---|---|
-| PD-01 | Owner account (email, display name, password hash) | `<table.column> [CONFIRM]` | Sign-in | <contract / legitimate interests> | <account life → deleted> | <none> |
-| PD-02 | IP address, device name (audit columns `DeviceName`, `IPAddress`; `logs` schema) | every `AuditableEntity` table, `logs.*` | Security, audit | <legitimate interests> | <n months → purge job not built yet> | <none> |
+| PD-01 | Owner account (email, display name, password hash) | `app.AppUsers`, `app.RefreshTokens` (hashed) | Sign-in | <contract / legitimate interests> [CONFIRM: legal] | Account life → deleted | None |
+| PD-02 | IP address, device name (audit columns `DeviceName`, `IPAddress`; `logs` schema) | every `AuditableEntity` table, `logs.*` | Security, audit | <legitimate interests> | One month (D-55) → purge job not built yet (R-07) | <none> |
 
 ## Third-party code and assets
 
@@ -94,3 +102,8 @@ The SessionStart hook prints every row whose last column is `Yes`.
 |---|---|---|---|
 | Q-01 | Preview bundler: Sandpack's hosted bundler or self-hosted (Phase 4)? Answered 2026-12-01: hosted, URL configurable (D-25) | owner | No |
 | Q-02 | Hosting target for the API and database (Phase 8)? | owner | No |
+| Q-03 | Will CodeAtlas ever be commercial? Answered 2026-12-02: non-commercial (D-53) | owner | No |
+| Q-04 | Default licence for Public assets and the app? Answered 2026-12-02: all rights reserved (D-54) | owner | No |
+| Q-05 | Identity, contacts, governing law, log retention? Answered 2026-12-02: the owner, as an individual, with the owner's name and email (only in the legal pages); logs kept one month (D-55). Governing law not stated: Philippines assumed, [CONFIRM: legal] | owner | No |
+| Q-06 | Will anyone other than the owner publish? Answered 2026-12-02: no, owner only (D-56) | owner | No |
+| Q-07 | Legal pages static or editable in the app? Answered 2026-12-02: static (D-57) | owner | No |
