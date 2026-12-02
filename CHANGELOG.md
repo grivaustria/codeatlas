@@ -7,6 +7,7 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 ## [Unreleased]
 
 ### Added
+- Legal section (legal programme Phase 2): a site footer with the copyright notice and Legal links; `/legal` and five static documents (Terms of Use, Privacy Notice, Code Usage Disclaimer, Copyright and Licensing Policy, Acceptable Use Policy) in one accessible layout with dates, version, contents and a draft notice. Drafts awaiting legal review; not yet in effect.
 - Tags: create, rename, archive/restore, assign to assets, filter lists and search by tag; Tags page (Phase 2).
 - Immutable asset versions: 1.0.0 on register, a new version per content save with an owner-chosen semver bump; files, documentation (11 sections), examples (with input/output JSON) and dependencies per version.
 - Asset detail tabs (overview, source, documentation, examples, dependencies, tests, history), a content editor with live Markdown preview and a save-version dialog.

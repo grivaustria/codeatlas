@@ -3,6 +3,7 @@ import {
   createRoute,
   createRouter,
   lazyRouteComponent,
+  notFound,
   redirect,
 } from '@tanstack/react-router';
 import { ensureSession } from '@/api/auth';
@@ -11,6 +12,7 @@ import { NotFoundPage, RouteErrorPage } from '@/components/shared/error-pages';
 import { AppShell } from '@/layouts/app-shell';
 import { isContentPart, type ContentPart } from '@/pages/assets/content/content-parts';
 import { isDetailTab, type DetailTab } from '@/pages/assets/detail/_components/detail-tab-ids';
+import { isLegalSlug } from '@/pages/legal/legal.types';
 import type { LibrarySearch } from '@/pages/library';
 
 /** Guard for signed-in-only routes: renews the session from the refresh token, else sends to /login. */
@@ -305,6 +307,27 @@ const settingsRoute = createRoute({
   component: lazyRouteComponent(() => import('@/pages/settings'), 'SettingsPage'),
 });
 
+// Legal pages are public and static (D-57); unknown documents fall through to the 404 page.
+const legalIndexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/legal',
+  component: lazyRouteComponent(() => import('@/pages/legal'), 'LegalIndexPage'),
+});
+
+const LegalDocumentLazy = lazyRouteComponent(() => import('@/pages/legal'), 'LegalDocumentPage');
+
+const legalDocumentRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/legal/$doc',
+  beforeLoad: ({ params }) => {
+    if (!isLegalSlug(params.doc)) throw notFound();
+  },
+  component: function LegalDocumentRoute() {
+    const { doc } = legalDocumentRoute.useParams();
+    return isLegalSlug(doc) ? <LegalDocumentLazy slug={doc} /> : <NotFoundPage />;
+  },
+});
+
 const routeTree = rootRoute.addChildren([
   dashboardRoute,
   loginRoute,
@@ -324,6 +347,8 @@ const routeTree = rootRoute.addChildren([
   documentationRoute,
   tagsRoute,
   settingsRoute,
+  legalIndexRoute,
+  legalDocumentRoute,
 ]);
 
 export const router = createRouter({ routeTree, defaultPreload: 'intent' });
