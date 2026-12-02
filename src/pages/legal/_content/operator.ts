@@ -13,3 +13,9 @@ export const OPERATOR = {
 
 /** Year shown in the site-wide copyright notice. */
 export const COPYRIGHT_YEAR = 2026;
+
+/**
+ * Licences and notices of the third-party software in the front-end bundle: `public/third-party-notices.txt`,
+ * generated on every build and dev start (`npm run notices`), served from the site root.
+ */
+export const THIRD_PARTY_NOTICES_URL = '/third-party-notices.txt';
