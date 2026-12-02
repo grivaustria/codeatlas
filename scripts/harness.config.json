@@ -87,16 +87,23 @@
   "legal": {
     "$comment": "docs/ai/legal-compliance.md. jurisdictions/distribution/ownLicense document the legal profile (§0). licenses: lists of SPDX ids with * wildcards; omit a list to use the defaults in scripts/check-licenses.mjs; unknown: review | deny; exceptions: owner-approved packages ({ package (glob), version?, license?, reason, approvedBy, date }) — the baseline, so existing debt is recorded once. testCards: extra processor test card numbers allowed by rule L3.",
     "jurisdictions": [
-      "PH-DPA",
-      "<others depending on where readers are: CONFIRM>"
+      "PH-DPA"
     ],
     "distribution": "saas",
-    "ownLicense": "<proprietary | MIT — decide>",
+    "ownLicense": "proprietary",
     "licenses": {
       "enabled": true,
       "unknown": "review",
       "includeDev": false,
-      "exceptions": []
+      "exceptions": [
+        {
+          "package": "@codesandbox/nodebox",
+          "license": "SEE LICENSE IN ./LICENSE",
+          "reason": "Sustainable Use License: CodeAtlas is non-commercial (D-53); reopen R-06 before any commercial use",
+          "approvedBy": "owner",
+          "date": "2026-12-02"
+        }
+      ]
     },
     "testCards": []
   },
