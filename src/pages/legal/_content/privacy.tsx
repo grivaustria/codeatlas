@@ -116,7 +116,7 @@ export const privacyNotice: LegalDocument = {
       heading: 'How long it is kept',
       body: (
         <>
-          {/* status: documented only — one-month purge of logs and audit IP/device data is planned (legal-program.md Phase 4, R-07, D-55); build it before effectiveDate is set. */}
+          {/* status: implemented — backend/src/CodeAtlas.Infrastructure/Retention/RetentionService.cs (daily, RetentionHostedService; Retention:Days = 30): clears audit IP/device after 30 days, deletes logs.AuditLog rows and refresh tokens expired over 30 days; tests RetentionTests. Not covered: the host's own console/access logs (set their retention at deploy, Q-02). */}
           <p>
             Server logs, and the IP address and device name recorded with each change, are kept for
             no longer than one month. The owner account is kept while CodeAtlas runs. Rate-limit
