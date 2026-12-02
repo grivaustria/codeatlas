@@ -44,8 +44,13 @@ export const privacyNotice: LegalDocument = {
             <li>There are no visitor accounts, sign-up, comments or contact forms.</li>
             <li>There are no cookies, analytics, advertising or tracking scripts.</li>
             <li>
-              Your browser stores only your display preferences (theme and sidebar state) in its
-              local storage, on your device. They never leave your browser.
+              CodeAtlas itself stores only your display preferences (theme and sidebar state) in
+              your browser&apos;s local storage, on your device. They never leave your browser.
+            </li>
+            <li>
+              Previews are loaded from the CodeSandbox bundler service (below), which may store its
+              own data in your browser under its own address.
+              {/* [CONFIRM: legal] what the hosted Sandpack bundler stores (it ships service workers) and whether that needs consent; not verified (Stage 4 legal review, 2026-12-02). */}
             </li>
           </ul>
           <p>Some technical information is still processed when you visit:</p>
@@ -72,8 +77,10 @@ export const privacyNotice: LegalDocument = {
           The only account is the operator&apos;s own. It holds a user name, an email address, a
           password stored only as a salted hash, the last sign-in time, and hashed session tokens.
           Changes made while signed in are recorded in an audit log with the time, the IP address
-          and the device name of the change.
-          {/* status: implemented — backend/src/CodeAtlas.Domain/Users/AppUser.cs; PasswordHasher in backend/src/CodeAtlas.Application/DependencyInjection.cs:31; token hash backend/src/CodeAtlas.Application/Features/Auth/AuthService.cs:147; audit columns backend/src/CodeAtlas.Api/Infrastructure/HttpRequestContext.cs:32 */}
+          and the device name of the change. While the owner is signed in, the browser keeps a
+          session token in its session storage; it is cleared when the tab closes or the owner signs
+          out.
+          {/* status: implemented — session token: src/stores/auth-store.ts (sessionStorage). backend/src/CodeAtlas.Domain/Users/AppUser.cs; PasswordHasher in backend/src/CodeAtlas.Application/DependencyInjection.cs:31; token hash backend/src/CodeAtlas.Application/Features/Auth/AuthService.cs:147; audit columns backend/src/CodeAtlas.Api/Infrastructure/HttpRequestContext.cs:32 */}
         </p>
       ),
     },
@@ -118,10 +125,16 @@ export const privacyNotice: LegalDocument = {
         <>
           {/* status: implemented — backend/src/CodeAtlas.Infrastructure/Retention/RetentionService.cs (daily, RetentionHostedService; Retention:Days = 30): clears audit IP/device after 30 days, deletes logs.AuditLog rows and refresh tokens expired over 30 days; tests RetentionTests. Not covered: the host's own console/access logs (set their retention at deploy, Q-02). */}
           <p>
-            Server logs, and the IP address and device name recorded with each change, are kept for
-            no longer than one month. The owner account is kept while CodeAtlas runs. Rate-limit
+            The audit log, and the IP address and device name recorded with each change, are kept
+            for no longer than one month. The owner account is kept while CodeAtlas runs. Rate-limit
             counters live in memory only and expire within minutes.
           </p>
+          <p>
+            The hosting provider&apos;s own server and access logs are not yet covered by this
+            limit: they will be set to one month when the hosting provider is chosen, and this
+            section will name the provider and its setting.
+          </p>
+          {/* status: documented only — host log retention is set at deploy (Q-02). [CONFIRM: legal] wording once the host is chosen. */}
         </>
       ),
     },

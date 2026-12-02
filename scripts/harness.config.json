@@ -98,6 +98,7 @@
       "exceptions": [
         {
           "package": "@codesandbox/nodebox",
+          "version": "0.1.8",
           "license": "SEE LICENSE IN ./LICENSE",
           "reason": "Sustainable Use License: CodeAtlas is non-commercial (D-53); reopen R-06 before any commercial use",
           "approvedBy": "owner",
@@ -112,7 +113,15 @@
         "tw-animate-css",
         "vite"
       ],
-      "overrides": "scripts/notices"
+      "overrides": "scripts/notices",
+      "vendored": [
+        {
+          "name": "shadcn/ui",
+          "license": "MIT",
+          "file": "scripts/notices/shadcn-ui.txt",
+          "source": "https://github.com/shadcn-ui/ui"
+        }
+      ]
     }
   },
   "tracker": {
