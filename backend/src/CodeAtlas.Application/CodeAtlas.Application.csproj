@@ -14,4 +14,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="CodeAtlas.UnitTests" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Verbatim licence texts (Features/Licenses/Texts/SOURCE.md), read by LicenseTexts. -->
+    <EmbeddedResource Include="Features\Licenses\Texts\*.txt" LogicalName="CodeAtlas.Licenses.%(Filename).txt" />
+  </ItemGroup>
 </Project>
