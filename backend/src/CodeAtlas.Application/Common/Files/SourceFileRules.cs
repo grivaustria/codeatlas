@@ -24,9 +24,23 @@ public static class SourceFileRules
 
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
-    /// <summary>True when the path's extension is a source or text type the library stores.</summary>
+    /// <summary>
+    /// Conventional licence and notice files, usually without an extension. Kept as text so their notices are never
+    /// dropped on import (legal programme Phase 3b); still subject to the UTF-8 and size rules.
+    /// </summary>
+    private static readonly HashSet<string> LicenseFileNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "LICENSE", "LICENCE", "COPYING", "NOTICE",
+    };
+
+    /// <summary>True when the path's extension is a source or text type the library stores, or it is a licence file.</summary>
     public static bool IsSourcePath(string path)
     {
+        if (LicenseFileNames.Contains(path[(path.LastIndexOf('/') + 1)..]))
+        {
+            return true;
+        }
+
         var extension = Extension(path);
         return extension.Length > 0 && (LanguageMap.FromPath(path) != LanguageMap.PlainText || ExtraExtensions.Contains(extension));
     }

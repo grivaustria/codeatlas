@@ -65,12 +65,14 @@ public sealed class ExportTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using (var archive = new ZipArchive(new MemoryStream(bytes)))
         {
             Assert.Equal(
-                ["codeatlas.json", "docs/overview.md", "docs/usage.md", "files/preview.tsx", "files/src/card.tsx"],
+                ["LICENSE", "codeatlas.json", "docs/overview.md", "docs/usage.md", "files/preview.tsx", "files/src/card.tsx"],
                 archive.Entries.Select(e => e.FullName).OrderBy(n => n, StringComparer.Ordinal));
         }
 
         var again = await ImportTests.PreviewAsync(owner, ($"{slug}.zip", bytes));
         var candidate = Assert.Single(again.GetProperty("candidates").EnumerateArray());
+        // The LICENSE an export writes is part of the asset: importing it back gives no "skipped" warning.
+        Assert.DoesNotContain(again.GetProperty("warnings").EnumerateArray(), w => w.GetString()!.Contains("LICENSE", StringComparison.Ordinal));
         Assert.Equal(fingerprint, candidate.GetProperty("fingerprint").GetString());
         Assert.Equal("component", candidate.GetProperty("typeCode").GetString());
         Assert.Contains("export-test", candidate.GetProperty("tags").EnumerateArray().Select(t => t.GetString()));
@@ -78,12 +80,38 @@ public sealed class ExportTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task The_docs_part_holds_only_the_documentation()
+    public async Task The_docs_part_holds_only_the_documentation_and_its_licence()
     {
         var owner = await factory.CreateOwnerClientAsync();
         var (uid, _, _) = await ImportAsync(owner);
-        Assert.Equal(["docs/overview.md", "docs/usage.md"], await EntriesAsync(await owner.GetAsync($"/api/assets/{uid}/versions/1.0.0/export?part=docs", Ct)));
+        Assert.Equal(["LICENSE", "docs/overview.md", "docs/usage.md"], await EntriesAsync(await owner.GetAsync($"/api/assets/{uid}/versions/1.0.0/export?part=docs", Ct)));
         Assert.Equal(HttpStatusCode.BadRequest, (await owner.GetAsync($"/api/assets/{uid}/versions/1.0.0/export?part=secrets", Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_licensed_asset_exports_its_notice_and_full_licence_text()
+    {
+        var owner = await factory.CreateOwnerClientAsync();
+        var (uid, _, _) = await ImportAsync(owner);
+        var update =await owner.PutAsJsonAsync($"/api/assets/{uid}", new
+        {
+            name = Unique("Licensed card"),
+            summary = "summary",
+            typeCode = "component",
+            technologyCode = "react",
+            visibility = "Public",
+            licenseCode = "mit",
+            copyrightHolder = "Example Holder",
+            copyrightYear = 2025,
+        }, Ct);
+        Assert.Equal(HttpStatusCode.OK, update.StatusCode);
+
+        var bytes = await (await factory.CreateClient().GetAsync($"/api/assets/{uid}/versions/current/export", Ct)).Content.ReadAsByteArrayAsync(Ct);
+        using var archive = new ZipArchive(new MemoryStream(bytes));
+        using var reader = new StreamReader(archive.GetEntry("LICENSE")!.Open());
+        var license = await reader.ReadToEndAsync(Ct);
+        Assert.StartsWith("MIT License\n\nCopyright (c) 2025 Example Holder\n", license, StringComparison.Ordinal);
+        Assert.Contains("Permission is hereby granted, free of charge", license, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -148,7 +176,7 @@ public sealed class ExportTests(ApiFactory factory) : IClassFixture<ApiFactory>
             }
         }
 
-        Assert.Equal(["package/package.json", "package/README.md", "package/src/card.tsx"], names);
+        Assert.Equal(["package/package.json", "package/README.md", "package/LICENSE", "package/src/card.tsx"], names);
 
         var visitor = factory.CreateClient();
         Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync($"/api/assets/{privateUid}/versions/current/npm-package", Ct)).StatusCode);

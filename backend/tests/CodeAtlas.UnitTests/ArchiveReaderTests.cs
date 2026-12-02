@@ -153,7 +153,14 @@ public sealed class ArchiveReaderTests
     [InlineData("notes.txt", true)]
     [InlineData(".env", false)]
     [InlineData("app.exe", false)]
-    [InlineData("LICENSE", false)]
+    [InlineData("Makefile", false)]
+    [InlineData("pkg/README", false)]
+    // Licence and notice files are kept so their notices survive import (legal programme Phase 3b).
+    [InlineData("LICENSE", true)]
+    [InlineData("pkg/licence", true)]
+    [InlineData("NOTICE", true)]
+    [InlineData("COPYING", true)]
+    [InlineData("LICENSE.md", true)]
     public void Source_paths_are_recognised_by_extension(string path, bool expected) =>
         Assert.Equal(expected, SourceFileRules.IsSourcePath(path));
 

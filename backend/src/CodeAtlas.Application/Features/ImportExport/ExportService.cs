@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using CodeAtlas.Application.Common.Responses;
 using CodeAtlas.Application.Features.Assets;
+using CodeAtlas.Application.Features.Licenses;
 using CodeAtlas.Application.Features.Versions;
 using CodeAtlas.Application.Features.Workspaces;
 using CodeAtlas.Domain.Assets;
@@ -50,6 +51,7 @@ public sealed class ExportService(AssetService assets, VersionService versions, 
             if (docsOnly)
             {
                 WriteDocs(archive, string.Empty, detail);
+                Add(archive, LicenseTexts.FileName, LicenseTexts.LicenseFile(asset));
                 return;
             }
 
@@ -134,6 +136,7 @@ public sealed class ExportService(AssetService assets, VersionService versions, 
     private static void WriteAsset(ZipArchive archive, string prefix, AssetDto asset, VersionDetailDto version)
     {
         Add(archive, prefix + AssetManifest.FileName, JsonSerializer.Serialize(ManifestOf(asset, version), ManifestJson));
+        Add(archive, prefix + LicenseTexts.FileName, LicenseTexts.LicenseFile(asset));
         foreach (var file in version.Files)
         {
             Add(archive, prefix + "files/" + file.Path, file.Content);
