@@ -13,7 +13,7 @@
 | R-05 | Preview code (including Private assets) and dependency fetching go to CodeSandbox's hosted bundler origin (Q-01, D-25) | preview | Keep previews on a separate origin only; never post tokens or app data into the frame; switch `VITE_SANDPACK_BUNDLER_URL` to a self-hosted bundler if third-party exposure becomes unacceptable | Open |
 | R-06 | `@codesandbox/nodebox` (via `@codesandbox/sandpack-react`) is under the Sustainable Use License: non-commercial or internal use only | `package-lock.json`, preview | Accepted while CodeAtlas is non-commercial (D-53); any commercial plan reopens this before it ships | Accepted |
 | R-07 | No retention period or purge for audit IPs/device names and `logs.AuditLog` | every `AuditableEntity` table, `logs` schema | Don't add new personal-data columns without an inventory row and retention; purge job planned (`plans/legal-program.md` Phase 4) | Open |
-| R-08 | Public assets carry no licence or copyright notice; visitors copy code without stated terms | asset pages | Don't assign licences automatically; Public requires an owner-confirmed licence once Phase 3 lands | Mitigated: Public requires a licence and notice (server-enforced, Phase 3a); downloads still carry no notice until Phase 3b |
+| R-08 | Public assets carry no licence or copyright notice; visitors copy code without stated terms | asset pages | Don't assign licences automatically; Public requires an owner-confirmed licence once Phase 3 lands | Closed 2026-12-02: Public needs a licence and notice (Phase 3a); every ZIP and npm download carries LICENSE and the npm licence field (Phase 3b) |
 
 ## Decisions
 
@@ -92,7 +92,7 @@ Copied or vendored code, fonts, icons, images, data sets and their licences (`le
 
 | ID | What | Location | Source (URL @ version) | Licence | Obligations met |
 |---|---|---|---|---|---|
-| TP-01 | <e.g. date-parsing helper> | `<path>` | <url @ commit> | <MIT> | <notice kept in header> |
+| TP-01 | Licence texts (MIT template, Apache-2.0, GPL-3.0-or-later), verbatim | `backend/src/CodeAtlas.Application/Features/Licenses/Texts/` | SPDX License List data `spdx/license-list-data` @ tag `v3.29.0`, `text/` (checksums in `SOURCE.md`, guarded by `LicenseTextsTests`) | Each text permits verbatim copies (the GPL says so expressly); `[CONFIRM: legal]` | Never edited; only MIT's copyright template line is filled at export time |
 
 ## Open questions
 

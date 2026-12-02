@@ -12,9 +12,10 @@ Take a React or TypeScript asset out of the library and into another project as 
 
 | Part | Content |
 |---|---|
-| `package/package.json` | `name` `@codeatlas/<slug>`, `version` = the asset version, `description` = the summary, `"private": true`, `"type": "module"`, `main` / `types` / `exports["."]` → the entry file, `files`, `peerDependencies`, `dependencies`, `keywords` from the tags |
+| `package/package.json` | `name` `@codeatlas/<slug>`, `version` = the asset version, `description` = the summary, `license` = the asset licence's SPDX id or `UNLICENSED` (legal Phase 3b), `"private": true`, `"type": "module"`, `main` / `types` / `exports["."]` → the entry file, `files`, `peerDependencies`, `dependencies`, `keywords` from the tags |
 | `package/<path>` | the version's source files as stored, except the preview entry (`preview.tsx`) and tests (`*.test.*`, `*.spec.*`) |
 | `package/README.md` | name, summary, every documentation section, and a note on how the package was made |
+| `package/LICENSE` | the asset's licence notice (legal Phase 3b): MIT with the copyright line filled in; Apache-2.0 / GPL with a notice header and the verbatim SPDX text; all rights reserved (or no licence confirmed) as a "no licence is granted" notice. Built by `LicenseTexts` |
 
 ### Rules
 

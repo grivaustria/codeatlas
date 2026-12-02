@@ -2,6 +2,7 @@ using System.Text.Json;
 using CodeAtlas.Application.Common.Files;
 using CodeAtlas.Application.Common.Responses;
 using CodeAtlas.Application.Features.Versions;
+using CodeAtlas.Application.Features.Licenses;
 using CodeAtlas.Domain.Assets;
 
 namespace CodeAtlas.Application.Features.ImportExport;
@@ -102,6 +103,11 @@ public static class ImportReader
                 else if (relative.StartsWith("docs/", StringComparison.Ordinal) && relative.EndsWith(".md", StringComparison.Ordinal) && relative.Count(c => c == '/') == 1)
                 {
                     docs.Add(new VersionDocInput(relative["docs/".Length..^".md".Length], item.Content));
+                    claimed.Add(item.Path);
+                }
+                else if (relative == LicenseTexts.FileName)
+                {
+                    // Written by every export (legal Phase 3b). Not imported: the owner chooses the licence on import.
                     claimed.Add(item.Path);
                 }
             }
