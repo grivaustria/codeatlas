@@ -3,6 +3,7 @@ import { LogIn, LogOut, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-rea
 import { useLogout } from '@/api/auth';
 import { CommandPalette } from '@/components/shared/command-palette';
 import { ThemeToggle } from '@/components/shared/theme-toggle';
+import { BrandMark } from '@/components/shared/brand-mark';
 import { Button } from '@/components/ui/button';
 import { STORAGE_KEYS } from '@/constants/storage-keys';
 import { useLocalFlag } from '@/hooks/use-local-flag';
@@ -32,7 +33,12 @@ export function AppShell() {
         )}
       >
         <div className="flex h-14 items-center justify-between px-3">
-          {collapsed ? null : <span className="hidden font-semibold md:inline">CodeAtlas</span>}
+          {collapsed ? null : (
+            <span className="hidden items-center gap-2 font-semibold md:flex">
+              <BrandMark size={24} />
+              CodeAtlas
+            </span>
+          )}
           <Button
             variant="ghost"
             size="icon"
