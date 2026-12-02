@@ -10,9 +10,12 @@ export function SiteFooter() {
         © {COPYRIGHT_YEAR} {OPERATOR.name}. All rights reserved.
       </p>
       <nav aria-label="Legal">
-        <ul className="flex flex-wrap gap-x-4 gap-y-1">
+        <ul className="flex flex-wrap gap-x-4">
           <li>
-            <Link to="/legal" className="hover:text-foreground underline-offset-4 hover:underline">
+            <Link
+              to="/legal"
+              className="hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-10 items-center rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-[3px]"
+            >
               Legal
             </Link>
           </li>
@@ -21,7 +24,7 @@ export function SiteFooter() {
               <Link
                 to="/legal/$doc"
                 params={{ doc: d.slug }}
-                className="hover:text-foreground underline-offset-4 hover:underline"
+                className="hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-10 items-center rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-[3px]"
               >
                 {d.title}
               </Link>
@@ -31,7 +34,7 @@ export function SiteFooter() {
             {/* A static file generated on every build (npm run notices), not a route. */}
             <a
               href={THIRD_PARTY_NOTICES_URL}
-              className="hover:text-foreground underline-offset-4 hover:underline"
+              className="hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-10 items-center rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-[3px]"
             >
               Third-party notices
             </a>

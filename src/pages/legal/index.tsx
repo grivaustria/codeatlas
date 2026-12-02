@@ -17,7 +17,7 @@ export function LegalIndexPage() {
             <Link
               to="/legal/$doc"
               params={{ doc: d.slug }}
-              className="font-medium underline-offset-4 hover:underline"
+              className="focus-visible:ring-ring/50 rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px]"
             >
               {d.title}
             </Link>

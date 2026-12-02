@@ -20,11 +20,14 @@ export function LegalDocumentLayout({ document }: { document: LegalDocument }) {
     <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[minmax(0,1fr)_14rem]">
       <article aria-labelledby="legal-title" className="min-w-0">
         <header className="flex flex-col gap-2 border-b pb-4">
-          <p className="text-muted-foreground text-sm">
-            <Link to="/legal" className="hover:text-foreground underline-offset-4 hover:underline">
+          <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
+            <Link
+              to="/legal"
+              className="hover:text-foreground focus-visible:ring-ring/50 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-[3px]"
+            >
               Legal
             </Link>
-          </p>
+          </nav>
           <h1 id="legal-title" className="text-2xl font-semibold">
             {document.title}
           </h1>
@@ -69,7 +72,10 @@ export function LegalDocumentLayout({ document }: { document: LegalDocument }) {
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
             {document.sections.map((section) => (
               <li key={section.id}>
-                <a href={`#${section.id}`} className="underline-offset-4 hover:underline">
+                <a
+                  href={`#${section.id}`}
+                  className="focus-visible:ring-ring/50 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-[3px]"
+                >
                   {section.heading}
                 </a>
               </li>
@@ -79,11 +85,16 @@ export function LegalDocumentLayout({ document }: { document: LegalDocument }) {
 
         <div className="mt-8 flex flex-col gap-8">
           {document.sections.map((section, index) => (
-            <section key={section.id} id={section.id} aria-labelledby={`${section.id}-heading`}>
-              <h2 id={`${section.id}-heading`} className="scroll-mt-6 text-lg font-semibold">
+            <section
+              key={section.id}
+              id={section.id}
+              aria-labelledby={`${section.id}-heading`}
+              className="scroll-mt-6"
+            >
+              <h2 id={`${section.id}-heading`} className="text-lg font-semibold">
                 {index + 1}. {section.heading}
               </h2>
-              <div className="mt-2 flex max-w-prose flex-col gap-3 text-sm leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">
+              <div className="[&_a]:focus-visible:ring-ring/50 mt-2 flex max-w-prose flex-col gap-3 text-sm leading-relaxed wrap-anywhere [&_a]:rounded-sm [&_a]:underline [&_a]:underline-offset-4 [&_a]:outline-none [&_a]:focus-visible:ring-[3px] [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">
                 {section.body}
               </div>
             </section>
@@ -99,7 +110,7 @@ export function LegalDocumentLayout({ document }: { document: LegalDocument }) {
               <Link
                 to="/legal/$doc"
                 params={{ doc: d.slug }}
-                className="underline-offset-4 hover:underline"
+                className="focus-visible:ring-ring/50 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-[3px]"
               >
                 {d.title}
               </Link>

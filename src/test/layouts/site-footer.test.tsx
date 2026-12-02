@@ -24,4 +24,12 @@ describe('SiteFooter', () => {
       '/third-party-notices.txt'
     );
   });
+
+  it('gives every footer link a visible focus ring and a 40px tap target', () => {
+    render(<SiteFooter />);
+    const links = within(screen.getByRole('navigation', { name: 'Legal' })).getAllByRole('link');
+    links.forEach((link) => {
+      expect(link).toHaveClass('min-h-10', 'focus-visible:ring-[3px]');
+    });
+  });
 });
