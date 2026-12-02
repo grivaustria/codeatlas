@@ -67,7 +67,7 @@ Last measured on `development` after #15 (CI on every PR: SQLite and Postgres ba
 
 ## 8. Outstanding gaps
 
-1. **Third-party notices for the deployed front end.** The SPA bundle ships npm packages' code to visitors; their licences (MIT and others) require notices. Generate `npm run check:licenses -- --notices THIRD-PARTY-NOTICES.md` at build time and serve it (link it from the footer). Not built.
+1. ~~**Third-party notices for the deployed front end.**~~ **Closed 2026-12-02:** `npm run notices` (run by `prebuild` and `predev`) writes `public/third-party-notices.txt` (git-ignored) from the lockfile: every runtime npm package plus the build tools whose code ships (`tailwindcss`, `tw-animate-css`, `vite`; `legal.notices.include`), with each package's licence and notice files, and upstream texts from `scripts/notices/` for the seven packages that ship none (TP-02). 267 packages, none without a text. Linked from the footer and the Copyright and Licensing Policy.
 2. **Hosting log retention** (Q-02): the host's console/access logs are outside the app; set 30 days at deploy.
 3. **Existing Public assets**: any asset made Public before #13 has no licence and shows "all rights reserved" until you choose one in Edit.
 4. **Stage 4 reviews** (reviewer, adversary, ui-review, legal-review) were not run on PRs #12–#15; the owner reviews later.
@@ -106,6 +106,6 @@ Ticked only when verified by a command, a test or a merged change.
 - [x] Public requires a licence or All rights reserved, server-enforced (#13); [ ] existing Public assets given a licence by the owner
 - [x] Copyright procedure written (§1); [ ] exercised once
 - [x] Code execution sandboxed (worker containers, CI-tested); [ ] `adversary` and the Phase 8 escape test
-- [x] `check:licenses` clean; downloads carry LICENSE (#14); [ ] THIRD-PARTY-NOTICES served with the front end (gap 1)
+- [x] `check:licenses` clean; downloads carry LICENSE (#14); third-party notices built and served with the front end (`/third-party-notices.txt`)
 - [ ] WCAG 2.2 AA review of legal pages, licence fields and the editor
 - [x] `check:all` no regressions; owner-only endpoints refuse anonymous callers (existing 401 tests)

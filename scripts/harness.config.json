@@ -105,7 +105,15 @@
         }
       ]
     },
-    "testCards": []
+    "testCards": [],
+    "notices": {
+      "include": [
+        "tailwindcss",
+        "tw-animate-css",
+        "vite"
+      ],
+      "overrides": "scripts/notices"
+    }
   },
   "tracker": {
     "kind": "github",

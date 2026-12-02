@@ -9,11 +9,15 @@
 // Usage: npm run check:licenses                         (report)
 //        npm run check:licenses -- --quiet              (print only problems)
 //        npm run check:licenses -- --dev                (include devDependencies)
-//        npm run check:licenses -- --notices <file>     (also write a third-party notices file for distribution)
+//        npm run check:licenses -- --notices <file>     (also write a third-party notices file for distribution;
+//                                                        a .txt file is plain text, anything else Markdown)
+//        npm run check:licenses -- --ecosystem npm      (only npm, or only nuget; e.g. notices for a web front end)
+//        npm run check:licenses -- --include a,b        (also these dev packages, whose code ships in the bundle;
+//                                                        or list them in legal.notices.include)
 //        npm run check:licenses -- --json               (machine-readable)
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 const root = process.env.CLAUDE_PROJECT_DIR || process.cwd();
 const argv = process.argv.slice(2);
@@ -45,6 +49,16 @@ const policy = {
   includeDev: flag('dev') || lc.includeDev === true,
   exceptions: Array.isArray(lc.exceptions) ? lc.exceptions.filter((e) => e && typeof e.package === 'string' && !/^<.*>$/.test(e.package)) : [],
 };
+const ecosystem = opt('ecosystem');
+if (ecosystem && !['npm', 'nuget'].includes(ecosystem)) {
+  console.error('check-licenses: --ecosystem is npm or nuget');
+  process.exit(2);
+}
+// Dev packages whose code still ships (e.g. CSS a bundler inlines, a bundler's runtime helpers).
+const includeNames = new Set([
+  ...(real(config.legal?.notices?.include) ?? []),
+  ...(opt('include') ?? '').split(',').map((n) => n.trim()).filter(Boolean),
+]);
 if (lc.enabled === false) {
   console.log('check-licenses: disabled (legal.licenses.enabled is false)');
   process.exit(0);
@@ -134,13 +148,29 @@ const licenseOf = (meta) => {
 
 // ---------- collect packages ----------
 const packages = [];
-const add = (ecosystem, name, version, license, licenseFile = '') => packages.push({ ecosystem, name, version, license, licenseFile });
+const add = (ecosystem, name, version, license, licenseFiles = [], homepage = '') => packages.push({ ecosystem, name, version, license, licenseFiles, homepage });
+// Every licence, copying and notice file a package ships (Apache-2.0 requires its NOTICE as well as the licence).
+const licenseFilesIn = (dir) =>
+  existsSync(dir) ? readdirSync(dir).filter((f) => /^(licen[cs]e|copying|notice)([.-]|$)/i.test(f)).sort().map((f) => join(dir, f)) : [];
+const homepageOf = (dir) => {
+  try {
+    const pj = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+    const repo = typeof pj.repository === 'string' ? pj.repository : pj.repository?.url;
+    return String(pj.homepage || repo || '')
+      .replace(/^git\+/, '')
+      .replace(/^git@([^:]+):/, 'https://$1/')
+      .replace(/^git:\/\//, 'https://')
+      .replace(/\.git$/, '');
+  } catch {
+    return '';
+  }
+};
 const notes = [];
 
 // npm
 const lockPath = join(root, 'package-lock.json');
 const rootPkg = existsSync(join(root, 'package.json')) ? JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) : null;
-if (existsSync(lockPath)) {
+if (ecosystem !== 'nuget' && existsSync(lockPath)) {
   const lock = JSON.parse(readFileSync(lockPath, 'utf8'));
   if (lock.packages) {
     // The lockfile's licence, else the installed package.json's.
@@ -156,8 +186,8 @@ if (existsSync(lockPath)) {
     };
     for (const [key, meta] of Object.entries(lock.packages)) {
       if (!key || meta.link) continue;
-      if ((meta.dev || meta.devOptional) && !policy.includeDev) continue;
       const name = meta.name ?? key.slice(key.lastIndexOf('node_modules/') + 'node_modules/'.length);
+      if ((meta.dev || meta.devOptional) && !policy.includeDev && !includeNames.has(name)) continue;
       if (!key.includes('node_modules/')) continue; // workspace folders are the project's own code
       let license = licenseAt(key, meta);
       const dir = join(root, key);
@@ -167,11 +197,10 @@ if (existsSync(lockPath)) {
         const parent = Object.entries(lock.packages).find(([k, m]) => k && m.optionalDependencies?.[name]);
         if (parent) license = licenseAt(parent[0], parent[1]);
       }
-      const lf = existsSync(dir) ? readdirSync(dir).find((f) => /^(licen[cs]e|copying|notice)(\.|$)/i.test(f)) : '';
-      add('npm', name, meta.version ?? '', license, lf ? join(dir, lf) : '');
+      add('npm', name, meta.version ?? '', license, licenseFilesIn(dir), homepageOf(dir));
     }
   } else notes.push('package-lock.json is lockfile v1 (no "packages" map): run npm install with npm 7+ to upgrade it.');
-} else if (rootPkg && Object.keys({ ...rootPkg.dependencies, ...(policy.includeDev ? rootPkg.devDependencies : {}) }).length) {
+} else if (ecosystem !== 'nuget' && rootPkg && Object.keys({ ...rootPkg.dependencies, ...(policy.includeDev ? rootPkg.devDependencies : {}) }).length) {
   // No lockfile: direct dependencies from node_modules only.
   for (const name of Object.keys({ ...rootPkg.dependencies, ...(policy.includeDev ? rootPkg.devDependencies : {}) })) {
     const p = join(root, 'node_modules', name, 'package.json');
@@ -203,7 +232,7 @@ const walk = (dir, depth = 0) => {
   }
   return out;
 };
-const dotnetFiles = walk(root);
+const dotnetFiles = ecosystem === 'npm' ? [] : walk(root);
 const assets = dotnetFiles.filter((p) => p.endsWith('project.assets.json'));
 const projects = dotnetFiles.filter((p) => /proj$/.test(p));
 if (projects.length && !assets.length) notes.push(`${projects.length} .NET project(s) found but no obj/project.assets.json: run \`dotnet restore\`, then re-run to check NuGet licences.`);
@@ -240,8 +269,7 @@ for (const a of assets) {
         if (!license) license = `licenseUrl ${url[1].trim()}`;
       } else if (file) license = `license file ${file[1].trim()}`;
     } else notes.push(`${name} ${version}: not in the NuGet cache (${nugetRoot}); licence not checked.`);
-    const lf = existsSync(dir) ? readdirSync(dir).find((f) => /^(licen[cs]e|notice)(\.|$)/i.test(f)) : '';
-    if (nuspec) add('nuget', name, version, license, lf ? join(dir, lf) : '');
+    if (nuspec) add('nuget', name, version, license, licenseFilesIn(dir));
   }
 }
 
@@ -260,13 +288,45 @@ const excepted = results.filter((r) => r.exception);
 const stale = policy.exceptions.filter((e) => !results.some((r) => glob(e.package, r.name)));
 
 if (opt('notices')) {
-  const out = ['# Third-party notices', '', `Generated by scripts/check-licenses.mjs from the project's lockfiles. ${results.length} package(s).`, ''];
-  for (const r of [...results].sort((a, b) => a.name.localeCompare(b.name))) {
-    out.push(`## ${r.name} ${r.version}`, '', `Licence: ${r.license || 'unknown'}`, '');
-    if (r.licenseFile && existsSync(r.licenseFile)) out.push('```', readFileSync(r.licenseFile, 'utf8').trim(), '```', '');
-    else out.push('_No licence text found in the installed package: add it by hand before distributing._', '');
+  const target = resolve(root, opt('notices'));
+  const text = target.endsWith('.txt');
+  const sorted = [...results].sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
+  const project = typeof config.project === 'string' && !/^<.*>$/.test(config.project) ? config.project : 'This software';
+  const rule = '='.repeat(78);
+  const out = text
+    ? [
+        'THIRD-PARTY SOFTWARE NOTICES',
+        '',
+        `${project} includes the third-party software listed below. Each component is used under its own licence, whose terms and notices follow. Generated by scripts/check-licenses.mjs from the project's lockfile: ${sorted.length} package(s).`,
+        '',
+      ]
+    : ['# Third-party notices', '', `Generated by scripts/check-licenses.mjs from the project's lockfiles. ${sorted.length} package(s).`, ''];
+  // A package that ships no licence file can have its upstream text supplied by hand:
+  // <legal.notices.overrides, default scripts/notices>/<name, "/" as "__">.txt (record where each came from).
+  const overridesDir = resolve(root, typeof config.legal?.notices?.overrides === 'string' ? config.legal.notices.overrides : join('scripts', 'notices'));
+  const missingNames = [];
+  for (const r of sorted) {
+    let bodies = r.licenseFiles.filter((f) => existsSync(f)).map((f) => readFileSync(f, 'utf8').replace(/\r\n/g, '\n').trim());
+    const override = join(overridesDir, `${r.name.replace(/\//g, '__')}.txt`);
+    if (!bodies.length && existsSync(override)) bodies = [readFileSync(override, 'utf8').replace(/\r\n/g, '\n').trim()];
+    if (!bodies.length) missingNames.push(r.name);
+    const fallback = `No licence text is included in this package. Licence: ${r.license || 'unknown'}${r.homepage ? `; see ${r.homepage}` : ''}.`;
+    if (text) {
+      out.push(rule, `${r.name} ${r.version}`, `Licence: ${r.license || 'unknown'}`, rule, '');
+      if (bodies.length) bodies.forEach((b) => out.push(b, ''));
+      else out.push(fallback, '');
+    } else {
+      out.push(`## ${r.name} ${r.version}`, '', `Licence: ${r.license || 'unknown'}`, '');
+      if (bodies.length) bodies.forEach((b) => out.push('```', b, '```', ''));
+      else out.push(`_${fallback} Add the text by hand before distributing._`, '');
+    }
   }
-  writeFileSync(join(root, opt('notices')), out.join('\n'));
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, out.join('\n'));
+  if (!flag('json')) {
+    console.log(`Wrote ${sorted.length} notice(s) to ${relative(root, target)}.`);
+    if (missingNames.length) console.log(`  ${missingNames.length} without a licence text (add ${relative(root, overridesDir)}/<name>.txt from upstream): ${missingNames.join(', ')}`);
+  }
 }
 
 if (flag('json')) {
