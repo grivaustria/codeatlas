@@ -12,7 +12,7 @@ CodeAtlas ("Your engineering knowledge, organized and reusable") is a personal e
 - **Owner:** the repo owner (solo developer); domain expert: the owner. On any business-rule ambiguity, stop and ask; never invent a rule.
 - **Branches:** work branch `feature/<topic>` from `development`, in a git worktree. Never commit directly to `main` or `development` (enforced: `guard-bash` hook). Version branches `release/vX.Y.Z` are frozen release snapshots: never commit to them (skill `release-versioning`).
 - **Commits and pushes:** only when the developer asks. AI attribution trailers in commits/PRs: not allowed.
-- **Before every commit (frontend), always, in this order:** `npm run format`, then `npm run ci:check` (type-check, lint, format check). Fix every failure, re-stage what `format` changed, and only then commit. Enforced: the `precommit-gates` hook runs `precommit` from `scripts/harness.config.json` before every `git commit` and blocks it on a failure; CI runs the same `ci:check` (`.github/workflows/ci.yml` / `.azuredevops/pipelines/ci.yml`).
+- **Before every commit (frontend), always, in this order:** `npm run format`, then `npm run ci:check` (type-check, lint, format check). Fix every failure, re-stage what `format` changed, and only then commit. Enforced: the `precommit-gates` hook runs `precommit` from `scripts/harness.config.json` before every `git commit` and blocks it on a failure; CI runs the same `ci:check` (`.github/workflows/frontend.yml`, job `build`).
 - **Legal profile:** public web app (SaaS); anyone may read Public assets; one owner account. Non-commercial (D-53). Privacy law: Philippine Data Privacy Act of 2012 (RA 10173); others depend on where readers are `[CONFIRM: legal]`. Own licence: all rights reserved (D-54). Per-asset licences: not yet (`legal-program` Phase 3). Logs kept one month (D-55). Full profile: `docs/ai/legal-compliance.md` §0 (`legal.*` in `scripts/harness.config.json`).
 - **Third-party skills** (UI: `frontend-design`, `impeccable`, `make-interfaces-feel-better`, `ui-ux-pro-max`, and the web-quality set `accessibility`, `best-practices`, `core-web-vitals`, `performance`, `seo`, `web-quality-audit`; .NET: `dotnet-webapi`, `optimizing-ef-core-queries`, `analyzing-dotnet-performance`, `microbenchmarking`) are advisory: this file, `docs/ai/design-guideline.md` and `docs/ai/CLAUDE.dotnet.md` win every conflict. Each has a "Project scope" section; none may install packages or tools, or send project content to an outside service, without the owner's approval.
 
@@ -122,7 +122,7 @@ Windows: use Git Bash or PowerShell. `dotnet ef migrations add` needs `Database_
 | Dependency licences | `npm run check:licenses` | Pass (exceptions in `legal.licenses.exceptions`) | |
 
 - Baseline lives in `scripts/gates-baseline.json`, measured with `npm run baseline:measure` (≥3 runs). Entries are only removed, never added to hide a failure.
-- CI runs the same `check:all` (`.github/workflows/quality-gates.yml` or `.azuredevops/pipelines/quality-gates.yml`); it blocks merges only once it is a required check / build-validation policy.
+- CI runs the same `check:all` (`.github/workflows/frontend.yml`, job `gates`); it blocks merges only once it is a required check. CI is two workflows, `frontend.yml` and `backend.yml`: after a harness re-install, delete the `ci.yml`, `quality-gates.yml` and `leak-guard.yml` it adds back (`docs/ai/foundation-tooling-ci.md` §5).
 
 ## 9. Context map
 

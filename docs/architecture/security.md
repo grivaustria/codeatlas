@@ -21,7 +21,7 @@ The platform stores and runs code, so the core rule is **stored code is untruste
 | Private data through tags, dependencies or search | Visitors only get tags used by Public assets, no dependencies on assets they cannot read, and Public search hits only (D-16, tested) | 2 |
 | Injection | EF Core parameterised queries only; sorting only through `SortMap` whitelists; no raw SQL from input | 1 |
 | Secrets leakage | Secrets in user-secrets / environment only; `.env*` git-ignored and blocked from the AI; no secrets in `VITE_*`; no `ex.Message` to clients (request id instead); audit log redacts hashes | 1 |
-| Work/employer code leakage | Private denylist outside the repo; `npm run check:leaks` in precommit and the `leak-guard` workflow (`LEAK_TERMS` secret) | 1 |
+| Work/employer code leakage | Private denylist outside the repo; `npm run check:leaks` in precommit and the `leaks` job in the `frontend.yml` workflow (`LEAK_TERMS` secret) | 1 |
 | Spoofed audit IPs | Forwarded headers trusted only from configured proxies | 1 |
 | Clickjacking / sniffing | `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`; HSTS outside development | 1 |
 | Abuse / DoS of auth | Fixed-window rate limits on auth endpoints; request body limit 1 MB (raised only per upload endpoint) | 1 |
