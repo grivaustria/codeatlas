@@ -1,5 +1,7 @@
 using System.Net;
+using CodeAtlas.Api.Infrastructure;
 using CodeAtlas.Application.Common.Responses;
+using CodeAtlas.Infrastructure.Retention;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
@@ -49,6 +51,11 @@ public static class WebApiExtensions
                         + string.Join(" ", entry.Value!.Errors.Select(e => string.IsNullOrEmpty(e.ErrorMessage) ? "Invalid value." : e.ErrorMessage)));
                 return new BadRequestObjectResult(ApiResponses.Fail(ErrorCodes.ValidationError, string.Join(" | ", messages), context.HttpContext.TraceIdentifier));
             });
+
+        // One-month retention of logs and audit network data (D-55), run by the API only (not the worker).
+        services.Configure<RetentionOptions>(configuration.GetSection(RetentionOptions.Section));
+        services.AddScoped<RetentionService>();
+        services.AddHostedService<RetentionHostedService>();
 
         return services;
     }
