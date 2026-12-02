@@ -93,6 +93,7 @@ Copied or vendored code, fonts, icons, images, data sets and their licences (`le
 | ID | What | Location | Source (URL @ version) | Licence | Obligations met |
 |---|---|---|---|---|---|
 | TP-01 | Licence texts (MIT template, Apache-2.0, GPL-3.0-or-later), verbatim | `backend/src/CodeAtlas.Application/Features/Licenses/Texts/` | SPDX License List data `spdx/license-list-data` @ tag `v3.29.0`, `text/` (checksums in `SOURCE.md`, guarded by `LicenseTextsTests`) | Each text permits verbatim copies (the GPL says so expressly); `[CONFIRM: legal]` | Never edited; only MIT's copyright template line is filled at export time |
+| TP-02 | Licence texts for seven bundled packages that ship none (`@open-draft/deferred-promise`, `@stitches/core`, `intersection-observer`, `react-devtools-inline`, `react-remove-scroll-bar`, `static-browser-server`, `strict-event-emitter`) | `scripts/notices/` | Each package's upstream repository (source line at the top of each file, fetched 2026-12-02); W3C, Apache-2.0 and MIT texts from SPDX `v3.29.0` where upstream published none | The packages' own licences (MIT, Apache-2.0, W3C) | Used only in `public/third-party-notices.txt`; delete an override when its package ships its own licence file |
 
 ## Open questions
 

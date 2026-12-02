@@ -18,5 +18,10 @@ describe('SiteFooter', () => {
     LEGAL_DOCUMENTS.forEach((d) => {
       expect(within(nav).getByRole('link', { name: d.title })).toBeInTheDocument();
     });
+    // A static file generated on every build, so a plain link, not a router link.
+    expect(within(nav).getByRole('link', { name: 'Third-party notices' })).toHaveAttribute(
+      'href',
+      '/third-party-notices.txt'
+    );
   });
 });
