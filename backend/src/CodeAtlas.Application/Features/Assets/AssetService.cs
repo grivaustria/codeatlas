@@ -31,7 +31,13 @@ public sealed record AssetDto(
     IReadOnlyList<TagRef> Tags,
     string? CurrentVersion,
     int ViewCount,
-    bool IsFavorite);
+    bool IsFavorite,
+    AssetLicenseDto? License,
+    string? CopyrightHolder,
+    int? CopyrightYear);
+
+/// <summary>The licence shown on an asset; null on the asset = not yet confirmed (shown as all rights reserved).</summary>
+public sealed record AssetLicenseDto(string Code, string? SpdxId, string Name, string Summary, string Requirements, string? FullTextUrl);
 
 public sealed record AssetInput(
     [Required, MaxLength(120)] string Name,
@@ -39,7 +45,10 @@ public sealed record AssetInput(
     [Required, MaxLength(32)] string TypeCode,
     Guid? CategoryUid,
     [MaxLength(32)] string? TechnologyCode,
-    [Required, RegularExpression("^(Private|Public)$", ErrorMessage = "Use Private or Public.")] string Visibility);
+    [Required, RegularExpression("^(Private|Public)$", ErrorMessage = "Use Private or Public.")] string Visibility,
+    [MaxLength(40)] string? LicenseCode = null,
+    [MaxLength(200)] string? CopyrightHolder = null,
+    [Range(1970, 9999)] int? CopyrightYear = null);
 
 public sealed record AssetTagsInput([Required, MaxLength(AssetService.MaxTags)] IReadOnlyList<Guid> TagUids);
 
@@ -285,7 +294,12 @@ public sealed class AssetService(IAppDbContext db, IRequestContext request, Time
                 .Select(t => new TagRef(t.Tag!.Slug, t.Tag.Name)).ToList(),
             a.CurrentVersion == null ? null : a.CurrentVersion.Version,
             a.ViewCount,
-            userId != null && a.Favorites.Any(f => f.AppUserId == userId)));
+            userId != null && a.Favorites.Any(f => f.AppUserId == userId),
+            a.License == null
+                ? null
+                : new AssetLicenseDto(a.License.Code, a.License.SpdxId, a.License.Name, a.License.Summary, a.License.Requirements, a.License.FullTextUrl),
+            a.CopyrightHolder,
+            a.CopyrightYear));
 
     /// <summary>A new, unsaved asset with <paramref name="input"/> applied and checked (type, category, technology, slug).</summary>
     public async Task<Asset> PrepareNewAsync(AssetInput input, CancellationToken cancellationToken)
@@ -326,6 +340,36 @@ public sealed class AssetService(IAppDbContext db, IRequestContext request, Time
         entity.CategoryId = categoryId;
         entity.TechnologyId = technologyId;
         entity.Visibility = input.Visibility;
+        await ApplyLicenseAsync(entity, input, cancellationToken);
+    }
+
+    /// <summary>
+    /// The licence and copyright notice (legal programme Phase 3). A Public asset must carry an explicitly chosen
+    /// licence (all rights reserved counts) and a complete notice; nothing is ever assigned automatically.
+    /// </summary>
+    private async Task ApplyLicenseAsync(Asset entity, AssetInput input, CancellationToken cancellationToken)
+    {
+        int? licenseId = null;
+        if (!string.IsNullOrWhiteSpace(input.LicenseCode))
+        {
+            licenseId = (await db.Licenses.SingleOrDefaultAsync(l => l.Code == input.LicenseCode && l.IsActive, cancellationToken)
+                ?? throw ApiException.Validation("LicenseCode: no active licence has the code '" + input.LicenseCode + "'.")).LicenseId;
+        }
+
+        var holder = string.IsNullOrWhiteSpace(input.CopyrightHolder) ? null : input.CopyrightHolder.Trim();
+        if (input.CopyrightYear > clock.GetUtcNow().Year)
+        {
+            throw ApiException.Validation("CopyrightYear: the year can't be in the future.");
+        }
+
+        if (input.Visibility == AssetVisibility.Public && (licenseId is null || holder is null || input.CopyrightYear is null))
+        {
+            throw ApiException.Validation("LicenseCode: a Public asset needs a licence (or All rights reserved), a copyright holder and a copyright year.");
+        }
+
+        entity.LicenseId = licenseId;
+        entity.CopyrightHolder = holder;
+        entity.CopyrightYear = input.CopyrightYear;
     }
 
     private async Task<string> UniqueSlugAsync(string slug, int exceptId, CancellationToken cancellationToken)

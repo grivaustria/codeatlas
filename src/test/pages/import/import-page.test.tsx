@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiPaged, apiRequest, ApiError } from '@/api/client';
 import type { ImportCandidate, ImportPreview } from '@/api/import-export';
 import { ImportPage } from '@/pages/import';
-import { result } from '@/test/fixtures';
+import { result, licenseFixtures } from '@/test/fixtures';
 import { renderWithQuery } from '@/test/render-with-query';
 
 vi.mock('@/api/client', async (importOriginal) => ({
@@ -78,7 +78,11 @@ beforeEach(() => {
   request.mockReset();
   paged.mockReset();
   paged.mockImplementation(async (path: string) =>
-    path === '/api/assetTypes' ? page([helperType]) : page([])
+    path === '/api/assetTypes'
+      ? page([helperType])
+      : path === '/api/licenses'
+        ? page(licenseFixtures())
+        : page([])
   );
   request.mockImplementation(async (path: string) => {
     if (path === '/api/imports/preview') return result(preview);
@@ -123,6 +127,15 @@ describe('ImportPage', () => {
     await user.type(name, 'Byte formatter');
     await user.selectOptions(screen.getByLabelText('Visibility'), 'Public');
     await user.click(screen.getByRole('button', { name: 'Import 1 asset' }));
+    // Public needs an explicitly chosen licence and notice; nothing is sent until they are given.
+    expect(
+      await screen.findByText('A Public asset needs a licence (or All rights reserved).')
+    ).toBeInTheDocument();
+    expect(request).not.toHaveBeenCalledWith('/api/imports', expect.anything());
+    await user.selectOptions(screen.getByLabelText('Licence'), 'mit');
+    await user.type(screen.getByLabelText('Copyright holder'), 'Example Holder');
+    await user.type(screen.getByLabelText('Year'), '2025');
+    await user.click(screen.getByRole('button', { name: 'Import 1 asset' }));
 
     await waitFor(() =>
       expect(request).toHaveBeenCalledWith(
@@ -143,6 +156,9 @@ describe('ImportPage', () => {
           technologyCode: 'typescript',
           categoryUid: null,
           visibility: 'Public',
+          licenseCode: 'mit',
+          copyrightHolder: 'Example Holder',
+          copyrightYear: 2025,
         },
       ],
     });

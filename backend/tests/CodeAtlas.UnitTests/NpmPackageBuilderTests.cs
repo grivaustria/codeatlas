@@ -28,7 +28,10 @@ public sealed class NpmPackageBuilderTests
             [new TagRef("ui", "UI")],
             "1.2.0",
             0,
-            false);
+            false,
+            null,
+            null,
+            null);
 
     private static VersionFileDto File(string path, string content = "export {};") => new(path, "typescript", content, content.Length, string.Empty);
 

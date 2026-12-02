@@ -15,6 +15,7 @@ export const ENDPOINTS = {
     list: '/api/technologies',
     item: (uid: string) => `/api/technologies/${uid}`,
   },
+  licenses: { list: '/api/licenses' },
   categories: {
     list: '/api/categories',
     item: (uid: string) => `/api/categories/${uid}`,

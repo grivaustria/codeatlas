@@ -1,4 +1,5 @@
 import type { Asset } from '@/api/assets';
+import type { License } from '@/api/classification';
 import type { VersionDetail } from '@/api/versions';
 import type { Workspace, WorkspaceFile } from '@/api/workspaces';
 
@@ -20,6 +21,9 @@ export function assetFixture(overrides: Partial<Asset> = {}): Asset {
     currentVersion: '1.0.1',
     viewCount: 3,
     isFavorite: false,
+    license: null,
+    copyrightHolder: null,
+    copyrightYear: null,
     ...overrides,
   };
 }
@@ -103,4 +107,32 @@ export function workspaceFixture(overrides: Partial<Workspace> = {}): Workspace 
     session: null,
     ...overrides,
   };
+}
+
+/** The built-in licences as the API lists them (seeded reference data). */
+export function licenseFixtures(): License[] {
+  return [
+    {
+      uid: 'l1',
+      code: 'all-rights-reserved',
+      spdxId: null,
+      name: 'All rights reserved',
+      summary: 'No licence is granted.',
+      requirements: 'Ask the copyright holder for written permission before any reuse.',
+      fullTextUrl: null,
+      sortOrder: 10,
+      isActive: true,
+    },
+    {
+      uid: 'l2',
+      code: 'mit',
+      spdxId: 'MIT',
+      name: 'MIT License',
+      summary: 'Anyone may use, copy, modify and distribute it, keeping the notice.',
+      requirements: 'Include the copyright notice and the MIT License text.',
+      fullTextUrl: 'https://opensource.org/license/mit',
+      sortOrder: 20,
+      isActive: true,
+    },
+  ];
 }

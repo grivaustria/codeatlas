@@ -41,6 +41,17 @@ public class Asset : AuditableEntity
 
     public string Visibility { get; set; } = AssetVisibility.Private;
 
+    /// <summary>The licence the owner chose; null = not yet confirmed (shown as all rights reserved). Required for Public.</summary>
+    public int? LicenseId { get; set; }
+
+    public License? License { get; set; }
+
+    /// <summary>Who holds the copyright, shown in the notice; required for Public.</summary>
+    public string? CopyrightHolder { get; set; }
+
+    /// <summary>Year in the copyright notice; required for Public.</summary>
+    public int? CopyrightYear { get; set; }
+
     /// <summary>The latest version (D-13); null only for assets registered before Phase 2.</summary>
     public int? CurrentVersionId { get; set; }
 

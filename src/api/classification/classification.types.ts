@@ -48,6 +48,22 @@ export type CategoryInput = {
   sortOrder: number;
 };
 
+/** A licence an asset can carry (legal programme Phase 3); read-only reference data. */
+export type License = {
+  uid: string;
+  /** Stable code, e.g. `mit`, `all-rights-reserved`. */
+  code: string;
+  /** Null for all rights reserved (no licence granted). */
+  spdxId: string | null;
+  name: string;
+  summary: string;
+  requirements: string;
+  /** The steward's official full text; null for all rights reserved. */
+  fullTextUrl: string | null;
+  sortOrder: number;
+  isActive: boolean;
+};
+
 export type ReferenceKind = 'assetTypes' | 'technologies' | 'categories';
 
 export type ReferenceParams = PagedParams & { parent?: string };

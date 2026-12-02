@@ -45,7 +45,7 @@ public sealed class SeedTests
         Assert.Equal(0, (await DataAsync(await factory.CreateClient().GetAsync("/api/assets?search=fixture", Ct))).GetArrayLength());
 
         // A second run (e.g. the next `migrate`) creates nothing and leaves the owner's edits alone.
-        var edit = new { name = "Fixture format bytes", summary = "Edited by the owner.", typeCode = "helper", technologyCode = "typescript", visibility = "Public" };
+        var edit = new { name = "Fixture format bytes", summary = "Edited by the owner.", typeCode = "helper", technologyCode = "typescript", visibility = "Public", licenseCode = TestLicense.Code, copyrightHolder = TestLicense.Holder, copyrightYear = TestLicense.Year };
         await owner.PutAsJsonAsync("/api/assets/" + helper.GetProperty("uid").GetString(), edit, Ct);
         using var scope = factory.Services.CreateScope();
         Assert.Equal(0, await scope.ServiceProvider.GetRequiredService<ContentSeeder>().ImportAsync(Ct));
