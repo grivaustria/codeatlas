@@ -55,7 +55,7 @@ export function LicensePanel({
             href={license.fullTextUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="underline underline-offset-4"
+            className="focus-visible:ring-ring/50 rounded-sm underline underline-offset-4 outline-none focus-visible:ring-[3px]"
           >
             Full licence text<span className="sr-only"> (opens in a new tab)</span>
           </a>
@@ -63,7 +63,7 @@ export function LicensePanel({
         <Link
           to="/legal/$doc"
           params={{ doc: 'copyright' }}
-          className="underline underline-offset-4"
+          className="focus-visible:ring-ring/50 rounded-sm underline underline-offset-4 outline-none focus-visible:ring-[3px]"
         >
           Copyright and Licensing Policy
         </Link>
