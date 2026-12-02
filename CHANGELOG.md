@@ -18,6 +18,7 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
   - An asset whose licence was later deactivated can still be edited.
   - Privacy policy: the one-month limit now names the audit log; the hosting provider's logs are marked as not yet covered (Q-02); the owner's session token and the preview bundler's own browser storage are disclosed.
   - The nodebox licence exception applies to version 0.1.8 only.
+- App shell at phone width (Stage 4 UI review, HIGH): below the md breakpoint the sidebar is always the 56px icon rail (labels stay for screen readers) and the collapse toggle is hidden, the search button shrinks to its icon and the content padding is 16px. At 375px the legal pages no longer scroll sideways (content 319px wide instead of 135px).
 
 ### Added
 - Third-party notices for the front end: `npm run notices` (run before every build and dev start) writes `public/third-party-notices.txt` with the licence and notice texts of every package in the bundle, including the build tools whose code ships, and upstream texts (`scripts/notices/`) for the seven packages that ship none. Served at `/third-party-notices.txt` and linked from the footer and the Copyright and Licensing Policy. Harness `check-licenses.mjs` updated from the kit (`--ecosystem`, `--include`, plain-text notices, overrides).

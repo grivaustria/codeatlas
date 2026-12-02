@@ -11,7 +11,10 @@ import { cn } from '@/utils/cn';
 import { NAV_ITEMS } from './nav-items';
 import { SiteFooter } from './site-footer';
 
-/** Collapsible sidebar + header + routed content. */
+/**
+ * Collapsible sidebar + header + routed content. Below the md breakpoint the sidebar is always the icon rail,
+ * so content keeps the width of a phone screen (Stage 4 UI review).
+ */
 export function AppShell() {
   const [collapsed, setCollapsed] = useLocalFlag(STORAGE_KEYS.sidebarCollapsed);
   const signedIn = useIsSignedIn();
@@ -25,14 +28,15 @@ export function AppShell() {
         aria-label="Main navigation"
         className={cn(
           'border-sidebar-border bg-sidebar text-sidebar-foreground flex shrink-0 flex-col border-r transition-[width]',
-          collapsed ? 'w-14' : 'w-60'
+          collapsed ? 'w-14' : 'w-14 md:w-60'
         )}
       >
         <div className="flex h-14 items-center justify-between px-3">
-          {collapsed ? null : <span className="font-semibold">CodeAtlas</span>}
+          {collapsed ? null : <span className="hidden font-semibold md:inline">CodeAtlas</span>}
           <Button
             variant="ghost"
             size="icon"
+            className="hidden md:inline-flex"
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!collapsed}
             onClick={() => setCollapsed(!collapsed)}
@@ -50,7 +54,7 @@ export function AppShell() {
               className="hover:bg-sidebar-accent data-[status=active]:bg-sidebar-accent flex items-center gap-3 rounded-md px-2 py-2 text-sm aria-disabled:opacity-50 data-[status=active]:font-medium"
             >
               <item.icon className="size-4 shrink-0" aria-hidden />
-              {collapsed ? <span className="sr-only">{item.label}</span> : item.label}
+              <span className={collapsed ? 'sr-only' : 'sr-only md:not-sr-only'}>{item.label}</span>
             </Link>
           ))}
         </nav>
@@ -60,13 +64,13 @@ export function AppShell() {
           <Button
             variant="outline"
             size="sm"
-            className="text-muted-foreground mr-auto w-56 justify-start"
+            className="text-muted-foreground mr-auto justify-start sm:w-56"
             onClick={() =>
               window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))
             }
           >
-            <Search aria-hidden /> Search…
-            <kbd className="ml-auto rounded border px-1 text-xs">Ctrl K</kbd>
+            <Search aria-hidden /> <span className="sr-only sm:not-sr-only">Search…</span>
+            <kbd className="ml-auto hidden rounded border px-1 text-xs sm:inline">Ctrl K</kbd>
           </Button>
           <ThemeToggle />
           {signedIn ? (
@@ -86,7 +90,7 @@ export function AppShell() {
           )}
         </header>
         <CommandPalette />
-        <main className="flex-1 p-6">
+        <main className="min-w-0 flex-1 p-4 sm:p-6">
           <Outlet />
         </main>
         <SiteFooter />
