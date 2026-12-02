@@ -1,6 +1,6 @@
 {
   "$comment": "AI harness settings for this repo. The installer pre-fills what it can detect; replace every <placeholder>. Read by scripts/*.mjs, scripts/tracker/* and .claude/hooks/*. precommit: commands the precommit-gates hook runs, in order, before every git commit (frontend: format, then ci:check; [] to turn off).",
-  "project": "codeatlas",
+  "project": "CodeAtlas",
   "baseBranch": "development",
   "protectedBranches": [
     "main",
