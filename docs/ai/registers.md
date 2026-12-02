@@ -12,7 +12,7 @@
 | R-04 | Imported personal-project source still carries project names, content or private references | `seed/` | Generalise names and props while importing; read every seed asset before committing; `npm run check:leaks` | Open |
 | R-05 | Preview code (including Private assets) and dependency fetching go to CodeSandbox's hosted bundler origin (Q-01, D-25) | preview | Keep previews on a separate origin only; never post tokens or app data into the frame; switch `VITE_SANDPACK_BUNDLER_URL` to a self-hosted bundler if third-party exposure becomes unacceptable | Open |
 | R-06 | `@codesandbox/nodebox` (via `@codesandbox/sandpack-react`) is under the Sustainable Use License: non-commercial or internal use only | `package-lock.json`, preview | Accepted while CodeAtlas is non-commercial (D-53); any commercial plan reopens this before it ships | Accepted |
-| R-07 | No retention period or purge for audit IPs/device names and `logs.AuditLog` | every `AuditableEntity` table, `logs` schema | Don't add new personal-data columns without an inventory row and retention; purge job planned (`plans/legal-program.md` Phase 4) | Open |
+| R-07 | No retention period or purge for audit IPs/device names and `logs.AuditLog` | every `AuditableEntity` table, `logs` schema | Don't add new personal-data columns without an inventory row and retention; purge job planned (`plans/legal-program.md` Phase 4) | Closed 2026-12-02: daily `RetentionService` (30 days); host log retention still set at deploy (Q-02) |
 | R-08 | Public assets carry no licence or copyright notice; visitors copy code without stated terms | asset pages | Don't assign licences automatically; Public requires an owner-confirmed licence once Phase 3 lands | Closed 2026-12-02: Public needs a licence and notice (Phase 3a); every ZIP and npm download carries LICENSE and the npm licence field (Phase 3b) |
 
 ## Decisions
@@ -84,7 +84,7 @@ Every kind of personal data the product holds (`docs/ai/legal-compliance.md` §4
 | ID | Data | Where stored | Purpose | Legal basis | Retention → then | Shared with |
 |---|---|---|---|---|---|---|
 | PD-01 | Owner account (email, display name, password hash) | `app.AppUsers`, `app.RefreshTokens` (hashed) | Sign-in | <contract / legitimate interests> [CONFIRM: legal] | Account life → deleted | None |
-| PD-02 | IP address, device name (audit columns `DeviceName`, `IPAddress`; `logs` schema) | every `AuditableEntity` table, `logs.*` | Security, audit | <legitimate interests> | One month (D-55) → purge job not built yet (R-07) | <none> |
+| PD-02 | IP address, device name (audit columns `DeviceName`, `IPAddress`; `logs` schema) | every `AuditableEntity` table, `logs.*` | Security, audit | <legitimate interests> | One month (D-55) → cleared daily by `RetentionService` (audit IP/device nulled, `logs.AuditLog` rows deleted) | <none> |
 
 ## Third-party code and assets
 
