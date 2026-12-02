@@ -13,6 +13,7 @@ CodeAtlas ("Your engineering knowledge, organized and reusable") is a personal e
 - **Branches:** work branch `feature/<topic>` from `development`, in a git worktree. Never commit directly to `main` or `development` (enforced: `guard-bash` hook). Version branches `release/vX.Y.Z` are frozen release snapshots: never commit to them (skill `release-versioning`).
 - **Commits and pushes:** only when the developer asks. AI attribution trailers in commits/PRs: not allowed.
 - **Before every commit (frontend), always, in this order:** `npm run format`, then `npm run ci:check` (type-check, lint, format check). Fix every failure, re-stage what `format` changed, and only then commit. Enforced: the `precommit-gates` hook runs `precommit` from `scripts/harness.config.json` before every `git commit` and blocks it on a failure; CI runs the same `ci:check` (`.github/workflows/ci.yml` / `.azuredevops/pipelines/ci.yml`).
+- **Legal profile:** public web app (SaaS); anyone may read Public assets; one owner account. Privacy law: Philippine Data Privacy Act of 2012 (RA 10173); others depend on where readers are `[CONFIRM: legal]`. Own licence: <proprietary | MIT — decide>. Per-asset licences: not yet (`legal-program` Phase 3). Full profile: `docs/ai/legal-compliance.md` §0 (`legal.*` in `scripts/harness.config.json`).
 - **Third-party skills** (UI: `frontend-design`, `impeccable`, `make-interfaces-feel-better`, `ui-ux-pro-max`, and the web-quality set `accessibility`, `best-practices`, `core-web-vitals`, `performance`, `seo`, `web-quality-audit`; .NET: `dotnet-webapi`, `optimizing-ef-core-queries`, `analyzing-dotnet-performance`, `microbenchmarking`) are advisory: this file, `docs/ai/design-guideline.md` and `docs/ai/CLAUDE.dotnet.md` win every conflict. Each has a "Project scope" section; none may install packages or tools, or send project content to an outside service, without the owner's approval.
 
 ## 2. Tech stack
@@ -59,6 +60,17 @@ When in doubt, match the surrounding file; never reformat a file you are not oth
 - The AI never opens, reads, edits or prints `.env*` files, keys or `secrets/` (enforced: permissions + `guard-secrets` + `guard-bash` hooks). If a change needs a variable, name it and say what it's for; the developer adds it and lists it in `.env.example`.
 - Never log tokens, request/response bodies, form values or personal data.
 
+**Copyright, licences and legal** (detail: `docs/ai/legal-compliance.md`; procedure: `legal-review`)
+- Write code for this project; never paste non-trivial code, text, images, fonts or data from outside the repo (other repos, answer sites, blogs, books, a former employer). If copying is truly needed: allow-listed licence only, notice kept, source in the header and in the registers (review: rules L1, L2; `legal-review`).
+- Never remove or edit a `LICENSE`, `NOTICE` or copyright header (review).
+- No dependency with a denied or unknown licence without an owner-approved exception in `legal.licenses.exceptions` (enforced: `check:licenses` in `check:all` and CI; `npm install` / `dotnet add package` ask first). State the licence when asking to add a package.
+- Never use another company's name, logo, brand or product look as if affiliated (review).
+- Personal data: collect only what the story needs; every new kind gets a *Personal data inventory* row (purpose, basis, retention) in `docs/ai/registers.md`; fixtures, seeds, tests, docs and screenshots use fictional data and `@example.com` (review: L4, L8; `legal-review`).
+- Never store or hard-code card data; processor tokens only (enforced: rule L3).
+- No analytics, tracking, session replay, non-essential cookies or third-party fonts/CDNs without consent gating and the owner's approval; no new third party receiving personal data without approval and a processor agreement (review: L5–L7).
+- Never execute user-supplied code in the server process; never render user HTML unsanitised (review: L9; `docs/ai/legal-program.md` §4.1).
+- The AI never states that anything is "legally compliant" or "won't get us sued". It reports what it checked and marks what a lawyer must decide `[CONFIRM: legal]`. Legal pages are drafts marked `DRAFT: needs legal review`; every control they describe is marked implemented (with `path:line`) or documented only (review).
+
 **Access control**
 - Client-side checks are not security. Say so in the PR if the server doesn't enforce it.
 - Identity comes from the token, never from the request body or query.
@@ -91,6 +103,7 @@ npm run format               # frontend: Prettier on src/, always first before a
 npm run ci:check             # frontend: type-check && lint && format:check, always second (same as CI)
 npm test; dotnet test --solution backend/CodeAtlas.slnx
 npm run check:compliance     # rules on the uncommitted diff, seconds
+npm run check:licenses       # dependency licences vs legal.licenses (also a check:all gate)
 npm run check:all            # all gates vs baseline (§8)
 ```
 Windows: use Git Bash or PowerShell. `dotnet ef migrations add` needs `Database__Provider=Postgres` and a dummy `ConnectionStrings__App`.
@@ -106,6 +119,7 @@ Windows: use Git Bash or PowerShell. `dotnet ef migrations add` needs `Database_
 | Format | `npm run format:check` | Pass | |
 | Tests | `npm test`; `dotnet test --solution backend/CodeAtlas.slnx` | all pass, 0 known failures | |
 | Dependency audit | `npm audit --omit=dev` | N findings | only when the lockfile changed |
+| Dependency licences | `npm run check:licenses` | Pass (exceptions in `legal.licenses.exceptions`) | |
 
 - Baseline lives in `scripts/gates-baseline.json`, measured with `npm run baseline:measure` (≥3 runs). Entries are only removed, never added to hide a failure.
 - CI runs the same `check:all` (`.github/workflows/quality-gates.yml` or `.azuredevops/pipelines/quality-gates.yml`); it blocks merges only once it is a required check / build-validation policy.
@@ -122,6 +136,7 @@ Windows: use Git Bash or PowerShell. `dotnet ef migrations add` needs `Database_
 | Data model | `docs/ai/erd/` (check freshness in `erd/CHANGELOG.md`) |
 | Commits / PRs | `docs/ai/04-delivery-handover.md`; `docs/ai/06-story-to-pr.md` |
 | Planned work | `docs/ai/plans/` |
+| Dependencies, copied code or assets, personal data, cookies/tracking, payments, legal pages, user-run code (playground) | `docs/ai/legal-compliance.md`; `docs/ai/legal-program.md`; registers (inventory, third-party code) |
 
 Rules for keeping context true:
 - Treat docs as claims to verify. Code wins; fix the doc in the same PR.
@@ -137,7 +152,7 @@ Every story and every defect goes through the same loop. Skills live in `.claude
 | **1. Ground** | Read this file, the last 10 lessons, open questions and the docs the task touches (§9). Branch from the right base, in a worktree. **Ask** for the work item and any design doc/ERD (optional, but always ask). Check design-doc freshness (`docs/ai/erd/README.md`); if a provided design differs from the saved one, list the mismatches in a table and **stop** for a decision — neither wins by default. Compare the prompt with `docs/ai/plans/`: if one overlaps, name it and ask whether to use, update or remove it. Never use or delete a plan without the developer's say-so. | You can name the files, flows and risks the change touches. |
 | **2. Spec** | Read the work item (tracker skill `get`). Write the four-part spec with **`spec-writer`**. Post it to the work item (**approval required**). | The developer approved the spec. |
 | **3. Implement** | **Root cause first:** say which side the real fix belongs on (client/server, this repo/another team) and why. **Defects: the failing test comes first** (below), and every fix comes with a root cause analysis (`04-delivery-handover.md` §5). Smallest change that meets the criteria. **Before committing:** `npm run format`, then `npm run ci:check` (frontend; fix every failure), then `npm run check:compliance`, fix its violations, then `compliance-audit` diff mode on the files it lists under "Needs structural audit". Then suggest the commit message (`04-delivery-handover.md` §2). | Criteria met in code; compliance clean. |
-| **4. Review** | **`pr-reviewer-checklist`** and **`adversary`** (subagents `reviewer` and `adversary` give a fresh context), plus `ui-review` for UI. The developer reviews the findings and confirms the fail → pass evidence is genuine; **the AI never approves its own work**. | Developer approval; no open HIGH. |
+| **4. Review** | **`pr-reviewer-checklist`** and **`adversary`** (subagents `reviewer` and `adversary` give a fresh context), plus `ui-review` for UI and `legal-review` when the change adds a dependency, copies outside code or media, or touches personal data, consent, payments, legal pages or user-run code. The developer reviews the findings and confirms the fail → pass evidence is genuine; **the AI never approves its own work**. | Developer approval; no open HIGH. |
 | **5. Ship** | `npm run check:all` shows no regressions; paste its summary into the PR. Add the change under `## [Unreleased]` in `CHANGELOG.md`. After the commit: status update; when push is permitted: check for merge conflicts with the target first, every time (`06-story-to-pr.md` §11), then the PR description (`04-delivery-handover.md`). Link the PR and move the work item with the tracker skill (**approval for each write**). | Merged. |
 | **6. Reflect** | One line in `self-improve.md` if anything surprised you. Safety lessons also go into this file in the same PR. | Entry added, or nothing new learned. |
 
@@ -169,5 +184,7 @@ If an automated test is genuinely impractical, say why in the PR and give a scri
 | The task touches domain terms or rules | `domain-context` |
 | Reading or updating a work item | `github-issues` / `azure-boards` (every write needs approval) |
 | Checking a file, screen or module for compliance | `compliance-audit` (reports; changes code only when asked) |
+| A dependency, copied code or media, personal data, cookies, tracking, payments, legal text or user-run code; "can we use this?", "is this legal?" | `legal-review` (reports risks; never declares compliance) |
+| Adding legal pages, content licensing, privacy requests, a takedown workflow or a code sandbox | `legal-program` (phased; `docs/ai/legal-program.md`) |
 | A screen's look, layout or accessibility | `ui-review` (always); optional `impeccable` (`/impeccable critique|audit|polish <target>`), `accessibility`, `web-quality-audit`, `make-interfaces-feel-better`, `frontend-design`, `ui-ux-pro-max`. The guideline wins every conflict |
 | Backend performance or a new endpoint | `optimizing-ef-core-queries`, `analyzing-dotnet-performance`, `dotnet-webapi` (advisory: the project's controllers, envelope and `ef-migration-guard` win); `microbenchmarking` only in an owner-approved benchmark project |

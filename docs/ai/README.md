@@ -14,7 +14,10 @@ Reference documents for **<project>**. `CLAUDE.md` holds the rules; these hold t
 | 06 | [Story to PR](06-story-to-pr.md) | Every step from work item to open PR, with the trap at each step |
 | 06 | [E2E tests](06-e2e.md) | Running E2E, credentials via env, screenshot evidence |
 | — | [Design guideline](design-guideline.md) | The visual standard: palette, type, components, tables, modals, accessibility |
-| — | [Registers](registers.md) | Risks `R-`, decisions `D-`, open questions `Q-` |
+| — | [Registers](registers.md) | Risks `R-`, decisions `D-`, personal data inventory `PD-`, third-party code `TP-`, open questions `Q-` |
+| — | [Legal compliance](legal-compliance.md) | Legal profile; copyright and code provenance; dependency licences; assets and brands; personal data and privacy laws; other regimes; what the AI never claims |
+| — | [Legal programme](legal-program.md) | Phased build of legal pages, content licensing, privacy requests, takedown workflow, code sandbox; deliverables; pre-launch checklist |
+| — | [Legal page drafts](templates/legal/README.md) | Terms, privacy policy, code-usage disclaimer, copyright and licensing policy, acceptable use (drafts for legal review) |
 | — | [Lessons](12-lessons.md) | Generic lessons worth knowing before the first task |
 | — | [ERDs / schema](erd/README.md) | Data model per module (design intent; code wins) + versioned changelog with a freshness rule |
 | — | [Plans](plans/README.md) | Approved plans, one per feature, with a status header |

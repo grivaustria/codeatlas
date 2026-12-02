@@ -69,6 +69,23 @@
 | D-51 | Approved one-off addition to the do-not-touch `src/api/client.ts`: `apiDownload(path, fallbackName, options)` returns `{ blob, fileName }` with the same auth and refresh as `apiRequest`; errors still arrive as the JSON envelope (`ApiError`). Raw `fetch` stays banned elsewhere | 2026-12-01 | owner | FR-IO-02 |
 | D-52 | The worker is its own process and image (`Dockerfile.worker`, docker CLI only) and reaches the host's Docker engine through its socket, which is root-equivalent: it runs on a dedicated host or VM, never next to the API or the database. Locally it needs Docker; without it every run fails with "The worker cannot start containers" | 2026-12-02 | owner | FR-RUN-04 |
 
+## Personal data inventory
+
+Every kind of personal data the product holds (`docs/ai/legal-compliance.md` §4.2). No row, no column. The privacy notice is written from this table.
+
+| ID | Data | Where stored | Purpose | Legal basis | Retention → then | Shared with |
+|---|---|---|---|---|---|---|
+| PD-01 | Owner account (email, display name, password hash) | `<table.column> [CONFIRM]` | Sign-in | <contract / legitimate interests> | <account life → deleted> | <none> |
+| PD-02 | IP address, device name (audit columns `DeviceName`, `IPAddress`; `logs` schema) | every `AuditableEntity` table, `logs.*` | Security, audit | <legitimate interests> | <n months → purge job not built yet> | <none> |
+
+## Third-party code and assets
+
+Copied or vendored code, fonts, icons, images, data sets and their licences (`legal-compliance.md` §1, §3). Package dependencies are tracked by `check:licenses`, not here.
+
+| ID | What | Location | Source (URL @ version) | Licence | Obligations met |
+|---|---|---|---|---|---|
+| TP-01 | <e.g. date-parsing helper> | `<path>` | <url @ commit> | <MIT> | <notice kept in header> |
+
 ## Open questions
 
 The SessionStart hook prints every row whose last column is `Yes`.
