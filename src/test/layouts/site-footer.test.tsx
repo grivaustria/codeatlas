@@ -1,0 +1,22 @@
+import { render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { SiteFooter } from '@/layouts/site-footer';
+import { LEGAL_DOCUMENTS } from '@/pages/legal/_content/legal-documents';
+import { OPERATOR } from '@/pages/legal/_content/operator';
+
+// Layout only: links render as anchors; no router is mounted in this unit test.
+vi.mock('@tanstack/react-router', async () => (await import('@/test/router-mock')).routerMock);
+
+describe('SiteFooter', () => {
+  it('shows the copyright notice and a Legal navigation with every document', () => {
+    render(<SiteFooter />);
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(
+      new RegExp(`© \\d{4} ${OPERATOR.name}\\. All rights reserved\\.`)
+    );
+    const nav = screen.getByRole('navigation', { name: 'Legal' });
+    expect(within(nav).getByRole('link', { name: 'Legal' })).toHaveAttribute('href', '/legal');
+    LEGAL_DOCUMENTS.forEach((d) => {
+      expect(within(nav).getByRole('link', { name: d.title })).toBeInTheDocument();
+    });
+  });
+});

@@ -9,6 +9,7 @@ import { useLocalFlag } from '@/hooks/use-local-flag';
 import { useIsSignedIn } from '@/stores/auth-store';
 import { cn } from '@/utils/cn';
 import { NAV_ITEMS } from './nav-items';
+import { SiteFooter } from './site-footer';
 
 /** Collapsible sidebar + header + routed content. */
 export function AppShell() {
@@ -88,6 +89,7 @@ export function AppShell() {
         <main className="flex-1 p-6">
           <Outlet />
         </main>
+        <SiteFooter />
       </div>
     </div>
   );
