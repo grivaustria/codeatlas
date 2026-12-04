@@ -15,5 +15,6 @@ public static class ErrorCodes
     public const string RequestTooLarge = "REQUEST_TOO_LARGE";
     public const string UnsupportedFileType = "UNSUPPORTED_FILE_TYPE";
     public const string TooManyRequests = "TOO_MANY_REQUESTS";
+    public const string ExecutionDisabled = "EXECUTION_DISABLED";
     public const string SystemError = "SYSTEM_ERROR";
 }

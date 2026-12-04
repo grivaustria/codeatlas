@@ -13,6 +13,9 @@ export type RunResult = {
   stderrTruncated: boolean;
 };
 
+/** Whether this deployment accepts server-side runs (D-58). */
+export type RunAvailability = { enabled: boolean };
+
 export type Run = {
   uid: string;
   runtime: RunRuntime;

@@ -135,6 +135,7 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
   const setLayout = useStore(store, (s) => s.setLayout);
   const dirty = useStore(store, isWorkspaceDirty);
   const [saving, setSaving] = useState(false);
+  const [refusedRuns, setRefusedRuns] = useState(0);
   const [commands, setCommands] = useState<EditorCommands | null>(null);
   const [diagnostics, setDiagnostics] = useState<Diagnostic[]>([]);
   const [quickOpen, setQuickOpen] = useState(false);
@@ -238,7 +239,14 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
   // Server-side run (D-47): the worker runs the saved files, so save first, then queue and show the Run tab.
   const runOnServer = useCallback(async () => {
     const serverRun = callbacks.current.serverRun;
-    if (!serverRun || !(await save())) return;
+    if (!serverRun) return;
+    // Runs off on this deployment (D-58): open the Run tab, which says why, and queue nothing.
+    if (serverRun.disabledReason) {
+      if (bottomRef.current?.isCollapsed()) bottomRef.current.expand();
+      setRefusedRuns((count) => count + 1);
+      return;
+    }
+    if (!(await save())) return;
     if (bottomRef.current?.isCollapsed()) bottomRef.current.expand();
     await serverRun.onStart().catch(() => undefined);
   }, [save]);
@@ -384,6 +392,7 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
               status={status}
               onSelectProblem={revealProblem}
               serverRun={props.serverRun}
+              refusedRuns={refusedRuns}
             />
           </ResizablePanel>
         </ResizablePanelGroup>

@@ -21,3 +21,6 @@ public sealed record RunDto(
     DateTime? FinishedAt,
     bool CancelRequested,
     RunResultDto? Result);
+
+/// <summary>Whether this deployment accepts server-side runs (D-58).</summary>
+public sealed record RunAvailabilityDto(bool Enabled);

@@ -1,5 +1,5 @@
 import { useDownloadExport } from '@/api/import-export';
-import { useCancelRun, useRun, useStartWorkspaceRun } from '@/api/runs';
+import { useCancelRun, useRun, useRunAvailability, useStartWorkspaceRun } from '@/api/runs';
 import { useBlocker } from '@tanstack/react-router';
 import { Info } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
@@ -15,6 +15,10 @@ import { ApiError } from '@/api/client';
 import { ErrorState } from '@/components/shared/state-views';
 import { Button } from '@/components/ui/button';
 import { WorkspaceEditor, type WorkspaceEditorProps } from './workspace-editor';
+
+/** Shown when this deployment has server runs off (D-58). */
+export const RUNS_OFF_MESSAGE =
+  'Server runs (C#, Python, SQL) are off on this deployment. Browser previews still work.';
 
 type WorkspaceScreenProps = {
   workspace: Workspace;
@@ -44,6 +48,7 @@ export function WorkspaceScreen(props: WorkspaceScreenProps) {
   const startRun = useStartWorkspaceRun();
   const cancelRun = useCancelRun();
   const currentRun = useRun(runUid);
+  const runAvailability = useRunAvailability();
   const dirty = useRef(false);
 
   useBlocker({
@@ -117,6 +122,7 @@ export function WorkspaceScreen(props: WorkspaceScreenProps) {
             onCancel: () => {
               if (runUid) cancelRun.mutate(runUid);
             },
+            disabledReason: runAvailability.data?.enabled === false ? RUNS_OFF_MESSAGE : undefined,
           }}
           onExportZip={() =>
             exportZip.mutateAsync({

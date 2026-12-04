@@ -15,6 +15,8 @@ type BottomPanelProps = {
   onSelectProblem: (problem: Diagnostic) => void;
   /** Server-side runs (C#, Python, SQL; D-47): adds the Run tab. */
   serverRun?: ServerRunControls;
+  /** Counts Run presses refused because server runs are off (D-58); each one brings the Run tab forward. */
+  refusedRuns?: number;
 };
 
 const STATUS_LABELS: Record<PreviewStatus, string> = {
@@ -34,10 +36,12 @@ const LEVEL_TONES: Record<ConsoleLevel, string> = {
 
 /** Problems (compile diagnostics, preview errors, blocked packages), the preview console and server runs (FR-RUN-03). */
 export function BottomPanel(props: BottomPanelProps) {
-  const { problems, console, status, onSelectProblem, serverRun } = props;
+  const { problems, console, status, onSelectProblem, serverRun, refusedRuns } = props;
   const [tab, setTab] = useState<Tab>('problems');
   // A new run (or a run starting) brings its tab forward: state adjusted during render, no effect.
-  const runKey = serverRun?.run?.uid ?? (serverRun?.starting ? 'starting' : null);
+  const runKey =
+    serverRun?.run?.uid ??
+    (serverRun?.starting ? 'starting' : refusedRuns ? `refused-${refusedRuns}` : null);
   const [seenRun, setSeenRun] = useState(runKey);
   if (runKey !== seenRun) {
     setSeenRun(runKey);

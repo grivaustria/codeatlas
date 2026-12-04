@@ -15,6 +15,8 @@ export type ServerRunControls = {
   /** Queues a run of the saved files; the editor saves first. Rejects on failure (shown via `error`). */
   onStart: () => Promise<unknown>;
   onCancel: () => void;
+  /** Set when this deployment has server runs off (D-58): Run explains why instead of queueing. */
+  disabledReason?: string;
 };
 
 /** A queued run older than this is probably waiting for a worker that is not running. */
@@ -77,6 +79,13 @@ export function RunOutput({ controls }: { controls: ServerRunControls }) {
   const now = useNow(run?.status === 'queued');
 
   if (error) return <ErrorState error={error} />;
+  if (controls.disabledReason && !run) {
+    return (
+      <p role="status" className="text-muted-foreground p-3 text-sm">
+        {controls.disabledReason}
+      </p>
+    );
+  }
   if (!run) {
     return (
       <p className="text-muted-foreground p-3 text-sm">

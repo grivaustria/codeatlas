@@ -5,6 +5,7 @@ using CodeAtlas.Application.Common.Responses;
 using CodeAtlas.Application.Features.Versions;
 using CodeAtlas.Domain.Execution;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace CodeAtlas.Application.Features.Execution;
 
@@ -12,16 +13,20 @@ namespace CodeAtlas.Application.Features.Execution;
 /// The API side of server-side runs (FR-RUN-04, D-47): it only enqueues, reads and cancels. It never runs code;
 /// a separate worker claims the job and runs it in a container (D-48). Runs belong to the user who started them.
 /// </summary>
-public sealed class ExecutionService(IAppDbContext db, IRequestContext request, TimeProvider clock)
+public sealed class ExecutionService(IAppDbContext db, IRequestContext request, TimeProvider clock, IOptions<ExecutionOptions> options)
 {
     /// <summary>Queued plus running jobs one user may have at a time.</summary>
     public const int MaxActivePerUser = 3;
 
     internal static readonly JsonSerializerOptions FilesJson = new(JsonSerializerDefaults.Web);
 
+    /// <summary>Whether this deployment accepts new runs (D-58).</summary>
+    public RunAvailabilityDto Availability() => new(options.Value.Enabled);
+
     /// <summary>Runs the workspace's saved files (unsaved drafts are not part of the run).</summary>
     public async Task<RunDto> RunWorkspaceAsync(Guid workspaceUid, CancellationToken cancellationToken)
     {
+        EnsureEnabled();
         var workspace = await db.EditorWorkspaces.AsNoTracking().Include(w => w.Files)
             .SingleOrDefaultAsync(w => w.Uid == workspaceUid && w.IsActive, cancellationToken) ?? throw ApiException.NotFound("Workspace");
         var files = workspace.Files.OrderBy(f => f.Path, StringComparer.Ordinal).Select(f => new RunFile(f.Path, f.Content)).ToList();
@@ -31,6 +36,7 @@ public sealed class ExecutionService(IAppDbContext db, IRequestContext request, 
     /// <summary>Runs a stored version (<c>current</c> allowed).</summary>
     public async Task<RunDto> RunVersionAsync(Guid assetUid, string version, CancellationToken cancellationToken)
     {
+        EnsureEnabled();
         var rows = db.AssetVersions.AsNoTracking().Include(v => v.Files).Where(v => v.Asset!.Uid == assetUid && v.Asset.IsActive);
         rows = string.Equals(version, VersionService.Current, StringComparison.OrdinalIgnoreCase)
             ? rows.Where(v => v.Asset!.CurrentVersionId == v.AssetVersionId)
@@ -67,6 +73,15 @@ public sealed class ExecutionService(IAppDbContext db, IRequestContext request, 
         }
 
         return await GetAsync(runUid, cancellationToken);
+    }
+
+    /// <summary>With runs off, nothing is queued: no worker would ever claim the job.</summary>
+    private void EnsureEnabled()
+    {
+        if (!options.Value.Enabled)
+        {
+            throw new ApiException(503, ErrorCodes.ExecutionDisabled, "Server runs are off on this deployment. Browser previews still work.");
+        }
     }
 
     private async Task<RunDto> EnqueueAsync(List<RunFile> files, int? workspaceId, int? versionId, CancellationToken cancellationToken)

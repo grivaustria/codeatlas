@@ -203,4 +203,24 @@ public sealed class ExecutionTests(ApiFactory factory) : IClassFixture<ApiFactor
         Assert.Equal(JsonValueKind.Null, run.GetProperty("entryPath").ValueKind);
         Assert.Equal(HttpStatusCode.NotFound, (await owner.PostAsync($"/api/assets/{assetUid}/versions/9.9.9/runs", null, Ct)).StatusCode);
     }
+
+    [Fact]
+    public async Task Availability_is_public_and_on_by_default()
+    {
+        var data = await DataAsync(await factory.CreateClient().GetAsync("/api/runs/availability", Ct));
+        Assert.True(data.GetProperty("enabled").GetBoolean());
+    }
+
+    [Fact]
+    public async Task With_runs_off_nothing_is_queued_and_the_reason_is_503()
+    {
+        using var off = new ApiFactory { ExecutionEnabled = false };
+        var owner = await off.CreateOwnerClientAsync();
+        Assert.False((await DataAsync(await off.CreateClient().GetAsync("/api/runs/availability", Ct))).GetProperty("enabled").GetBoolean());
+        var workspace = await ScratchAsync(owner, ("main.py", "print('hi')"));
+
+        Assert.Equal("EXECUTION_DISABLED", (await RunAsync(owner, workspace, HttpStatusCode.ServiceUnavailable)).ErrorType());
+        using var scope = off.Services.CreateScope();
+        Assert.Equal(0, await Service<IAppDbContext>(scope).ExecutionJobs.CountAsync(Ct));
+    }
 }
