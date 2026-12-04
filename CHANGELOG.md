@@ -14,6 +14,7 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 - CI is two workflows: `frontend.yml` (jobs `build`, `gates`, `leaks`, replacing `ci.yml`, `quality-gates.yml` and `leak-guard.yml`) and `backend.yml` (unchanged).
 
 ### Fixed
+- DOMPurify (used by the code editor) is pinned to 3.5.1 through an npm override, closing two advisories in the version the editor ships with; `npm audit --omit=dev` reports 0 vulnerabilities.
 - A refresh token used by several requests at once now rotates once; the other requests count as a replay and end that session family (security review, Phase 8).
 - A deployment that forgets a setting is safe: Swagger and server runs are off unless configured (Development turns both on), and malformed JSON is reported as "Invalid value." with its path instead of the parser's message naming internal types (security review, Phase 8).
 - Visitors no longer see Private assets counted in a category's asset count (security review, Phase 8).
