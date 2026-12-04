@@ -63,6 +63,7 @@ export const ENDPOINTS = {
   imports: { preview: '/api/imports/preview', confirm: '/api/imports' },
   exports: { assets: '/api/exports/assets' },
   runs: {
+    availability: '/api/runs/availability',
     item: (uid: string) => `/api/runs/${uid}`,
     cancel: (uid: string) => `/api/runs/${uid}/cancel`,
   },

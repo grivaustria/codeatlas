@@ -48,6 +48,7 @@ public static class DependencyInjection
         services.AddScoped<PreviewDependencyService>();
         services.AddScoped<ImportService>();
         services.AddScoped<ExportService>();
+        services.Configure<ExecutionOptions>(configuration.GetSection(ExecutionOptions.Section));
         services.AddScoped<ExecutionService>();
         services.AddScoped<JobDispatcher>();
         services.AddScoped<IDataSeeder, AssetTypeSeeder>();

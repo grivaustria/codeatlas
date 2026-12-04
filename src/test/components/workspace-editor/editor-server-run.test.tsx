@@ -19,7 +19,7 @@ beforeEach(() => {
   vi.mocked(apiRequest).mockResolvedValue(result([]));
 });
 
-function renderEditor(files: WorkspaceFile[]) {
+function renderEditor(files: WorkspaceFile[], disabledReason?: string) {
   const first = files[0].path;
   const workspace = workspaceFixture({
     files,
@@ -45,7 +45,14 @@ function renderEditor(files: WorkspaceFile[]) {
       onSave={onSave}
       onSessionChange={vi.fn()}
       onTemplateChange={vi.fn(async () => undefined)}
-      serverRun={{ run: null, starting: false, error: null, onStart, onCancel: vi.fn() }}
+      serverRun={{
+        run: null,
+        starting: false,
+        error: null,
+        onStart,
+        onCancel: vi.fn(),
+        disabledReason,
+      }}
       surface={PlainSurface}
       previewFrame={PlainFrame}
     />
@@ -80,5 +87,15 @@ describe('WorkspaceEditor → Run on the server', () => {
     await screen.findByLabelText('Code of preview.tsx');
     await user.click(screen.getByRole('button', { name: /^Run/ }));
     expect(onStart).not.toHaveBeenCalled();
+  });
+
+  it('with server runs off, neither saves nor queues and the Run tab says why', async () => {
+    const user = userEvent.setup();
+    const { order } = renderEditor([workspaceFile('main.py', "print('hi')")], 'Runs are off here.');
+    await screen.findByLabelText('Code of main.py');
+    await user.click(screen.getByRole('button', { name: /^Run/ }));
+    expect(await screen.findByRole('tab', { name: 'Run', selected: true })).toBeInTheDocument();
+    expect(screen.getByText('Runs are off here.')).toHaveAttribute('role', 'status');
+    expect(order).toEqual([]);
   });
 });

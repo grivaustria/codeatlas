@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { getRun } from './runs.api';
+import { getRun, getRunAvailability } from './runs.api';
 import { runKeys } from './runs.keys';
 import type { Run } from './runs.types';
 
@@ -8,6 +8,15 @@ export const RUN_POLL_MS = 1000;
 
 export const isActiveRun = (run: Run | undefined) =>
   run?.status === 'queued' || run?.status === 'running';
+
+/** Deployment configuration: it does not change while the app is open. */
+export function useRunAvailability() {
+  return useQuery({
+    queryKey: runKeys.availability(),
+    queryFn: ({ signal }) => getRunAvailability(signal),
+    staleTime: Infinity,
+  });
+}
 
 /** A run, polled while it is queued or running; a finished run never changes again. */
 export function useRun(uid: string | null) {
