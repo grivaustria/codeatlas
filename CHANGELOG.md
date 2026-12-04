@@ -7,6 +7,8 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 ## [Unreleased]
 
 ### Added
+- Deployment (D-59): `.github/workflows/deploy.yml` deploys a `vX.Y.Z` tag to Vercel (web app), Render (API image from GHCR) and Neon (Postgres): gates, migrations first, then the API, waiting for `/api/health` to report the new version, then the web app, then a read-only smoke test of the live URLs. A manual run is a dry run by default.
+- `README.md`: what CodeAtlas is, how to run, test and deploy it, and rollback.
 - Playwright end-to-end tests (`npm run e2e`) for sign-in, assets and visibility, the editor and versions, import and export, server runs being off, and the preview's isolation from the app (its code runs on the bundler's origin and cannot read the app's document or storage). Screenshots per step in `e2e/screenshots/`.
 - Sign-in is also capped at 30 attempts a minute across all addresses (`RateLimiting:AuthGlobalPermitsPerMinute`), and IPv6 clients are rate-limited per /64, so guessing from many addresses is slowed too (security review, Phase 8).
 - `ForwardedHeaders:ForwardLimit` (default 1) sets how many proxy hops append to `X-Forwarded-For`, so rate limits and audit IPs use the address the platform's proxy saw, not one the client wrote.
