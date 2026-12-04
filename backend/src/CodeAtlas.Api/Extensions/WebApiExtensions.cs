@@ -55,6 +55,8 @@ public static class WebApiExtensions
                 return new BadRequestObjectResult(ApiResponses.Fail(ErrorCodes.ValidationError, string.Join(" | ", messages), context.HttpContext.TraceIdentifier));
             });
 
+        services.AddPublicRateLimit(configuration);
+
         // One-month retention of logs and audit network data (D-55), run by the API only (not the worker).
         services.Configure<RetentionOptions>(configuration.GetSection(RetentionOptions.Section));
         services.AddScoped<RetentionService>();
