@@ -21,7 +21,7 @@ public sealed class JwtOptions
     public string SigningKey { get; set; } = string.Empty;
 
     [Range(1, 120)]
-    public int AccessTokenMinutes { get; set; } = 15;
+    public int AccessTokenMinutes { get; set; } = 5;
 
     [Range(1, 90)]
     public int RefreshTokenDays { get; set; } = 7;
