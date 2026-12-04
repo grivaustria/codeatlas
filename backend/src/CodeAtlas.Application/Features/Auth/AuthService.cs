@@ -76,7 +76,21 @@ public sealed class AuthService(
             throw InvalidRefresh;
         }
 
-        token.RevokedAt = Now;
+        // Claim the token with a conditional update: of several requests racing with one token, only one rotates it;
+        // the losers are treated as a replay.
+        var now = Now;
+        var claimed = await db.RefreshTokens
+            .Where(t => t.RefreshTokenId == token.RefreshTokenId && t.RevokedAt == null)
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(t => t.RevokedAt, now)
+                .SetProperty(t => t.UpdatedAt, now)
+                .SetProperty(t => t.UpdatedBy, token.AppUserId), cancellationToken);
+        if (claimed == 0)
+        {
+            await RevokeAllAsync(token.AppUserId, cancellationToken);
+            throw InvalidRefresh;
+        }
+
         return await IssueAsync(token.AppUser, cancellationToken);
     }
 
