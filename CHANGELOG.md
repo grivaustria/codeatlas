@@ -20,6 +20,11 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 - CI is two workflows: `frontend.yml` (jobs `build`, `gates`, `leaks`, replacing `ci.yml`, `quality-gates.yml` and `leak-guard.yml`) and `backend.yml` (unchanged).
 
 ### Fixed
+- Accessibility pass (WCAG 2.1 AA, every screen in both themes):
+  - Closing a dialog returns keyboard focus to the control that opened it, instead of the page.
+  - A "Skip to content" link is the first stop for keyboard users.
+  - The green status colour (badges such as Current) meets contrast in the light theme.
+  - The "Docs ZIP" and "Export this page" buttons' spoken names include their visible text.
 - Screen readers announce the code editor as "Code of <file>" instead of a generic label.
 - DOMPurify (used by the code editor) is pinned to 3.5.1 through an npm override, closing two advisories in the version the editor ships with; `npm audit --omit=dev` reports 0 vulnerabilities.
 - A refresh token used by several requests at once now rotates once; the other requests count as a replay and end that session family (security review, Phase 8).

@@ -117,7 +117,7 @@ export function AssetDetailPage(props: AssetDetailPageProps) {
               ) : null}
               <ExportButton
                 label="Docs ZIP"
-                ariaLabel="Download the documentation as a ZIP"
+                ariaLabel="Docs ZIP: download the documentation only"
                 target={{
                   kind: 'version',
                   assetUid: a.uid,

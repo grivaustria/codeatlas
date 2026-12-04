@@ -23,7 +23,7 @@
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.6 0.15 150);
+  --success: oklch(0.48 0.13 150);
   /* Brand amber: the sort in the CodeAtlas mark (decoration only, never text). */
   --brand: oklch(0.555 0.163 48.998);
   --warning: oklch(0.62 0.15 70);
