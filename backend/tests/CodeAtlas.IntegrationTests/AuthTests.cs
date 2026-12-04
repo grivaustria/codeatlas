@@ -174,4 +174,33 @@ public sealed class ForwardedClientTests
         Assert.Equal(0, await LimitedLoginsAsync(factory, i => $"10.0.0.9, 198.51.100.{i}, 203.0.113.7"));
         Assert.Equal(3, await LimitedLoginsAsync(factory, i => $"10.0.0.{i}, 198.51.100.200, 203.0.113.7"));
     }
+
+    [Fact]
+    public async Task Many_addresses_together_share_one_login_cap()
+    {
+        using var factory = new ApiFactory
+        {
+            Settings = new Dictionary<string, string>
+            {
+                ["ForwardedHeaders:TrustAllProxies"] = "true",
+                ["RateLimiting:AuthGlobalPermitsPerMinute"] = "3",
+            },
+        };
+        Assert.Equal(2, await LimitedLoginsAsync(factory, i => $"198.51.100.{i}"));
+    }
+
+    [Fact]
+    public async Task One_ipv6_64_counts_as_one_address()
+    {
+        using var factory = Behind(1);
+        Assert.Equal(3, await LimitedLoginsAsync(factory, i => $"2001:db8:1:2::{i + 1}"));
+    }
+
+    [Theory]
+    [InlineData("203.0.113.7", "203.0.113.7")]
+    [InlineData("::ffff:203.0.113.7", "203.0.113.7")]
+    [InlineData("2001:db8:1:2:aaaa:bbbb:cccc:dddd", "2001:db8:1:2::/64")]
+    [InlineData(null, "unknown")]
+    public void Rate_limit_keys_group_ipv6_by_64(string? address, string key) =>
+        Assert.Equal(key, Api.Extensions.AuthExtensions.ClientKey(address is null ? null : System.Net.IPAddress.Parse(address)));
 }
