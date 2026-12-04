@@ -26,3 +26,8 @@ public/third-party-notices.txt
 /.claude/
 /seed/
 /docs/
+
+# Playwright E2E (docs/ai/06-e2e.md): reports, traces and the per-run database; screenshots are committed
+/e2e/report/
+/e2e/test-results/
+/e2e/.data/
