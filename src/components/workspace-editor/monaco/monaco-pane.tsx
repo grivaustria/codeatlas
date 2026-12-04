@@ -146,6 +146,8 @@ export function MonacoPane({ onReady, onDiagnostics, shortcuts }: EditorSurfaceP
       onMount={onMount}
       onChange={(value) => setContent(activePath, value ?? '')}
       options={{
+        // Screen readers hear which file the code belongs to (Monaco's default is a generic "Editor content").
+        ariaLabel: `Code of ${activePath}`,
         automaticLayout: true,
         fixedOverflowWidgets: true,
         fontSize: settings.fontSize,
