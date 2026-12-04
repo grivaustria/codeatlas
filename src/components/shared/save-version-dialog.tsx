@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { nextVersion } from '@/utils/version-input';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 
 const BUMPS: { value: Bump; label: string; hint: string }[] = [
   { value: 'patch', label: 'Patch', hint: 'Fixes and small changes' },
@@ -91,9 +92,10 @@ export function SaveVersionDialog(props: SaveVersionDialogProps) {
     }
   });
 
+  const returnFocus = useReturnFocus(open);
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent>
+      <DialogContent onCloseAutoFocus={returnFocus}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{intro}</DialogDescription>

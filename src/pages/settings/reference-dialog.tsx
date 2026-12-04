@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 
 const code = z
   .string()
@@ -83,9 +84,10 @@ export function ReferenceDialog({ kind, open, onOpenChange, item }: ReferenceDia
     save.mutate({ uid: item?.uid, input: { ...base, description: values.extra || null } }, done);
   });
 
+  const returnFocus = useReturnFocus(open);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent onCloseAutoFocus={returnFocus}>
         <DialogHeader>
           <DialogTitle>{item ? `Edit ${labels.title}` : `New ${labels.title}`}</DialogTitle>
         </DialogHeader>

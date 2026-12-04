@@ -20,6 +20,7 @@ import {
   toAssetInput,
   type AssetValues,
 } from '@/pages/assets/form/asset-schema';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 
 type PromoteDialogProps = {
   open: boolean;
@@ -119,9 +120,10 @@ export function PromoteDialog(props: PromoteDialogProps) {
     );
   };
 
+  const returnFocus = useReturnFocus(open);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent onCloseAutoFocus={returnFocus} className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Promote to asset</DialogTitle>
           <DialogDescription>

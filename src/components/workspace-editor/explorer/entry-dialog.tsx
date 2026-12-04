@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { baseName, joinPath } from '@/utils/workspace-tree';
 import { entrySchema, type EntryContext, type EntryMode, type EntryValues } from './entry-schema';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 
 type EntryDialogProps = {
   mode: EntryMode | null;
@@ -45,9 +46,10 @@ export function EntryDialog({ mode, context, onOpenChange, onSubmit }: EntryDial
     onOpenChange(false);
   });
 
+  const returnFocus = useReturnFocus(mode !== null);
   return (
     <Dialog open={mode !== null} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent onCloseAutoFocus={returnFocus}>
         <DialogHeader>
           <DialogTitle>{mode ? TITLES[mode] : ''}</DialogTitle>
           <DialogDescription>

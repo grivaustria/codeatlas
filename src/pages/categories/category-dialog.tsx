@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 
 const categorySchema = z.object({
   name: z.string().trim().min(1, 'Give the category a name.').max(80, 'At most 80 characters.'),
@@ -67,9 +68,10 @@ export function CategoryDialog({ open, onOpenChange, category, parents }: Catego
     )
   );
 
+  const returnFocus = useReturnFocus(open);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent onCloseAutoFocus={returnFocus}>
         <DialogHeader>
           <DialogTitle>{category ? 'Edit category' : 'New category'}</DialogTitle>
           <DialogDescription>Categories can nest one inside another.</DialogDescription>
