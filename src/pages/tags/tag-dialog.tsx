@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { tagSchema, type TagValues } from './tag-schema';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 
 type TagDialogProps = {
   open: boolean;
@@ -37,9 +38,10 @@ export function TagDialog({ open, onOpenChange, tag }: TagDialogProps) {
     save.mutate({ uid: tag?.uid, input: values }, { onSuccess: () => onOpenChange(false) })
   );
 
+  const returnFocus = useReturnFocus(open);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent onCloseAutoFocus={returnFocus}>
         <DialogHeader>
           <DialogTitle>{tag ? 'Rename tag' : 'New tag'}</DialogTitle>
           <DialogDescription>

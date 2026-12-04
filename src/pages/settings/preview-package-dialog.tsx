@@ -20,6 +20,7 @@ import {
   previewPackageSchema,
   type PreviewPackageValues,
 } from './preview-package-schema';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 
 type PreviewPackageDialogProps = {
   open: boolean;
@@ -47,9 +48,10 @@ export function PreviewPackageDialog({ open, onOpenChange, item }: PreviewPackag
     save.mutate({ uid: item?.uid, input: values }, { onSuccess: () => onOpenChange(false) })
   );
 
+  const returnFocus = useReturnFocus(open);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent onCloseAutoFocus={returnFocus}>
         <DialogHeader>
           <DialogTitle>{item ? 'Edit preview package' : 'Allow a preview package'}</DialogTitle>
           <DialogDescription>

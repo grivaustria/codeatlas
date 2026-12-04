@@ -21,6 +21,7 @@ import { isFileDirty, useWorkspace } from '../workspace-store';
 import { EntryDialog } from './entry-dialog';
 import { TreeNode } from './tree-node';
 import type { EntryContext, EntryMode } from './entry-schema';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 
 /** The explorer: a keyboard-navigable tree with create, rename and delete (FR-EDIT-01). */
 export function FileTree() {
@@ -123,6 +124,7 @@ export function FileTree() {
 
   const deletingFiles = deleting ? paths.filter((p) => isWithin(p, deleting.path)).length : 0;
 
+  const returnFocus = useReturnFocus(deleting !== null);
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between border-b px-2 py-1">
@@ -188,7 +190,7 @@ export function FileTree() {
         open={deleting !== null}
         onOpenChange={(open) => (open ? undefined : setDeleting(null))}
       >
-        <DialogContent>
+        <DialogContent onCloseAutoFocus={returnFocus}>
           <DialogHeader>
             <DialogTitle>Delete {deleting?.name}?</DialogTitle>
             <DialogDescription>

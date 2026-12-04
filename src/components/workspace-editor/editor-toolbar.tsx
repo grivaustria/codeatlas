@@ -35,6 +35,7 @@ import type { EditorCommands } from './editor-surface';
 import { EditorSettingsDialog } from './editor-settings-dialog';
 import { useWorkspace } from './workspace-store';
 import { downloadText } from '@/utils/download-text';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 
 export type PanelId = 'explorer' | 'preview' | 'bottom';
 
@@ -94,6 +95,7 @@ export function EditorToolbar(props: EditorToolbarProps) {
     { id: 'bottom', label: 'Problems panel', icon: PanelBottom },
   ];
 
+  const returnFocus = useReturnFocus(confirmReset);
   return (
     <div
       role="toolbar"
@@ -197,7 +199,7 @@ export function EditorToolbar(props: EditorToolbarProps) {
 
       <EditorSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
       <Dialog open={confirmReset} onOpenChange={setConfirmReset}>
-        <DialogContent>
+        <DialogContent onCloseAutoFocus={returnFocus}>
           <DialogHeader>
             <DialogTitle>Reset the drafts?</DialogTitle>
             <DialogDescription>
