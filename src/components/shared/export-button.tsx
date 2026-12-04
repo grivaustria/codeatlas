@@ -6,7 +6,7 @@ import { describeError } from '@/utils/friendly-error';
 type ExportButtonProps = {
   target: ExportTarget;
   label: string;
-  /** Accessible name when the visible label alone is ambiguous. */
+  /** Accessible name when the visible label alone is ambiguous; must contain the visible label (WCAG 2.5.3). */
   ariaLabel?: string;
   disabled?: boolean;
 };
