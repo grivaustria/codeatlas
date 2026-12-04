@@ -30,6 +30,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     /// <summary>Sets <c>RateLimiting:PublicPermitsPerMinute</c> (anonymous search, compare, export, npm package).</summary>
     public int PublicPermitsPerMinute { get; init; } = 1000;
 
+    /// <summary>Any further settings for one test.</summary>
+    public IReadOnlyDictionary<string, string> Settings { get; init; } = new Dictionary<string, string>();
+
     /// <summary>Sets <c>Execution:Enabled</c> (D-58); null leaves the shipped <c>appsettings.json</c> default.</summary>
     public bool? ExecutionEnabled { get; init; } = true;
 
@@ -70,6 +73,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("RateLimiting:AuthPermitsPerMinute", AuthPermitsPerMinute.ToString(CultureInfo.InvariantCulture));
         builder.UseSetting("RateLimiting:PublicPermitsPerMinute", PublicPermitsPerMinute.ToString(CultureInfo.InvariantCulture));
         builder.UseSetting("Serilog:MinimumLevel:Default", "Warning");
+        foreach (var (key, value) in Settings)
+        {
+            builder.UseSetting(key, value);
+        }
+
         if (ExecutionEnabled is { } executionEnabled)
         {
             builder.UseSetting("Execution:Enabled", executionEnabled ? "true" : "false");
