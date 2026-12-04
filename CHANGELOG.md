@@ -15,6 +15,8 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 - `vercel.json` for the web app: every route serves the app, and responses carry security headers (no framing, HSTS, nosniff, referrer and permissions policies); hashed build files are cached for a year.
 
 ### Changed
+- Backend CI has a `performance` job: with 5,000 assets on Postgres 17, the dashboard, list, search, category and tag responses must stay under 300 ms at the 95th percentile (NFR-PERF-01); the numbers go to the job summary.
+- Frontend CI checks after the build that the code editor and the preview bundler stay out of the first page load (NFR-PERF-02, `npm run check:lazy`).
 - Frontend CI has an `e2e` job: on Postgres 17 it runs the production `migrate` command on an empty database, then every Playwright suite.
 - Visitors see a category only when it, or one of its sub-categories, holds a Public asset; categories used only by Private assets are hidden from them, as tags already were.
 - Access tokens last 5 minutes instead of 15, so a token copied before sign-out stops working sooner; the app refreshes them without the user noticing.

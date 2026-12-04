@@ -1,6 +1,6 @@
 # Frontend CI: everything that is not the .NET backend (that is backend.yml). One workflow, three jobs:
 #   build   type-check, lint and format check (`npm run ci:check`, the same script the precommit hook runs),
-#           then the unit tests and a production build
+#           then the unit tests, a production build and the lazy-chunk check (NFR-PERF-02)
 #   gates   quality gates (CLAUDE.md §8): compliance on the PR diff, then scripts/check-all.mjs, which fails only
 #           on regressions against scripts/gates-baseline.json. Pull requests and manual runs only.
 #   e2e     Playwright (docs/ai/06-e2e.md) against the real API on Postgres 17: first the production `migrate`
@@ -58,6 +58,9 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      - name: Monaco and Sandpack stay lazy (NFR-PERF-02)
+        run: npm run check:lazy
 
   gates:
     if: github.event_name != 'push'
