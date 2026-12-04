@@ -204,4 +204,4 @@ jobs:
 
       - name: Numbers to the job summary
         if: always()
-        run: cat tests/CodeAtlas.IntegrationTests/bin/Release/net10.0/performance.md >> "$GITHUB_STEP_SUMMARY" || true
+        run: tee -a "$GITHUB_STEP_SUMMARY" < tests/CodeAtlas.IntegrationTests/bin/Release/net10.0/performance.md || true
