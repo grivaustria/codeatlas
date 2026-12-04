@@ -81,7 +81,7 @@ export function LibraryPage({ section, search, onSearchChange }: LibraryPageProp
           <div className="flex flex-wrap items-start gap-2">
             <ExportButton
               label="Export this page"
-              ariaLabel="Export the assets on this page as a ZIP"
+              ariaLabel="Export this page: its assets as one ZIP"
               disabled={!assets.data?.items.length}
               target={{
                 kind: 'collection',

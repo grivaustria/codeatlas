@@ -62,7 +62,9 @@ describe('Export buttons', () => {
     );
     expect(createObjectURL).toHaveBeenCalled();
 
-    await user.click(screen.getByRole('button', { name: 'Download the documentation as a ZIP' }));
+    await user.click(
+      screen.getByRole('button', { name: 'Docs ZIP: download the documentation only' })
+    );
     await waitFor(() =>
       expect(download).toHaveBeenLastCalledWith(
         '/api/assets/a1/versions/current/export',
@@ -87,7 +89,7 @@ describe('Export buttons', () => {
     renderWithQuery(<LibraryPage section="utilities" search={{}} onSearchChange={vi.fn()} />);
 
     const button = await screen.findByRole('button', {
-      name: 'Export the assets on this page as a ZIP',
+      name: 'Export this page: its assets as one ZIP',
     });
     await waitFor(() => expect(button).toBeEnabled());
     await user.click(button);

@@ -25,6 +25,13 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-screen">
+      {/* First stop for keyboard users: past the sidebar and header straight to the page (WCAG 2.4.1). */}
+      <a
+        href="#main"
+        className="bg-background focus-visible:ring-ring sr-only z-50 rounded-md px-3 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus-visible:ring-2"
+      >
+        Skip to content
+      </a>
       <aside
         aria-label="Main navigation"
         className={cn(
@@ -96,7 +103,7 @@ export function AppShell() {
           )}
         </header>
         <CommandPalette />
-        <main className="min-w-0 flex-1 p-4 sm:p-6">
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 p-4 outline-none sm:p-6">
           <Outlet />
         </main>
         <SiteFooter />
