@@ -160,4 +160,20 @@ public sealed class LibraryTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.InRange(ownerView.GetProperty("recentlyAdded").GetArrayLength(), 1, 5);
         Assert.All(anonView.GetProperty("recentlyAdded").EnumerateArray(), a => Assert.Equal("Public", a.GetProperty("visibility").GetString()));
     }
+
+    [Fact]
+    public async Task A_visitor_does_not_count_Private_assets_in_a_category()
+    {
+        var owner = await factory.CreateOwnerClientAsync();
+        var category = await DataAsync(await owner.PostAsJsonAsync("/api/categories", new { name = "Private only " + Guid.NewGuid().ToString("N")[..6], sortOrder = 1 }, Ct));
+        var uid = category.GetProperty("uid").GetGuid();
+        await CreateAssetAsync(owner, "Hidden " + Guid.NewGuid().ToString("N")[..6], "Private", category: uid);
+        await CreateAssetAsync(owner, "Shown " + Guid.NewGuid().ToString("N")[..6], "Public", category: uid);
+
+        Assert.Equal(2, (await DataAsync(await owner.GetAsync($"/api/categories/{uid}", Ct))).GetProperty("assetCount").GetInt32());
+        var visitor = factory.CreateClient();
+        Assert.Equal(1, (await DataAsync(await visitor.GetAsync($"/api/categories/{uid}", Ct))).GetProperty("assetCount").GetInt32());
+        var listed = (await DataAsync(await visitor.GetAsync("/api/categories?pageSize=100", Ct))).EnumerateArray().Single(c => c.GetProperty("uid").GetGuid() == uid);
+        Assert.Equal(1, listed.GetProperty("assetCount").GetInt32());
+    }
 }
