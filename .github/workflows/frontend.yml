@@ -3,6 +3,9 @@
 #           then the unit tests and a production build
 #   gates   quality gates (CLAUDE.md §8): compliance on the PR diff, then scripts/check-all.mjs, which fails only
 #           on regressions against scripts/gates-baseline.json. Pull requests and manual runs only.
+#   e2e     Playwright (docs/ai/06-e2e.md) against the real API on Postgres 17: first the production `migrate`
+#           command on an empty database (what the deploy runs), then every journey, the accessibility scans and
+#           the keyboard checks. The owner account is generated per run. Pull requests and manual runs only.
 #   leaks   leak guard (tooling-ci): fails when the repo contains a term from the private denylist in the LEAK_TERMS
 #           repository secret (one term per line; see docs/ai/foundation-tooling-ci.md §4). Without the secret it
 #           passes with a notice. Matches are reported as "term #N", never the term itself.
@@ -101,3 +104,78 @@ jobs:
         env:
           LEAK_TERMS: ${{ secrets.LEAK_TERMS }}
         run: node scripts/check-leaks.mjs
+
+  e2e:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: codeatlas_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      E2E_DATABASE_URL: Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=codeatlas_e2e
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Throwaway owner and signing key for this run
+        run: |
+          password="$(openssl rand -base64 24)"
+          key="$(openssl rand -base64 48)"
+          echo "::add-mask::$password"
+          echo "::add-mask::$key"
+          {
+            echo "E2E_OWNER_USERNAME=e2e-owner"
+            echo "E2E_OWNER_PASSWORD=$password"
+            echo "JWT_KEY=$key"
+          } >> "$GITHUB_ENV"
+
+      - name: Migrate an empty database (the deploy's migrate step)
+        working-directory: backend
+        env:
+          ASPNETCORE_ENVIRONMENT: Production
+          ConnectionStrings__App: ${{ env.E2E_DATABASE_URL }}
+          Jwt__SigningKey: ${{ env.JWT_KEY }}
+          Owner__UserName: ${{ env.E2E_OWNER_USERNAME }}
+          Owner__Email: owner@example.com
+          Owner__Password: ${{ env.E2E_OWNER_PASSWORD }}
+        run: dotnet run --project src/CodeAtlas.Api -- migrate
+
+      - name: End-to-end tests
+        run: npm run e2e
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            e2e/report/
+            e2e/test-results/
+          if-no-files-found: ignore
