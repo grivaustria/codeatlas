@@ -12,7 +12,9 @@ COPY src/CodeAtlas.Api/CodeAtlas.Api.csproj src/CodeAtlas.Api/
 RUN dotnet restore src/CodeAtlas.Api/CodeAtlas.Api.csproj
 
 COPY src/ src/
-RUN dotnet publish src/CodeAtlas.Api/CodeAtlas.Api.csproj -c Release -o /app --no-restore -p:UseAppHost=false
+# The release version (deploy.yml passes the tag); /api/health reports it, so a deploy can wait for the new image.
+ARG VERSION=0.0.0
+RUN dotnet publish src/CodeAtlas.Api/CodeAtlas.Api.csproj -c Release -o /app --no-restore -p:UseAppHost=false -p:Version=${VERSION}
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
