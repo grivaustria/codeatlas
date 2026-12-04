@@ -1,0 +1,177 @@
+# Deploy (Phase 8, D-59): SPA on Vercel, API container on Render, Postgres on Neon. See docs/architecture/deployment.md
+# (local) and README.md "Deploying" for the one-time setup, secrets and rollback.
+#   A pushed tag vX.Y.Z (cut with /release) deploys that version. A manual run deploys the chosen ref; with
+#   dry_run (the default) it only runs the gates and builds the image and the web app, pushing and deploying nothing.
+# Order: gates → migrations (Neon, direct connection) → API image to GHCR → Render deploy hook → wait for /api/health
+# to report the new version → web app to Vercel → read-only smoke test against the live URLs.
+name: Deploy
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build only; push and deploy nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  VERCEL_CLI: vercel@68.6.0
+  IMAGE: ghcr.io/${{ github.repository_owner }}/codeatlas-api
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Backend build and tests
+        working-directory: backend
+        run: |
+          dotnet build CodeAtlas.slnx
+          dotnet test --solution CodeAtlas.slnx --no-build
+      - name: Frontend checks, tests and build
+        run: |
+          npm ci --no-audit --no-fund
+          npm run ci:check
+          npm test
+          npm run build
+          npm run check:lazy
+
+  deploy:
+    needs: gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      contents: read
+      packages: write
+    env:
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      API_URL: ${{ vars.API_URL }}
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Version
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then version="${GITHUB_REF_NAME#v}"; else version="0.0.0-manual.${GITHUB_SHA::7}"; fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "VERSION_PREFIX=${version%%-*}" >> "$GITHUB_ENV"
+          echo "Deploying $version (dry run: $DRY_RUN)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the production settings exist
+        if: env.DRY_RUN != 'true'
+        env:
+          NEON_DIRECT_URL: ${{ secrets.NEON_DIRECT_URL }}
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          missing=""
+          for name in NEON_DIRECT_URL RENDER_DEPLOY_HOOK VERCEL_TOKEN API_URL APP_URL; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then echo "::error::Missing production settings:$missing (README.md, Deploying)"; exit 1; fi
+
+      # Additive migrations only, so the API still running keeps working against the new schema.
+      - name: Migrate the production database
+        if: env.DRY_RUN != 'true'
+        working-directory: backend
+        env:
+          ASPNETCORE_ENVIRONMENT: Production
+          DATABASE_URL: ${{ secrets.NEON_DIRECT_URL }}
+          Owner__UserName: ${{ vars.OWNER_USERNAME }}
+          Owner__Email: ${{ vars.OWNER_EMAIL }}
+          # Only needed on the first deploy (it creates the owner); delete the secret afterwards.
+          Owner__Password: ${{ secrets.OWNER_PASSWORD }}
+        run: |
+          # migrate never issues tokens, but startup validates a signing key: a throwaway one for this step.
+          export Jwt__SigningKey="$(openssl rand -base64 48)"
+          dotnet run --project src/CodeAtlas.Api -c Release -- migrate
+
+      - name: Build the API image
+        run: docker build --build-arg VERSION="$VERSION" -t "$IMAGE:$VERSION" backend
+
+      - name: Push the API image
+        if: env.DRY_RUN != 'true'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE:$VERSION"
+
+      - name: Deploy the API on Render
+        if: env.DRY_RUN != 'true'
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          image="$(node -e "process.stdout.write(encodeURIComponent(process.argv[1]))" "$IMAGE:$VERSION")"
+          curl -fsS -X POST "${RENDER_DEPLOY_HOOK}&imgURL=${image}" > /dev/null
+          for attempt in $(seq 1 60); do
+            reported="$(curl -fsS "$API_URL/api/health" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{process.stdout.write(JSON.parse(s).data.version)}catch{}})" || true)"
+            case "$reported" in "$VERSION_PREFIX"*) echo "API reports $reported"; exit 0 ;; esac
+            sleep 15
+          done
+          echo "::error::The API did not report version $VERSION_PREFIX within 15 minutes"
+          exit 1
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build the web app (dry run)
+        if: env.DRY_RUN == 'true'
+        env:
+          VITE_API_BASE_URL: ${{ vars.API_URL || 'https://api.example.com' }}
+        run: npm run build && npm run check:lazy
+
+      - name: Deploy the web app on Vercel
+        if: env.DRY_RUN != 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VITE_API_BASE_URL: ${{ vars.API_URL }}
+        run: |
+          npx --yes "$VERCEL_CLI" pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes "$VERCEL_CLI" build --prod --token="$VERCEL_TOKEN"
+          npx --yes "$VERCEL_CLI" deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+
+      - name: Smoke test the live app (read-only)
+        if: env.DRY_RUN != 'true'
+        env:
+          SMOKE_APP_URL: ${{ vars.APP_URL }}
+          SMOKE_API_URL: ${{ vars.API_URL }}
+          SMOKE_VERSION: ${{ env.VERSION_PREFIX }}
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test --config e2e/smoke.config.ts
+
+      - name: Upload the smoke report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-report
+          path: e2e/smoke-report/
+          if-no-files-found: ignore
