@@ -7,6 +7,7 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 ## [Unreleased]
 
 ### Added
+- Playwright end-to-end tests (`npm run e2e`) for sign-in, assets and visibility, the editor and versions, import and export, server runs being off, and the preview's isolation from the app (its code runs on the bundler's origin and cannot read the app's document or storage). Screenshots per step in `e2e/screenshots/`.
 - Sign-in is also capped at 30 attempts a minute across all addresses (`RateLimiting:AuthGlobalPermitsPerMinute`), and IPv6 clients are rate-limited per /64, so guessing from many addresses is slowed too (security review, Phase 8).
 - `ForwardedHeaders:ForwardLimit` (default 1) sets how many proxy hops append to `X-Forwarded-For`, so rate limits and audit IPs use the address the platform's proxy saw, not one the client wrote.
 - Visitors are limited to 60 requests a minute per IP (`RateLimiting:PublicPermitsPerMinute`) on the reads that cost the most: search, compare, ZIP export and npm package. The signed-in owner is not limited.
@@ -19,6 +20,7 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 - CI is two workflows: `frontend.yml` (jobs `build`, `gates`, `leaks`, replacing `ci.yml`, `quality-gates.yml` and `leak-guard.yml`) and `backend.yml` (unchanged).
 
 ### Fixed
+- Screen readers announce the code editor as "Code of <file>" instead of a generic label.
 - DOMPurify (used by the code editor) is pinned to 3.5.1 through an npm override, closing two advisories in the version the editor ships with; `npm audit --omit=dev` reports 0 vulnerabilities.
 - A refresh token used by several requests at once now rotates once; the other requests count as a replay and end that session family (security review, Phase 8).
 - A deployment that forgets a setting is safe: Swagger and server runs are off unless configured (Development turns both on), and malformed JSON is reported as "Invalid value." with its path instead of the parser's message naming internal types (security review, Phase 8).
