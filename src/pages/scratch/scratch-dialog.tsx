@@ -18,6 +18,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { scratchSchema, type ScratchValues } from './scratch-schema';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 
 type ScratchDialogProps = {
   open: boolean;
@@ -58,9 +59,10 @@ export function ScratchDialog({ open, onOpenChange, item }: ScratchDialogProps) 
     navigate({ to: '/scratch/$uid', params: { uid: workspace.uid } });
   });
 
+  const returnFocus = useReturnFocus(open);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent onCloseAutoFocus={returnFocus}>
         <form noValidate onSubmit={(e) => void onSubmit(e).catch(() => undefined)}>
           <DialogHeader>
             <DialogTitle>{item ? 'Rename scratch project' : 'New scratch project'}</DialogTitle>

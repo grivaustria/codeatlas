@@ -8,6 +8,7 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { NAV_ITEMS } from '@/layouts/nav-items';
 import { useIsSignedIn } from '@/stores/auth-store';
 import { cn } from '@/utils/cn';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 
 type Command = {
   id: string;
@@ -70,9 +71,10 @@ export function CommandPalette() {
     navigate({ to: command.to, params: command.params });
   };
 
+  const returnFocus = useReturnFocus(open);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="top-24 translate-y-0 gap-0 p-0">
+      <DialogContent onCloseAutoFocus={returnFocus} className="top-24 translate-y-0 gap-0 p-0">
         <DialogTitle className="sr-only">Search</DialogTitle>
         <DialogDescription className="sr-only">Search assets or jump to a page.</DialogDescription>
         <div className="flex items-center gap-2 border-b px-3">

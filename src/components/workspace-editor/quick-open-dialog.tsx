@@ -3,6 +3,7 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/utils/cn';
 import { useWorkspace } from './workspace-store';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 
 type QuickOpenDialogProps = {
   open: boolean;
@@ -54,9 +55,10 @@ export function QuickOpenDialog({ open, onOpenChange }: QuickOpenDialogProps) {
     }
   };
 
+  const returnFocus = useReturnFocus(open);
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="gap-2 p-3">
+      <DialogContent onCloseAutoFocus={returnFocus} className="gap-2 p-3">
         <DialogTitle className="sr-only">Go to file</DialogTitle>
         <DialogDescription className="sr-only">
           Type part of a file path, choose with the arrow keys and press Enter.

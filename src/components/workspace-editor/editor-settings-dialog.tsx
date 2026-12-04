@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useWorkspace } from './workspace-store';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 
 const FONT_SIZES = [12, 13, 14, 15, 16, 18, 20, 24];
 
@@ -21,9 +22,10 @@ export function EditorSettingsDialog({ open, onOpenChange }: EditorSettingsDialo
   const settings = useWorkspace((s) => s.settings);
   const setSettings = useWorkspace((s) => s.setSettings);
 
+  const returnFocus = useReturnFocus(open);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent onCloseAutoFocus={returnFocus}>
         <DialogHeader>
           <DialogTitle>Editor settings</DialogTitle>
           <DialogDescription>Changes apply now and are restored when you reopen.</DialogDescription>
