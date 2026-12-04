@@ -20,7 +20,7 @@ public static class PublicRateLimit
             context.User.Identity?.IsAuthenticated == true
                 ? RateLimitPartition.GetNoLimiter("owner")
                 : RateLimitPartition.GetFixedWindowLimiter(
-                    context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    AuthExtensions.ClientKey(context.Connection.RemoteIpAddress),
                     _ => new FixedWindowRateLimiterOptions { PermitLimit = permits, Window = TimeSpan.FromMinutes(1) })));
         return services;
     }
