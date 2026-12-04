@@ -14,6 +14,7 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 - CI is two workflows: `frontend.yml` (jobs `build`, `gates`, `leaks`, replacing `ci.yml`, `quality-gates.yml` and `leak-guard.yml`) and `backend.yml` (unchanged).
 
 ### Fixed
+- Visitors no longer see Private assets counted in a category's asset count (security review, Phase 8).
 - Stage 4 review of the legal programme:
   - The third-party notices now include shadcn/ui (`src/components/ui/`, MIT; `legal.notices.vendored`) and packages' own `ThirdPartyNotices.txt` files (Monaco's embedded notices).
   - An npm package no longer contains two `LICENSE` (or `README.md`, `package.json`) entries: a stored root file with one of those names is kept as `LICENSE.upstream`, `README.upstream.md` or `package.upstream.json`.

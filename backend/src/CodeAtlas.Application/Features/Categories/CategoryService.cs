@@ -4,6 +4,7 @@ using CodeAtlas.Application.Common.Paging;
 using CodeAtlas.Application.Common.Persistence;
 using CodeAtlas.Application.Common.Responses;
 using CodeAtlas.Application.Common.Text;
+using CodeAtlas.Domain.Assets;
 using CodeAtlas.Domain.Classification;
 using Microsoft.EntityFrameworkCore;
 
@@ -101,8 +102,11 @@ public sealed class CategoryService(IAppDbContext db, IRequestContext request)
         return await GetAsync(entity.Uid, cancellationToken);
     }
 
-    private IQueryable<CategoryDto> Project(IQueryable<Category> rows) =>
-        rows.Select(c => new CategoryDto(
+    /// <summary>Visitors count Public assets only, as for tags (D-16): Private work stays invisible, counts included.</summary>
+    private IQueryable<CategoryDto> Project(IQueryable<Category> rows)
+    {
+        var owner = request.IsSignedIn();
+        return rows.Select(c => new CategoryDto(
             c.Uid,
             c.Name,
             c.Slug,
@@ -110,8 +114,9 @@ public sealed class CategoryService(IAppDbContext db, IRequestContext request)
             c.Parent == null ? null : c.Parent.Uid,
             c.Parent == null ? null : c.Parent.Name,
             c.SortOrder,
-            db.Assets.Count(a => a.CategoryId == c.CategoryId && a.IsActive),
+            db.Assets.Count(a => a.CategoryId == c.CategoryId && a.IsActive && (owner || a.Visibility == AssetVisibility.Public)),
             c.IsActive));
+    }
 
     private async Task ApplyAsync(Category entity, CategoryInput input, CancellationToken cancellationToken)
     {
