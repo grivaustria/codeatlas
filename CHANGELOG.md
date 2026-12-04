@@ -14,6 +14,7 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 - `vercel.json` for the web app: every route serves the app, and responses carry security headers (no framing, HSTS, nosniff, referrer and permissions policies); hashed build files are cached for a year.
 
 ### Changed
+- Visitors see a category only when it, or one of its sub-categories, holds a Public asset; categories used only by Private assets are hidden from them, as tags already were.
 - Access tokens last 5 minutes instead of 15, so a token copied before sign-out stops working sooner; the app refreshes them without the user noticing.
 - CI is two workflows: `frontend.yml` (jobs `build`, `gates`, `leaks`, replacing `ci.yml`, `quality-gates.yml` and `leak-guard.yml`) and `backend.yml` (unchanged).
 
