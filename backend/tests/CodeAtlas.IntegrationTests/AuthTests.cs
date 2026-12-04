@@ -66,6 +66,18 @@ public sealed class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var refresh = await client.PostAsJsonAsync("/api/auth/refresh", new { refreshToken = token }, Ct);
         Assert.Equal(HttpStatusCode.Unauthorized, refresh.StatusCode);
     }
+
+    [Fact]
+    public async Task Concurrent_refreshes_with_one_token_issue_at_most_one_new_pair()
+    {
+        var client = factory.CreateClient();
+        var token = (await ApiFactory.LoginAsync(client)).GetProperty("refreshToken").GetString();
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ =>
+            factory.CreateClient().PostAsJsonAsync("/api/auth/refresh", new { refreshToken = token }, Ct)));
+
+        Assert.True(responses.Count(r => r.StatusCode == HttpStatusCode.OK) <= 1, string.Join(", ", responses.Select(r => (int)r.StatusCode)));
+    }
 }
 
 public sealed class RateLimitTests : IDisposable
