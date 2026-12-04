@@ -27,8 +27,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
     public int AuthPermitsPerMinute { get; init; } = 1000;
 
-    /// <summary>Sets <c>Execution:Enabled</c> (D-58).</summary>
-    public bool ExecutionEnabled { get; init; } = true;
+    /// <summary>Sets <c>Execution:Enabled</c> (D-58); null leaves the shipped <c>appsettings.json</c> default.</summary>
+    public bool? ExecutionEnabled { get; init; } = true;
 
     /// <summary>Sets <c>Seed:ContentPath</c> so the content seeder imports this folder on startup.</summary>
     public string? SeedContentPath { get; init; }
@@ -66,7 +66,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Owner:Password", OwnerPassword);
         builder.UseSetting("RateLimiting:AuthPermitsPerMinute", AuthPermitsPerMinute.ToString(CultureInfo.InvariantCulture));
         builder.UseSetting("Serilog:MinimumLevel:Default", "Warning");
-        builder.UseSetting("Execution:Enabled", ExecutionEnabled ? "true" : "false");
+        if (ExecutionEnabled is { } executionEnabled)
+        {
+            builder.UseSetting("Execution:Enabled", executionEnabled ? "true" : "false");
+        }
         if (SeedContentPath is not null)
         {
             builder.UseSetting("Seed:ContentPath", SeedContentPath);
