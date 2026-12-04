@@ -124,3 +124,54 @@ public sealed class PublicRateLimitTests : IDisposable
 
     public void Dispose() => factory.Dispose();
 }
+
+/// <summary>
+/// Behind a proxy that is trusted blindly (TrustAllProxies on Render), the client IP for rate limits and audit rows is
+/// <c>ForwardLimit</c> entries from the right of X-Forwarded-For; anything the client wrote further left is ignored.
+/// </summary>
+public sealed class ForwardedClientTests
+{
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private static async Task<int> LimitedLoginsAsync(ApiFactory factory, Func<int, string> forwardedFor)
+    {
+        var limited = 0;
+        for (var i = 0; i < 5; i++)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/auth/login")
+            {
+                Content = JsonContent.Create(new { userName = "nobody-" + i, password = "wrong-password-1" }),
+            };
+            request.Headers.Add("X-Forwarded-For", forwardedFor(i));
+            var response = await factory.CreateClient().SendAsync(request, Ct);
+            limited += response.StatusCode == HttpStatusCode.TooManyRequests ? 1 : 0;
+        }
+
+        return limited;
+    }
+
+    private static ApiFactory Behind(int forwardLimit) => new()
+    {
+        AuthPermitsPerMinute = 2,
+        Settings = new Dictionary<string, string>
+        {
+            ["ForwardedHeaders:TrustAllProxies"] = "true",
+            ["ForwardedHeaders:ForwardLimit"] = forwardLimit.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        },
+    };
+
+    [Fact]
+    public async Task One_hop_ignores_whatever_the_client_put_before_the_proxys_entry()
+    {
+        using var factory = Behind(1);
+        Assert.Equal(3, await LimitedLoginsAsync(factory, i => $"10.0.0.{i}, 203.0.113.7"));
+    }
+
+    [Fact]
+    public async Task Two_hops_take_the_entry_the_first_proxy_appended()
+    {
+        using var factory = Behind(2);
+        Assert.Equal(0, await LimitedLoginsAsync(factory, i => $"10.0.0.9, 198.51.100.{i}, 203.0.113.7"));
+        Assert.Equal(3, await LimitedLoginsAsync(factory, i => $"10.0.0.{i}, 198.51.100.200, 203.0.113.7"));
+    }
+}

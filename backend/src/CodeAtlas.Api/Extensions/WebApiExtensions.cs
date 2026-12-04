@@ -26,6 +26,11 @@ public static class WebApiExtensions
                 forwarded.KnownProxies.Clear();
             }
 
+            // How many proxy hops append to X-Forwarded-For: the client is that many entries from the right, so a
+            // value the client sent itself further left is ignored. Set it to the platform's real hop count (one on a
+            // single load balancer); too high lets clients choose their IP, too low makes every visitor one proxy IP.
+            forwarded.ForwardLimit = configuration.GetValue("ForwardedHeaders:ForwardLimit", 1);
+
             foreach (var proxy in configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [])
             {
                 forwarded.KnownProxies.Add(IPAddress.Parse(proxy));
