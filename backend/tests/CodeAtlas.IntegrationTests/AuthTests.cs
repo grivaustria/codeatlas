@@ -98,3 +98,29 @@ public sealed class RateLimitTests : IDisposable
 
     public void Dispose() => factory.Dispose();
 }
+
+public sealed class PublicRateLimitTests : IDisposable
+{
+    private readonly ApiFactory factory = new() { PublicPermitsPerMinute = 2 };
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task Visitors_are_limited_on_heavy_reads_and_the_owner_is_not()
+    {
+        var visitor = factory.CreateClient();
+        Assert.Equal(HttpStatusCode.OK, (await visitor.GetAsync("/api/search?q=card", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await visitor.GetAsync("/api/search?q=card", Ct)).StatusCode);
+        var third = await visitor.GetAsync("/api/search?q=card", Ct);
+        Assert.Equal(HttpStatusCode.TooManyRequests, third.StatusCode);
+        Assert.Equal("TOO_MANY_REQUESTS", (await third.ReadEnvelopeAsync()).ErrorType());
+
+        var owner = await factory.CreateOwnerClientAsync();
+        for (var i = 0; i < 4; i++)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/api/search?q=card", Ct)).StatusCode);
+        }
+    }
+
+    public void Dispose() => factory.Dispose();
+}
