@@ -3,7 +3,9 @@ using CodeAtlas.Application.Common.Responses;
 using CodeAtlas.Application.Features.ImportExport;
 using CodeAtlas.Application.Features.Versions;
 using Microsoft.AspNetCore.Authorization;
+using CodeAtlas.Api.Extensions;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace CodeAtlas.Api.Controllers;
 
@@ -22,6 +24,7 @@ public sealed class VersionsController(VersionService service, ExportService exp
     // Anonymous (D-09): comparing two Public versions shows only what reading them already shows.
     [HttpGet("compare")]
     [AllowAnonymous]
+    [EnableRateLimiting(PublicRateLimit.Policy)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<VersionDiffEntryDto>>>> Compare(Guid uid, [FromQuery] CompareQuery query, CancellationToken cancellationToken) =>
         Envelope(await service.CompareAsync(uid, query, cancellationToken));
 
@@ -35,6 +38,7 @@ public sealed class VersionsController(VersionService service, ExportService exp
     /// <summary>Downloads the version as a ZIP in the import format; <c>part=docs</c> for the documentation only.</summary>
     [HttpGet("{version}/export")]
     [AllowAnonymous]
+    [EnableRateLimiting(PublicRateLimit.Policy)]
     [Produces("application/zip", "application/json")]
     public async Task<IActionResult> Export(Guid uid, string version, [FromQuery] string? part, CancellationToken cancellationToken)
     {
@@ -46,6 +50,7 @@ public sealed class VersionsController(VersionService service, ExportService exp
     /// <summary>Downloads the version as a source npm package (<c>.tgz</c>); never compiled, never published.</summary>
     [HttpGet("{version}/npm-package")]
     [AllowAnonymous]
+    [EnableRateLimiting(PublicRateLimit.Policy)]
     [Produces("application/gzip", "application/json")]
     public async Task<IActionResult> NpmPackage(Guid uid, string version, CancellationToken cancellationToken)
     {
