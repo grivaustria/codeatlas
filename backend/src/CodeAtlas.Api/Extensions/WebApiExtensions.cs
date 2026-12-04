@@ -43,6 +43,9 @@ public static class WebApiExtensions
                 mvc.Conventions.Add(new RouteTokenTransformerConvention(new CamelCaseRouteTransformer()));
                 mvc.ModelMetadataDetailsProviders.Add(new CamelCaseQueryBindingMetadataProvider());
             })
+            // The JSON reader's own messages name internal types ("could not be converted to …LoginRequest"):
+            // clients get "Invalid value." with the JSON path instead.
+            .AddJsonOptions(json => json.AllowInputFormatterExceptionMessages = false)
             .ConfigureApiBehaviorOptions(api => api.InvalidModelStateResponseFactory = context =>
             {
                 var messages = context.ModelState

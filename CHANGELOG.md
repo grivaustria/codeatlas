@@ -14,6 +14,7 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 - CI is two workflows: `frontend.yml` (jobs `build`, `gates`, `leaks`, replacing `ci.yml`, `quality-gates.yml` and `leak-guard.yml`) and `backend.yml` (unchanged).
 
 ### Fixed
+- A deployment that forgets a setting is safe: Swagger and server runs are off unless configured (Development turns both on), and malformed JSON is reported as "Invalid value." with its path instead of the parser's message naming internal types (security review, Phase 8).
 - Visitors no longer see Private assets counted in a category's asset count (security review, Phase 8).
 - Stage 4 review of the legal programme:
   - The third-party notices now include shadcn/ui (`src/components/ui/`, MIT; `legal.notices.vendored`) and packages' own `ThirdPartyNotices.txt` files (Monaco's embedded notices).

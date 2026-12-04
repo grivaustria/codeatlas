@@ -205,7 +205,7 @@ public sealed class ExecutionTests(ApiFactory factory) : IClassFixture<ApiFactor
     }
 
     [Fact]
-    public async Task Availability_is_public_and_on_by_default()
+    public async Task Availability_is_public()
     {
         var data = await DataAsync(await factory.CreateClient().GetAsync("/api/runs/availability", Ct));
         Assert.True(data.GetProperty("enabled").GetBoolean());
