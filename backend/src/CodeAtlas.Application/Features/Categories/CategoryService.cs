@@ -37,7 +37,7 @@ public sealed class CategoryService(IAppDbContext db, IRequestContext request)
     {
         var sort = Sorts.Parse(query.Sort);
         var active = request.IsSignedIn() ? query.IsActive ?? true : true;
-        var rows = db.Categories.AsNoTracking().Where(c => c.IsActive == active);
+        var rows = await VisibleAsync(db.Categories.AsNoTracking().Where(c => c.IsActive == active), cancellationToken);
         if (query.SearchLower.Length > 0)
         {
             rows = rows.Where(c => c.Name.ToLower().Contains(query.SearchLower));
@@ -59,8 +59,38 @@ public sealed class CategoryService(IAppDbContext db, IRequestContext request)
     public async Task<CategoryDto> GetAsync(Guid uid, CancellationToken cancellationToken)
     {
         var includeArchived = request.IsSignedIn();
-        return await Project(db.Categories.AsNoTracking().Where(c => c.Uid == uid && (includeArchived || c.IsActive)))
-            .SingleOrDefaultAsync(cancellationToken) ?? throw ApiException.NotFound("Category");
+        var rows = await VisibleAsync(db.Categories.AsNoTracking().Where(c => c.Uid == uid && (includeArchived || c.IsActive)), cancellationToken);
+        return await Project(rows).SingleOrDefaultAsync(cancellationToken) ?? throw ApiException.NotFound("Category");
+    }
+
+    /// <summary>
+    /// Visitors see a category only when it or one of its sub-categories holds a Public asset (as for tags, D-16), so
+    /// categories used only by Private work stay invisible. The owner sees every category.
+    /// </summary>
+    private async Task<IQueryable<Category>> VisibleAsync(IQueryable<Category> rows, CancellationToken cancellationToken)
+    {
+        if (request.IsSignedIn())
+        {
+            return rows;
+        }
+
+        var parents = await db.Categories.AsNoTracking().ToDictionaryAsync(c => c.CategoryId, c => c.ParentCategoryId, cancellationToken);
+        var used = await db.Assets.AsNoTracking()
+            .Where(a => a.IsActive && a.Visibility == AssetVisibility.Public && a.CategoryId != null)
+            .Select(a => a.CategoryId!.Value).Distinct().ToListAsync(cancellationToken);
+        var visible = new HashSet<int>();
+        foreach (var categoryId in used)
+        {
+            // Stops at an ancestor already marked: its own ancestors are marked too.
+            int? current = categoryId;
+            while (current is { } id && visible.Add(id))
+            {
+                current = parents.GetValueOrDefault(id);
+            }
+        }
+
+        var ids = visible.ToList();
+        return rows.Where(c => ids.Contains(c.CategoryId));
     }
 
     public async Task<CategoryDto> CreateAsync(CategoryInput input, CancellationToken cancellationToken)

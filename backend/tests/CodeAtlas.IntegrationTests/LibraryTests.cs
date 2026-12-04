@@ -176,4 +176,25 @@ public sealed class LibraryTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var listed = (await DataAsync(await visitor.GetAsync("/api/categories?pageSize=100", Ct))).EnumerateArray().Single(c => c.GetProperty("uid").GetGuid() == uid);
         Assert.Equal(1, listed.GetProperty("assetCount").GetInt32());
     }
+
+    [Fact]
+    public async Task Visitors_see_only_categories_that_lead_to_a_Public_asset()
+    {
+        var owner = await factory.CreateOwnerClientAsync();
+        var suffix = Guid.NewGuid().ToString("N")[..6];
+        var parent = (await DataAsync(await owner.PostAsJsonAsync("/api/categories", new { name = "Parent " + suffix, sortOrder = 1 }, Ct))).GetProperty("uid").GetGuid();
+        var child = (await DataAsync(await owner.PostAsJsonAsync("/api/categories", new { name = "Child " + suffix, parentUid = parent, sortOrder = 1 }, Ct))).GetProperty("uid").GetGuid();
+        var hidden = (await DataAsync(await owner.PostAsJsonAsync("/api/categories", new { name = "Hidden " + suffix, sortOrder = 1 }, Ct))).GetProperty("uid").GetGuid();
+        await CreateAssetAsync(owner, "Public child " + suffix, "Public", category: child);
+        await CreateAssetAsync(owner, "Private only " + suffix, "Private", category: hidden);
+
+        var visitor = factory.CreateClient();
+        Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync($"/api/categories/{hidden}", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await visitor.GetAsync($"/api/categories/{parent}", Ct)).StatusCode);
+        var listed = (await DataAsync(await visitor.GetAsync("/api/categories?pageSize=100", Ct))).EnumerateArray().Select(c => c.GetProperty("uid").GetGuid()).ToList();
+        Assert.Contains(parent, listed);
+        Assert.Contains(child, listed);
+        Assert.DoesNotContain(hidden, listed);
+        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync($"/api/categories/{hidden}", Ct)).StatusCode);
+    }
 }
