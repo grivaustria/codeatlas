@@ -7,6 +7,7 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 ## [Unreleased]
 
 ### Added
+- `ForwardedHeaders:ForwardLimit` (default 1) sets how many proxy hops append to `X-Forwarded-For`, so rate limits and audit IPs use the address the platform's proxy saw, not one the client wrote.
 - Visitors are limited to 60 requests a minute per IP (`RateLimiting:PublicPermitsPerMinute`) on the reads that cost the most: search, compare, ZIP export and npm package. The signed-in owner is not limited.
 - Server runs (C#, Python, SQL) can be switched off per deployment (`Execution:Enabled`). When off, Run in the editor explains why instead of queueing a run no worker would pick up; browser previews are unaffected.
 - `vercel.json` for the web app: every route serves the app, and responses carry security headers (no framing, HSTS, nosniff, referrer and permissions policies); hashed build files are cached for a year.
