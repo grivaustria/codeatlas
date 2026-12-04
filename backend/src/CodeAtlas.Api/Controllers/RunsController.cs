@@ -1,5 +1,6 @@
 using CodeAtlas.Application.Common.Responses;
 using CodeAtlas.Application.Features.Execution;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CodeAtlas.Api.Controllers;
@@ -11,6 +12,11 @@ namespace CodeAtlas.Api.Controllers;
 [Route("api")]
 public sealed class RunsController(ExecutionService service) : ApiControllerBase
 {
+    /// <summary>Whether this deployment accepts runs (D-58). Anonymous: reveals one flag, so the editor can say why Run is off.</summary>
+    [HttpGet("runs/availability")]
+    [AllowAnonymous]
+    public ActionResult<ApiResponse<RunAvailabilityDto>> Availability() => Envelope(service.Availability());
+
     /// <summary>Runs the workspace's saved files.</summary>
     [HttpPost("workspaces/{uid:guid}/runs")]
     public async Task<ActionResult<ApiResponse<RunDto>>> RunWorkspace(Guid uid, CancellationToken cancellationToken) =>
