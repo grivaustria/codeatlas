@@ -3,6 +3,8 @@
 #   postgres  the same tests on a real Postgres 17, using the real migrations (one database per test class)
 #   docker    the API and worker images still build
 #   worker-containers  real containers (Docker on the runner): the C# exit criterion and every runaway limit (D-48)
+#   performance  NFR-PERF-01 on Postgres 17: 5,000 assets, dashboard and lists under 300 ms p95 (PerformanceTests);
+#           pull requests and manual runs; the numbers go to the job summary
 # Deploying and production migrations (`dotnet run --project src/CodeAtlas.Api -- migrate`) are added per project.
 name: Backend CI
 
@@ -161,3 +163,45 @@ jobs:
           set -o pipefail
           dotnet test --project tests/CodeAtlas.UnitTests -- --filter-class "*ContainerRunnerTests" | tee container-tests.txt
           grep -q "skipped: 0" container-tests.txt
+
+  performance:
+    name: Performance (5,000 assets, Postgres)
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_POSTGRES: Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=postgres
+      CODEATLAS_PERF_TESTS: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('backend/Directory.Packages.props', 'backend/**/*.csproj') }}
+
+      - name: Build (Release)
+        run: dotnet build CodeAtlas.slnx -c Release
+
+      - name: NFR-PERF-01
+        run: dotnet test --project tests/CodeAtlas.IntegrationTests -c Release --no-build --filter-class "*PerformanceTests"
+
+      - name: Numbers to the job summary
+        if: always()
+        run: cat tests/CodeAtlas.IntegrationTests/bin/Release/net10.0/performance.md >> "$GITHUB_STEP_SUMMARY" || true
