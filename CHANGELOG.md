@@ -8,6 +8,7 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ### Added
 - Server runs (C#, Python, SQL) can be switched off per deployment (`Execution:Enabled`). When off, Run in the editor explains why instead of queueing a run no worker would pick up; browser previews are unaffected.
+- `vercel.json` for the web app: every route serves the app, and responses carry security headers (no framing, HSTS, nosniff, referrer and permissions policies); hashed build files are cached for a year.
 
 ### Changed
 - CI is two workflows: `frontend.yml` (jobs `build`, `gates`, `leaks`, replacing `ci.yml`, `quality-gates.yml` and `leak-guard.yml`) and `backend.yml` (unchanged).
