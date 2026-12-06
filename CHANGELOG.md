@@ -6,8 +6,12 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-06
+
+Branch `release/v1.0.0`; the release commit is that branch's tip.
+
 ### Added
-- Deployment (D-59): `.github/workflows/deploy.yml` deploys a `vX.Y.Z` tag to Vercel (web app), Render (API image from GHCR) and Neon (Postgres): gates, migrations first, then the API, waiting for `/api/health` to report the new version, then the web app, then a read-only smoke test of the live URLs. A manual run is a dry run by default.
+- Deployment (D-59, D-63): the web app on Vercel, deployed from the release branch `release/vX.Y.Z` through Vercel's Git integration; the API on Render and Postgres on Neon, deployed by `.github/workflows/deploy.yml` from the `vX.Y.Z` tag: gates, migrations first, then the API image from GHCR, waiting for `/api/health` to report the new version, then a read-only smoke test of the live URLs. A manual run is a dry run by default.
 - `README.md`: what CodeAtlas is, how to run, test and deploy it, and rollback.
 - Playwright end-to-end tests (`npm run e2e`) for sign-in, assets and visibility, the editor and versions, import and export, server runs being off, and the preview's isolation from the app (its code runs on the bundler's origin and cannot read the app's document or storage). Screenshots per step in `e2e/screenshots/`.
 - Sign-in is also capped at 30 attempts a minute across all addresses (`RateLimiting:AuthGlobalPermitsPerMinute`), and IPv6 clients are rate-limited per /64, so guessing from many addresses is slowed too (security review, Phase 8).
@@ -16,39 +20,6 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 - Server runs (C#, Python, SQL) can be switched off per deployment (`Execution:Enabled`). When off, Run in the editor explains why instead of queueing a run no worker would pick up; browser previews are unaffected.
 - `vercel.json` for the web app: every route serves the app, and responses carry security headers (no framing, HSTS, nosniff, referrer and permissions policies); hashed build files are cached for a year.
 
-### Changed
-- The web app deploys from the release branch: pushing `release/vX.Y.Z` makes Vercel build and deploy it through its Git integration (`vercel.json` enables Git deployments for `release/v*` only). The Deploy workflow no longer deploys to Vercel or needs the `VERCEL_*` secrets; the `vX.Y.Z` tag still migrates Neon, deploys the API on Render and runs the smoke test.
-- `README.md` documents every feature, setting, script, test suite and workflow, with the tech stack as icons.
-- Backend CI has a `performance` job: with 5,000 assets on Postgres 17, the dashboard, list, search, category and tag responses must stay under 300 ms at the 95th percentile (NFR-PERF-01); the numbers go to the job summary.
-- Frontend CI checks after the build that the code editor and the preview bundler stay out of the first page load (NFR-PERF-02, `npm run check:lazy`).
-- Frontend CI has an `e2e` job: on Postgres 17 it runs the production `migrate` command on an empty database, then every Playwright suite.
-- Visitors see a category only when it, or one of its sub-categories, holds a Public asset; categories used only by Private assets are hidden from them, as tags already were.
-- Access tokens last 5 minutes instead of 15, so a token copied before sign-out stops working sooner; the app refreshes them without the user noticing.
-- CI is two workflows: `frontend.yml` (jobs `build`, `gates`, `leaks`, replacing `ci.yml`, `quality-gates.yml` and `leak-guard.yml`) and `backend.yml` (unchanged).
-
-### Fixed
-- Accessibility pass (WCAG 2.1 AA, every screen in both themes):
-  - Closing a dialog returns keyboard focus to the control that opened it, instead of the page.
-  - A "Skip to content" link is the first stop for keyboard users.
-  - The green status colour (badges such as Current) meets contrast in the light theme.
-  - The "Docs ZIP" and "Export this page" buttons' spoken names include their visible text.
-- Screen readers announce the code editor as "Code of <file>" instead of a generic label.
-- DOMPurify (used by the code editor) is pinned to 3.5.1 through an npm override, closing two advisories in the version the editor ships with; `npm audit --omit=dev` reports 0 vulnerabilities.
-- A refresh token used by several requests at once now rotates once; the other requests count as a replay and end that session family (security review, Phase 8).
-- A deployment that forgets a setting is safe: Swagger and server runs are off unless configured (Development turns both on), and malformed JSON is reported as "Invalid value." with its path instead of the parser's message naming internal types (security review, Phase 8).
-- Visitors no longer see Private assets counted in a category's asset count (security review, Phase 8).
-- Stage 4 review of the legal programme:
-  - The third-party notices now include shadcn/ui (`src/components/ui/`, MIT; `legal.notices.vendored`) and packages' own `ThirdPartyNotices.txt` files (Monaco's embedded notices).
-  - An npm package no longer contains two `LICENSE` (or `README.md`, `package.json`) entries: a stored root file with one of those names is kept as `LICENSE.upstream`, `README.upstream.md` or `package.upstream.json`.
-  - A copyright holder with line breaks, control or bidirectional-text characters is refused (server and form), since it is written into LICENSE files.
-  - The copyright year may be any year some time zone has reached (UTC+14), so the form and server agree on New Year's morning.
-  - An asset whose licence was later deactivated can still be edited.
-  - Privacy policy: the one-month limit now names the audit log; the hosting provider's logs are marked as not yet covered (Q-02); the owner's session token and the preview bundler's own browser storage are disclosed.
-  - The nodebox licence exception applies to version 0.1.8 only.
-- App shell at phone width (Stage 4 UI review, HIGH): below the md breakpoint the sidebar is always the 56px icon rail (labels stay for screen readers) and the collapse toggle is hidden, the search button shrinks to its icon and the content padding is 16px. At 375px the legal pages no longer scroll sideways (content 319px wide instead of 135px).
-- Legal UI (Stage 4 UI review): visible focus rings and 40px tap targets on the footer links; focus rings on the legal page, table-of-contents and licence-panel links; long words and the contact email wrap on narrow screens; the Legal back link is a Breadcrumb landmark; anchor jumps keep their top margin. Licence fields say all three are required for Public, link that hint to every field, give a year format hint, and explain when no licences are available.
-
-### Added
 - Logo: the type-case mark in the sidebar, on the sign-in page and as the favicon (light and dark), with logo files in `public/brand/` (square, horizontal and white versions; the wordmark is outlined Bricolage Grotesque, so the app loads no extra font).
 - Third-party notices for the front end: `npm run notices` (run before every build and dev start) writes `public/third-party-notices.txt` with the licence and notice texts of every package in the bundle, including the build tools whose code ships, and upstream texts (`scripts/notices/`) for the seven packages that ship none. Served at `/third-party-notices.txt` and linked from the footer and the Copyright and Licensing Policy. Harness `check-licenses.mjs` updated from the kit (`--ecosystem`, `--include`, plain-text notices, overrides).
 - Legal programme Phases 5–6: the owner's runbook `docs/ai/legal-procedures.md` (copyright and abuse reports, privacy requests, breach response, changing a legal page) and the programme report `docs/ai/plans/legal-program-report.md` (ten deliverables, outstanding gaps, provisions for a lawyer, pre-launch checklist).
@@ -72,8 +43,38 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 - npm package (Phase 7c): React and TypeScript components, hooks and helpers download as a private, installable source package (`npm install ./codeatlas-<slug>-<version>.tgz`) with React as a peer dependency and a README from the docs.
 
 ### Changed
+- The web app deploys from the release branch: pushing `release/vX.Y.Z` makes Vercel build and deploy it through its Git integration (`vercel.json` enables Git deployments for `release/v*` only). The Deploy workflow no longer deploys to Vercel or needs the `VERCEL_*` secrets; the `vX.Y.Z` tag still migrates Neon, deploys the API on Render and runs the smoke test.
+- `README.md` documents every feature, setting, script, test suite and workflow, with the tech stack as icons.
+- Backend CI has a `performance` job: with 5,000 assets on Postgres 17, the dashboard, list, search, category and tag responses must stay under 300 ms at the 95th percentile (NFR-PERF-01); the numbers go to the job summary.
+- Frontend CI checks after the build that the code editor and the preview bundler stay out of the first page load (NFR-PERF-02, `npm run check:lazy`).
+- Frontend CI has an `e2e` job: on Postgres 17 it runs the production `migrate` command on an empty database, then every Playwright suite.
+- Visitors see a category only when it, or one of its sub-categories, holds a Public asset; categories used only by Private assets are hidden from them, as tags already were.
+- Access tokens last 5 minutes instead of 15, so a token copied before sign-out stops working sooner; the app refreshes them without the user noticing.
+- CI is two workflows: `frontend.yml` (jobs `build`, `gates`, `leaks`, replacing `ci.yml`, `quality-gates.yml` and `leak-guard.yml`) and `backend.yml` (unchanged).
+
 - Every new version needs a change description (Edit content, editor, restore).
 - Edit content no longer edits files: code changes go through the editor (D-39).
 
 ### Fixed
+- Accessibility pass (WCAG 2.1 AA, every screen in both themes):
+  - Closing a dialog returns keyboard focus to the control that opened it, instead of the page.
+  - A "Skip to content" link is the first stop for keyboard users.
+  - The green status colour (badges such as Current) meets contrast in the light theme.
+  - The "Docs ZIP" and "Export this page" buttons' spoken names include their visible text.
+- Screen readers announce the code editor as "Code of <file>" instead of a generic label.
+- DOMPurify (used by the code editor) is pinned to 3.5.1 through an npm override, closing two advisories in the version the editor ships with; `npm audit --omit=dev` reports 0 vulnerabilities.
+- A refresh token used by several requests at once now rotates once; the other requests count as a replay and end that session family (security review, Phase 8).
+- A deployment that forgets a setting is safe: Swagger and server runs are off unless configured (Development turns both on), and malformed JSON is reported as "Invalid value." with its path instead of the parser's message naming internal types (security review, Phase 8).
+- Visitors no longer see Private assets counted in a category's asset count (security review, Phase 8).
+- Stage 4 review of the legal programme:
+  - The third-party notices now include shadcn/ui (`src/components/ui/`, MIT; `legal.notices.vendored`) and packages' own `ThirdPartyNotices.txt` files (Monaco's embedded notices).
+  - An npm package no longer contains two `LICENSE` (or `README.md`, `package.json`) entries: a stored root file with one of those names is kept as `LICENSE.upstream`, `README.upstream.md` or `package.upstream.json`.
+  - A copyright holder with line breaks, control or bidirectional-text characters is refused (server and form), since it is written into LICENSE files.
+  - The copyright year may be any year some time zone has reached (UTC+14), so the form and server agree on New Year's morning.
+  - An asset whose licence was later deactivated can still be edited.
+  - Privacy policy: the one-month limit now names the audit log; the hosting provider's logs are marked as not yet covered (Q-02); the owner's session token and the preview bundler's own browser storage are disclosed.
+  - The nodebox licence exception applies to version 0.1.8 only.
+- App shell at phone width (Stage 4 UI review, HIGH): below the md breakpoint the sidebar is always the 56px icon rail (labels stay for screen readers) and the collapse toggle is hidden, the search button shrinks to its icon and the content padding is 16px. At 375px the legal pages no longer scroll sideways (content 319px wide instead of 135px).
+- Legal UI (Stage 4 UI review): visible focus rings and 40px tap targets on the footer links; focus rings on the legal page, table-of-contents and licence-panel links; long words and the contact email wrap on narrow screens; the Legal back link is a Breadcrumb landmark; anchor jumps keep their top margin. Licence fields say all three are required for Public, link that hint to every field, give a year format hint, and explain when no licences are available.
+
 - The content seeder resolves asset dependencies at any depth.
