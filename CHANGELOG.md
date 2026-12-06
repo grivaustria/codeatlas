@@ -6,6 +6,10 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-06
+
+Branch `release/v1.0.3`; the release commit is that branch's tip.
+
 ### Changed
 - Vitest 5 (was 3.2) for the frontend unit tests, which clears the remaining dev-only `npm audit` advisories (`vitest`, `@vitest/mocker`, `tinypool`). Test setup hooks no longer return a value: Vitest runs a function returned from `beforeEach` as cleanup, so `beforeEach(() => request.mockReset())` called the mock again after each test.
 
