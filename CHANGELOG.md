@@ -9,6 +9,9 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 ### Fixed
 - A local SQLite database created before a schema change no longer fails later with "no such table" (for example `License` in the licence seeder): the API now stops at startup, names the missing tables and columns, and says to delete that database file so it is recreated and reseeded. SQLite databases are created once and never migrated; Postgres is unaffected.
 
+### Changed
+- Colour palette: the UI is no longer greyscale. Indigo is primary (buttons, links, focus ring, active nav), teal is secondary/accent (hover and selected tints) and amber stays the brand colour. Neutrals carry a faint indigo tint. New `info`, `sidebar-accent-foreground` and `syntax-*` tokens in `src/index.css`; code blocks use the syntax tokens, so numbers no longer look like errors. All text pairs meet WCAG 2.1 AA in light and dark.
+
 ## [1.0.0] - 2026-12-06
 
 Branch `release/v1.0.0`; the release commit is that branch's tip.

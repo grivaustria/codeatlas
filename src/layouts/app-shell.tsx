@@ -64,7 +64,7 @@ export function AppShell() {
               to={item.to}
               disabled={Boolean(item.comingSoon)}
               title={item.comingSoon ?? (collapsed ? item.label : undefined)}
-              className="hover:bg-sidebar-accent data-[status=active]:bg-sidebar-accent flex items-center gap-3 rounded-md px-2 py-2 text-sm aria-disabled:opacity-50 data-[status=active]:font-medium"
+              className="hover:bg-sidebar-accent data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-accent-foreground flex items-center gap-3 rounded-md px-2 py-2 text-sm aria-disabled:opacity-50 data-[status=active]:font-medium"
             >
               <item.icon className="size-4 shrink-0" aria-hidden />
               <span className={collapsed ? 'sr-only' : 'sr-only md:not-sr-only'}>{item.label}</span>
