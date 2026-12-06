@@ -45,7 +45,9 @@ const summary = {
   frequentlyAccessed: [],
 };
 
-beforeEach(() => request.mockReset());
+beforeEach(() => {
+  request.mockReset();
+});
 afterEach(() => useAuthStore.getState().setAccessToken(null));
 
 describe('DashboardPage', () => {

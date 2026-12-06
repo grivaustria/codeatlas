@@ -23,7 +23,9 @@ function renderLogin() {
   );
 }
 
-beforeEach(() => request.mockReset());
+beforeEach(() => {
+  request.mockReset();
+});
 
 describe('LoginPage', () => {
   it('validates before calling the API', async () => {
