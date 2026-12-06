@@ -168,7 +168,7 @@ jobs:
           Owner__UserName: ${{ env.E2E_OWNER_USERNAME }}
           Owner__Email: owner@example.com
           Owner__Password: ${{ env.E2E_OWNER_PASSWORD }}
-        run: dotnet run --project src/CodeAtlas.Api -- migrate
+        run: dotnet run --project src/CodeAtlas.Api --no-launch-profile -- migrate
 
       - name: End-to-end tests
         run: npm run e2e

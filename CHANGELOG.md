@@ -9,6 +9,9 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 ### Changed
 - The API now deploys on Vercel instead of Render. Vercel builds it from `backend/Dockerfile` with its Container runtime when the release branch is pushed, like the web app. The `vX.Y.Z` tag workflow (`deploy.yml`) no longer pushes an image to GHCR or calls a Render deploy hook: it migrates the database, waits for the live API to report the new version and runs the smoke test. `RENDER_DEPLOY_HOOK` is no longer needed. The API version now comes from `<Version>` in `backend/Directory.Build.props`, bumped at each release with `package.json`, because Vercel builds the image without build arguments.
 
+### Fixed
+- The deploy's migrate step (and the end-to-end job's copy of it) now runs `dotnet run` with `--no-launch-profile`. Without it, `dotnet run` applied the committed `launchSettings.json`, which set `ASPNETCORE_ENVIRONMENT=Development`, so the step used the localhost connection string from `appsettings.Development.json` instead of `DATABASE_URL`. The README's migrate command has the flag too.
+
 ## [1.0.4] - 2026-12-06
 
 Branch `release/v1.0.4`; the release commit is that branch's tip.
