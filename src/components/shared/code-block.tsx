@@ -29,11 +29,11 @@ const PRISM_LANGUAGE: Record<string, string> = {
 const NO_THEME: PrismTheme = { plain: {}, styles: [] };
 
 const TOKEN_CLASSES: [string[], string][] = [
-  [['comment', 'prolog', 'doctype', 'cdata'], 'text-muted-foreground italic'],
-  [['keyword', 'atrule', 'important', 'selector'], 'text-primary font-medium'],
-  [['string', 'char', 'attr-value', 'regex', 'template-string', 'url'], 'text-success'],
-  [['number', 'boolean', 'constant', 'symbol'], 'text-destructive'],
-  [['function', 'class-name', 'tag', 'property'], 'text-primary'],
+  [['comment', 'prolog', 'doctype', 'cdata'], 'text-syntax-comment italic'],
+  [['keyword', 'atrule', 'important', 'selector'], 'text-syntax-keyword font-medium'],
+  [['string', 'char', 'attr-value', 'regex', 'template-string', 'url'], 'text-syntax-string'],
+  [['number', 'boolean', 'constant', 'symbol'], 'text-syntax-number'],
+  [['function', 'class-name', 'tag', 'property'], 'text-syntax-function'],
   [['punctuation', 'operator'], 'text-muted-foreground'],
 ];
 

@@ -5,64 +5,82 @@
    utilities: they use the tokens below, which switch values under .dark. */
 @custom-variant dark (&:is(.dark *));
 
+/* Palette (docs/ai/design-guideline.md §3): indigo = primary (actions, links, focus, active nav);
+   teal = secondary/accent (hover and selected tints, info); amber = brand (decoration only).
+   Neutrals carry a faint indigo tint so greys sit with the palette. */
 :root {
   --radius: 0.5rem;
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.16 0.015 275);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.16 0.015 275);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.16 0.015 275);
+  --primary: oklch(0.51 0.19 275);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.5 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.95 0.035 190);
+  --secondary-foreground: oklch(0.33 0.07 195);
+  --muted: oklch(0.965 0.006 275);
+  --muted-foreground: oklch(0.5 0.02 275);
+  --accent: oklch(0.95 0.035 190);
+  --accent-foreground: oklch(0.33 0.07 195);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
   --success: oklch(0.48 0.13 150);
+  --info: oklch(0.5 0.09 200);
   /* Brand amber: the sort in the CodeAtlas mark (decoration only, never text). */
   --brand: oklch(0.555 0.163 48.998);
   --warning: oklch(0.62 0.15 70);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-accent: oklch(0.95 0 0);
-  --sidebar-border: oklch(0.922 0 0);
+  --border: oklch(0.92 0.008 275);
+  --input: oklch(0.92 0.008 275);
+  --ring: oklch(0.62 0.16 275);
+  --sidebar: oklch(0.98 0.006 275);
+  --sidebar-foreground: oklch(0.16 0.015 275);
+  --sidebar-accent: oklch(0.94 0.035 275);
+  --sidebar-accent-foreground: oklch(0.45 0.18 275);
+  --sidebar-border: oklch(0.92 0.008 275);
+  /* Code highlighting (CodeBlock). Numbers use their own orange, not brand. */
+  --syntax-keyword: oklch(0.5 0.19 275);
+  --syntax-function: oklch(0.47 0.09 200);
+  --syntax-string: oklch(0.48 0.13 150);
+  --syntax-number: oklch(0.52 0.15 45);
+  --syntax-comment: oklch(0.5 0.02 275);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.72 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: oklch(0.15 0.012 275);
+  --foreground: oklch(0.97 0.005 275);
+  --card: oklch(0.2 0.015 275);
+  --card-foreground: oklch(0.97 0.005 275);
+  --popover: oklch(0.2 0.015 275);
+  --popover-foreground: oklch(0.97 0.005 275);
+  --primary: oklch(0.72 0.14 275);
+  --primary-foreground: oklch(0.18 0.03 275);
+  --secondary: oklch(0.3 0.05 195);
+  --secondary-foreground: oklch(0.92 0.04 190);
+  --muted: oklch(0.26 0.015 275);
+  --muted-foreground: oklch(0.73 0.02 275);
+  --accent: oklch(0.3 0.05 195);
+  --accent-foreground: oklch(0.92 0.04 190);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.985 0 0);
   --success: oklch(0.72 0.15 150);
+  --info: oklch(0.75 0.11 195);
   --brand: oklch(0.769 0.188 70.08);
   --warning: oklch(0.8 0.15 80);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.556 0 0);
-  --sidebar: oklch(0.18 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
+  --ring: oklch(0.6 0.15 275);
+  --sidebar: oklch(0.18 0.014 275);
+  --sidebar-foreground: oklch(0.97 0.005 275);
+  --sidebar-accent: oklch(0.27 0.05 275);
+  --sidebar-accent-foreground: oklch(0.85 0.09 275);
   --sidebar-border: oklch(1 0 0 / 10%);
+  --syntax-keyword: oklch(0.76 0.13 275);
+  --syntax-function: oklch(0.78 0.1 195);
+  --syntax-string: oklch(0.76 0.14 150);
+  --syntax-number: oklch(0.78 0.13 60);
+  --syntax-comment: oklch(0.7 0.02 275);
 }
 
 @theme inline {
@@ -87,6 +105,7 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
+  --color-info: var(--info);
   --color-brand: var(--brand);
   --color-warning: var(--warning);
   --color-border: var(--border);
@@ -95,7 +114,13 @@
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
+  --color-syntax-keyword: var(--syntax-keyword);
+  --color-syntax-function: var(--syntax-function);
+  --color-syntax-string: var(--syntax-string);
+  --color-syntax-number: var(--syntax-number);
+  --color-syntax-comment: var(--syntax-comment);
 }
 
 @layer base {
