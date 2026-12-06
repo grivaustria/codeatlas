@@ -6,6 +6,10 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-06
+
+Branch `release/v1.0.1`; the release commit is that branch's tip.
+
 ### Changed
 - The description of a new version is optional (Edit content, the editor's Create version, and Restore): leave "What changed? (optional)" empty and the version is created without one, shown as "—" in the history. Descriptions are still trimmed and limited to 1000 characters.
 
