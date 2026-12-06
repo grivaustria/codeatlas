@@ -24,7 +24,7 @@ CodeAtlas ("Your engineering knowledge, organized and reusable") is a personal e
 | Data | TanStack Query + Router, React Hook Form + Zod | 5 / 1 / 7 / 4 | Zustand only for the access token |
 | Server | ASP.NET Core (4-layer modular monolith) | .NET 10 | foundation: `docs/ai/foundation-aspnet.md` |
 | Database | PostgreSQL + EF Core (SQLite in tests) | 17 / 10 | schemas `app`, `logs` |
-| Tests | Vitest + Testing Library; xUnit v3 | 3.2 / 3 | `src/test/`, `backend/tests/` |
+| Tests | Vitest + Testing Library; xUnit v3 | 5.1 / 3 | `src/test/`, `backend/tests/` |
 | Runtime | Node / .NET | 22 / 10 | pinned in `.nvmrc` / `backend/global.json` |
 
 ## 3. Coding standards

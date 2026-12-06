@@ -51,7 +51,9 @@ async function typeInto(element: HTMLTextAreaElement, text: string) {
   await userEvent.type(element, text, { skipClick: true });
 }
 
-beforeEach(() => request.mockReset());
+beforeEach(() => {
+  request.mockReset();
+});
 
 describe('AssetWorkspacePage', () => {
   it('shows loading, then restores tabs, the active file and the layout from the server', async () => {
