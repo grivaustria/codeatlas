@@ -385,7 +385,7 @@ A manual run of the workflow is a dry run by default: it builds everything and d
 |---|---|
 | Neon | A Postgres 17 project. Note the **pooled** URL (API) and the **direct** URL (migrations) |
 | Render | A web service from an existing image (`ghcr.io/<owner>/codeatlas-api`), with health check `/api/health` and auto-deploy off. Copy the deploy hook. Environment: `DATABASE_URL` (pooled), `Jwt__SigningKey` (64+ random characters), `Cors__AllowedOrigins__0` (the Vercel URL), `ForwardedHeaders__TrustAllProxies=true`, `ForwardedHeaders__ForwardLimit=1`, `Swagger__Enabled=false`, `Execution__Enabled=false` |
-| Vercel | A project connected to this GitHub repository. Set **Production Branch** to the current release branch (`release/v1.0.2`) and change it at each release. Environment: `VITE_API_BASE_URL` = the Render URL |
+| Vercel | A project connected to this GitHub repository. Set **Production Branch** to the current release branch (`release/v1.0.3`) and change it at each release. Environment: `VITE_API_BASE_URL` = the Render URL |
 | GitHub environment `production` | Secrets: `NEON_DIRECT_URL`, `RENDER_DEPLOY_HOOK`, and `OWNER_PASSWORD` for the first deploy only (delete it afterwards). Variables: `API_URL`, `APP_URL`, `OWNER_USERNAME`, `OWNER_EMAIL` |
 | Every provider | Log retention of 30 days or less |
 
