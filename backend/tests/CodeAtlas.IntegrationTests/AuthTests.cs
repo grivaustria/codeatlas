@@ -126,7 +126,7 @@ public sealed class PublicRateLimitTests : IDisposable
 }
 
 /// <summary>
-/// Behind a proxy that is trusted blindly (TrustAllProxies on Render), the client IP for rate limits and audit rows is
+/// Behind a proxy that is trusted blindly (TrustAllProxies on Vercel), the client IP for rate limits and audit rows is
 /// <c>ForwardLimit</c> entries from the right of X-Forwarded-For; anything the client wrote further left is ignored.
 /// </summary>
 public sealed class ForwardedClientTests
