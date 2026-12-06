@@ -70,7 +70,7 @@ export type ScratchCreateInput = {
   files: { path: string; content: string }[];
 };
 
-/** A version from the saved drafts (D-38); the description is required (D-40). */
+/** A version from the saved drafts (D-38); the description is optional (D-64). */
 export type WorkspaceVersionInput = {
   revision: number;
   bump: 'patch' | 'minor' | 'major';

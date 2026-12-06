@@ -123,5 +123,5 @@ export type VersionDiffEntry = {
   toText: string | null;
 };
 
-/** Restore a version as a new current one (D-41); the description is required (D-40). */
+/** Restore a version as a new current one (D-41); the description is optional (D-64). */
 export type RestoreInput = { bump: Bump; changeDescription: string };

@@ -79,13 +79,13 @@ public sealed class WorkspaceVersionTests(ApiFactory factory) : IClassFixture<Ap
     }
 
     [Fact]
-    public async Task A_newer_version_a_stale_revision_or_no_description_is_refused()
+    public async Task A_newer_version_a_stale_revision_or_a_too_long_description_is_refused()
     {
         var owner = await factory.CreateOwnerClientAsync();
         var (assetUid, workspace) = await AssetWithWorkspaceAsync(owner);
         var saved = await SaveDraftAsync(owner, workspace, "export default () => 3;");
 
-        Assert.Equal(HttpStatusCode.BadRequest, (await CreateVersionAsync(owner, saved, description: " ")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await CreateVersionAsync(owner, saved, description: new string('x', 1001))).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await CreateVersionAsync(owner, workspace)).StatusCode);
 
         var elsewhere = await owner.PostAsJsonAsync(
@@ -96,6 +96,18 @@ public sealed class WorkspaceVersionTests(ApiFactory factory) : IClassFixture<Ap
         var stale = await CreateVersionAsync(owner, saved);
         Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
         Assert.Contains("Reset", (await stale.ReadEnvelopeAsync()).GetProperty("error").GetProperty("message").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_version_from_the_editor_needs_no_description()
+    {
+        var owner = await factory.CreateOwnerClientAsync();
+        var (_, workspace) = await AssetWithWorkspaceAsync(owner);
+        var saved = await SaveDraftAsync(owner, workspace, "export default () => 4;");
+
+        var created = await CreateVersionAsync(owner, saved, description: " ");
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        Assert.Equal(string.Empty, (await DataAsync(created)).GetProperty("changeDescription").GetString());
     }
 
     [Fact]

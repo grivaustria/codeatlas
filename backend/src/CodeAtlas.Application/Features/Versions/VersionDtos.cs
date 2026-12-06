@@ -60,7 +60,7 @@ public sealed record VersionPropertyInput(
     JsonElement? DefaultValue,
     bool IsRequired);
 
-/// <summary>Restores a version as a new one (D-41); the description is required (D-40).</summary>
+/// <summary>Restores a version as a new one (D-41); the description is optional (D-64).</summary>
 public sealed record RestoreInput(
     [Required, RegularExpression("^(patch|minor|major)$", ErrorMessage = "Use patch, minor or major.")] string Bump,
     [MaxLength(1000)] string? ChangeDescription);
