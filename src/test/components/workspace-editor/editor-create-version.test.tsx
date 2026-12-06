@@ -62,7 +62,7 @@ describe('WorkspaceEditor → Create version', () => {
     expect(dialog).toHaveTextContent('1.0.2');
 
     await user.click(screen.getByRole('radio', { name: /Minor/ }));
-    await user.type(screen.getByLabelText('What changed?'), 'Counter starts at one');
+    await user.type(screen.getByLabelText('What changed? (optional)'), 'Counter starts at one');
     await user.click(screen.getByRole('button', { name: 'Create version' }));
     await waitFor(() =>
       expect(onCreateVersion).toHaveBeenCalledWith({

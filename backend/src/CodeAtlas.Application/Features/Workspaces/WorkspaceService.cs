@@ -175,7 +175,7 @@ public sealed class WorkspaceService(
     /// </summary>
     public async Task<VersionDetailDto> CreateVersionAsync(Guid uid, WorkspaceVersionInput input, CancellationToken cancellationToken)
     {
-        var description = VersionService.RequiredDescription(input.ChangeDescription);
+        var description = VersionService.ChangeDescription(input.ChangeDescription);
         var workspace = await LoadTrackedAsync(uid, cancellationToken);
         if (workspace.Kind != WorkspaceKind.Asset || workspace.AssetId is not { } assetId)
         {

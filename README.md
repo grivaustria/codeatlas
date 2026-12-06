@@ -61,7 +61,7 @@ Without an icon: Zustand, EF Core 10, Serilog, xUnit v3, Playwright, axe-core, M
 - **Asset types:** Components, Utilities (helpers), Custom Hooks and Snippets, each with its own library page (`/library/<section>`). Asset types and technologies are reference data, managed in **Settings**.
 - **Register an asset** from the dashboard or a library page: name, summary, type, technology, category, visibility and licence. **Edit details** changes these later; the slug is generated from the name.
 - **Public or Private:** Private assets are visible only to the owner, everywhere: lists, search, counts, categories, tags and downloads. Visitors read Public assets only.
-- **Immutable versions:** registering creates 1.0.0. Every content change creates a new version with an owner-chosen semver bump (patch, minor or major) and a required description; an existing version never changes.
+- **Immutable versions:** registering creates 1.0.0. Every content change creates a new version with an owner-chosen semver bump (patch, minor or major) and an optional description of what changed; an existing version never changes.
 - **What a version holds:**
   - files;
   - documentation in 11 sections: Overview, Purpose, Installation, Dependencies, Configuration, Usage, API (parameters, return type, types), Examples, Edge cases, Limitations, Changelog (Markdown with a live preview, sanitised when shown);
@@ -112,7 +112,7 @@ Without an icon: Zustand, EF Core 10, Serilog, xUnit v3, Playwright, axe-core, M
 
 ### Versions
 
-- **Create version… (Ctrl+Shift+S)** saves the drafts first, then creates the next version from them, with the bump and a required description.
+- **Create version… (Ctrl+Shift+S)** saves the drafts first, then creates the next version from them, with the bump and an optional description.
 - **Version detail pages** for every version, and **History** lists them all.
 - **Restore** brings an old version back as a new one, marked "restored from" in the history. Nothing is overwritten.
 - **Compare** any two versions (files, documentation and properties) side by side or inline.
