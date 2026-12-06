@@ -6,6 +6,12 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ## [Unreleased]
 
+### Changed
+- Vitest 5 (was 3.2) for the frontend unit tests, which clears the remaining dev-only `npm audit` advisories (`vitest`, `@vitest/mocker`, `tinypool`). Test setup hooks no longer return a value: Vitest runs a function returned from `beforeEach` as cleanup, so `beforeEach(() => request.mockReset())` called the mock again after each test.
+
+### Fixed
+- Vercel deploys install dependencies (`installCommand: npm ci` in `vercel.json`) and run on Node 22 (`engines` `22.x`); the v1.0.2 deploy had skipped the install and failed with "Cannot find module vite". `minimatch` 11.0.10 for a dev-only advisory.
+
 ## [1.0.2] - 2026-12-06
 
 Branch `release/v1.0.2`; the release commit is that branch's tip.
