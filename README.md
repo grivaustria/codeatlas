@@ -267,7 +267,7 @@ In Development the API:
 
 Server runs also need the worker and Docker: `dotnet run --project backend/src/CodeAtlas.Worker` with the same database settings.
 
-`dotnet run --project backend/src/CodeAtlas.Api -- migrate` applies the migrations, seeds reference data and the owner, then exits. The deploy runs this.
+`dotnet run --project backend/src/CodeAtlas.Api --no-launch-profile -- migrate` applies the migrations, seeds reference data and the owner, then exits. The deploy runs this. Keep `--no-launch-profile` when migrating a real database: without it, `dotnet run` applies `launchSettings.json`, which switches to Development and its localhost connection string.
 
 ## Configuration
 

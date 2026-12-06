@@ -107,7 +107,7 @@ jobs:
         run: |
           # migrate never issues tokens, but startup validates a signing key: a throwaway one for this step.
           export Jwt__SigningKey="$(openssl rand -base64 48)"
-          dotnet run --project src/CodeAtlas.Api -c Release -- migrate
+          dotnet run --project src/CodeAtlas.Api -c Release --no-launch-profile -- migrate
 
       # The same image Vercel builds from the release branch; this only proves it still builds.
       - name: Build the API image
