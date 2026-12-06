@@ -17,6 +17,8 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 - `vercel.json` for the web app: every route serves the app, and responses carry security headers (no framing, HSTS, nosniff, referrer and permissions policies); hashed build files are cached for a year.
 
 ### Changed
+- The web app deploys from the release branch: pushing `release/vX.Y.Z` makes Vercel build and deploy it through its Git integration (`vercel.json` enables Git deployments for `release/v*` only). The Deploy workflow no longer deploys to Vercel or needs the `VERCEL_*` secrets; the `vX.Y.Z` tag still migrates Neon, deploys the API on Render and runs the smoke test.
+- `README.md` documents every feature, setting, script, test suite and workflow, with the tech stack as icons.
 - Backend CI has a `performance` job: with 5,000 assets on Postgres 17, the dashboard, list, search, category and tag responses must stay under 300 ms at the 95th percentile (NFR-PERF-01); the numbers go to the job summary.
 - Frontend CI checks after the build that the code editor and the preview bundler stay out of the first page load (NFR-PERF-02, `npm run check:lazy`).
 - Frontend CI has an `e2e` job: on Postgres 17 it runs the production `migrate` command on an empty database, then every Playwright suite.
