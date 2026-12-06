@@ -6,6 +6,9 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ## [Unreleased]
 
+### Fixed
+- A local SQLite database created before a schema change no longer fails later with "no such table" (for example `License` in the licence seeder): the API now stops at startup, names the missing tables and columns, and says to delete that database file so it is recreated and reseeded. SQLite databases are created once and never migrated; Postgres is unaffected.
+
 ## [1.0.0] - 2026-12-06
 
 Branch `release/v1.0.0`; the release commit is that branch's tip.

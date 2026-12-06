@@ -23,8 +23,9 @@ public static class DatabaseInitializer
         {
             if (app.Database.IsSqlite())
             {
-                await app.Database.EnsureCreatedAsync(cancellationToken);
-                await logs.Database.EnsureCreatedAsync(cancellationToken);
+                // Created once, never migrated: an older file stops startup with what to delete.
+                await SqliteSchemaCheck.EnsureCurrentAsync(app, cancellationToken);
+                await SqliteSchemaCheck.EnsureCurrentAsync(logs, cancellationToken);
             }
             else
             {
