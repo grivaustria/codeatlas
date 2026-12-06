@@ -6,6 +6,9 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ## [Unreleased]
 
+### Added
+- `backend/vercel.json` for a Vercel project whose Root Directory is `backend`, which builds the API from `backend/Dockerfile` with Vercel's Container runtime. It deploys `release/v*` branches only, like the web app; the root `vercel.json` is not read when the Root Directory is `backend`.
+
 ## [1.0.3] - 2026-12-06
 
 Branch `release/v1.0.3`; the release commit is that branch's tip.
