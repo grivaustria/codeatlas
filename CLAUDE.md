@@ -8,7 +8,7 @@ CodeAtlas ("Your engineering knowledge, organized and reusable") is a personal e
 
 - **Accepted against:** `docs/specs/srs.md`. Requirement IDs look like `FR-LIB-01`, `NFR-SEC-01`.
 - **Work items:** GitHub Issues (`tracker.kind`); references look like `#123`. Phases and checklists live in `docs/ai/plans/`.
-- **Current scope:** Phase 8 — Production readiness is built (`docs/ai/plans/phase-8-report.md`): security review fixes, Playwright E2E and accessibility suites, the NFR-PERF run, and a tag-driven deploy to Vercel + Render + Neon (D-59; README "Deploying"). The first deploy waits on the owner's provider setup. Server runs are off in production (D-58); stored code runs only in the worker's containers (D-06, D-48).
+- **Current scope:** Phase 8 — Production readiness is built (`docs/ai/plans/phase-8-report.md`): security review fixes, Playwright E2E and accessibility suites, the NFR-PERF run, and a deploy to Vercel (web app and API container) + Neon: release branch to Vercel, tag to migrations and checks (D-59; README "Deploying"). The first deploy waits on the owner's provider setup. Server runs are off in production (D-58); stored code runs only in the worker's containers (D-06, D-48).
 - **Owner:** the repo owner (solo developer); domain expert: the owner. On any business-rule ambiguity, stop and ask; never invent a rule.
 - **Branches:** work branch `feature/<topic>` from `development`, in a git worktree. Never commit directly to `main` or `development` (enforced: `guard-bash` hook). Version branches `release/vX.Y.Z` are frozen release snapshots: never commit to them (skill `release-versioning`).
 - **Commits and pushes:** only when the developer asks. AI attribution trailers in commits/PRs: not allowed.

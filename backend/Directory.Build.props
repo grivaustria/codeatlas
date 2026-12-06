@@ -1,5 +1,7 @@
 <Project>
   <PropertyGroup>
+    <!-- The release version, reported by /api/health. Bumped with package.json at each release. -->
+    <Version>1.0.4</Version>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
