@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 type Header = { key: string; value: string };
 type VercelConfig = {
-  git: { deploymentEnabled: boolean };
+  git: { deploymentEnabled: Record<string, boolean> };
   rewrites: { source: string; destination: string }[];
   headers: { source: string; headers: Header[] }[];
 };
@@ -45,7 +45,24 @@ describe('vercel.json (SPA hosting, Phase 8)', () => {
     expect(config.rewrites).toEqual([{ source: ALL, destination: '/index.html' }]);
   });
 
-  it('deploys only from the deploy workflow, not on every push', () => {
-    expect(config.git.deploymentEnabled).toBe(false);
+  it('deploys from release branches only, never from development or work branches', () => {
+    // Vercel matches branch rules with minimatch, and a branch deploys when any matching rule is true.
+    const glob = (pattern: string) =>
+      new RegExp(
+        `^${pattern
+          .split('**')
+          .map((part) => part.split('*').join('[^/]*'))
+          .join('.*')}$`
+      );
+    const deploys = (branch: string) =>
+      Object.entries(config.git.deploymentEnabled).some(
+        ([rule, on]) => on && glob(rule).test(branch)
+      );
+    expect(deploys('release/v1.0.0')).toBe(true);
+    expect(deploys('release/v1.2.3')).toBe(true);
+    expect(deploys('development')).toBe(false);
+    expect(deploys('main')).toBe(false);
+    expect(deploys('feature/readme-details')).toBe(false);
+    expect(Object.values(config.git.deploymentEnabled)).toContain(false);
   });
 });
