@@ -1,4 +1,5 @@
-# CodeAtlas API image. Build from the backend folder: docker build -t codeatlas-api .
+# CodeAtlas API image. Vercel's Container runtime builds it when the Vercel project's Root Directory is "backend".
+# Build locally from the backend folder: docker build -t codeatlas-api .
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
@@ -12,9 +13,10 @@ COPY src/CodeAtlas.Api/CodeAtlas.Api.csproj src/CodeAtlas.Api/
 RUN dotnet restore src/CodeAtlas.Api/CodeAtlas.Api.csproj
 
 COPY src/ src/
-# The release version (deploy.yml passes the tag); /api/health reports it, so a deploy can wait for the new image.
-ARG VERSION=0.0.0
-RUN dotnet publish src/CodeAtlas.Api/CodeAtlas.Api.csproj -c Release -o /app --no-restore -p:UseAppHost=false -p:Version=${VERSION}
+# /api/health reports the version, so a deploy can wait for the new image. It comes from <Version> in
+# Directory.Build.props (bumped at each release), which is what Vercel builds; a VERSION build argument overrides it.
+ARG VERSION=
+RUN dotnet publish src/CodeAtlas.Api/CodeAtlas.Api.csproj -c Release -o /app --no-restore -p:UseAppHost=false ${VERSION:+-p:Version=$VERSION}
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app

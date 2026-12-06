@@ -33,8 +33,7 @@
 
 **Hosting and CI**
 
-![Vercel](https://img.shields.io/badge/Vercel-web_app-000000?logo=vercel&logoColor=white)
-![Render](https://img.shields.io/badge/Render-API-000000?logo=render&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-web_app_and_API-000000?logo=vercel&logoColor=white)
 ![Neon](https://img.shields.io/badge/Neon-Postgres-00e599?logo=neon&logoColor=black)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088ff?logo=githubactions&logoColor=white)
 
@@ -239,7 +238,7 @@ Without an icon: Zustand, EF Core 10, Serilog, xUnit v3, Playwright, axe-core, M
 | API | ASP.NET Core (.NET 10), EF Core 10, PostgreSQL 17 (SQLite for tests and Docker-less local runs), Serilog, Swagger (Development only) |
 | Worker | .NET 10 worker service + the docker CLI |
 | Tests | Vitest + Testing Library, xUnit v3, Playwright + axe-core |
-| Hosting | Vercel (web app), Render (API container), Neon (Postgres), GHCR (images) |
+| Hosting | Vercel (web app; API container on the Container runtime), Neon (Postgres) |
 
 Node 22 (`.nvmrc`) and the .NET SDK in `backend/global.json`.
 
@@ -276,7 +275,7 @@ API settings come from `appsettings.json`, environment variables (`Section__Key`
 
 | Setting | Default | Purpose |
 |---|---|---|
-| `ConnectionStrings:App`, `ConnectionStrings:Logs` | empty | Database connections. When `App` is empty, `DATABASE_URL` (a `postgres://` URL, as Neon and Render give) is used |
+| `ConnectionStrings:App`, `ConnectionStrings:Logs` | empty | Database connections. When `App` is empty, `DATABASE_URL` (a `postgres://` URL, as Neon and Vercel's Neon integration give) is used |
 | `Database:Provider` | `Postgres` | `Postgres` or `Sqlite` |
 | `Database:MigrateOnStartup`, `Database:SeedOnStartup` | `false` | Migrate and seed when the API starts (on in Development) |
 | `Jwt:SigningKey` | — | Required outside Development: 64+ random characters |
@@ -285,7 +284,7 @@ API settings come from `appsettings.json`, environment variables (`Section__Key`
 | `Owner:UserName`, `Owner:Email`, `Owner:Password` | — | The owner account created by seeding or `migrate` (password needed only the first time) |
 | `Storage:LocalRoot` | `App_Data/files` | Local file storage root |
 | `Cors:AllowedOrigins` | `[]` | Web app origins allowed to call the API |
-| `ForwardedHeaders:TrustAllProxies` | `false` | Trust `X-Forwarded-*` from any proxy (needed on Render) |
+| `ForwardedHeaders:TrustAllProxies` | `false` | Trust `X-Forwarded-*` from any proxy (needed on Vercel) |
 | `ForwardedHeaders:ForwardLimit` | `1` | Proxy hops to trust |
 | `ForwardedHeaders:KnownProxies` | `[]` | Specific proxy addresses to trust instead |
 | `RateLimiting:*` | see [Security](#security) | Request limits |
@@ -362,48 +361,50 @@ Web app: `VITE_API_BASE_URL` is the API origin in a production build (empty in d
 
 ## Deploying
 
-Production is a static web app on **Vercel**, the API container on **Render** and Postgres on **Neon**. The execution worker is not deployed, so server runs are off (`Execution__Enabled=false`).
+Production is two **Vercel** projects from this repository, a static web app and the API container, with Postgres on **Neon**. The execution worker is not deployed, so server runs are off (`Execution__Enabled=false`).
 
 A release deploys in two parts:
 
-1. **Web app:** pushing the release branch `release/vX.Y.Z` makes Vercel build and deploy it through its Git integration.
-   - `vercel.json` enables Git deployments for `release/v*` only, so `development`, `main` and work branches never deploy.
-   - Vercel runs `npm run build` with its project environment variable `VITE_API_BASE_URL`.
-2. **API and database:** pushing the tag `vX.Y.Z` (cut with `/release`) runs `.github/workflows/deploy.yml`:
+1. **Web app and API:** pushing the release branch `release/vX.Y.Z` makes Vercel build and deploy both projects through its Git integration.
+   - The web app project builds from the repo root: `npm run build` with its environment variable `VITE_API_BASE_URL` (`vercel.json`).
+   - The API project has Root Directory `backend`: Vercel's Container runtime builds `backend/Dockerfile` (`backend/vercel.json`).
+   - Both files enable Git deployments for `release/v*` only, so `development`, `main` and work branches never deploy.
+2. **Database and checks:** pushing the tag `vX.Y.Z` (cut with `/release`) runs `.github/workflows/deploy.yml`:
    1. gates;
    2. `migrate` against Neon's direct connection;
-   3. the API image to GHCR, built with the release version;
-   4. the Render deploy hook, then a wait until `/api/health` reports the new version;
+   3. a check that the API image builds;
+   4. a wait until the live `/api/health` reports the new version;
    5. a check that the web app builds;
    6. a read-only smoke test of the live URLs (`e2e/smoke`).
 
-A manual run of the workflow is a dry run by default: it builds everything and deploys nothing.
+Vercel deploys the API when the release branch is pushed, before the tag runs the migrations. Migrations are additive, so the API keeps working on the old schema, but a feature that needs a new table or column fails until the migration step finishes. Publish the tag straight after pushing the release branch.
+
+A manual run of the workflow is a dry run by default: it builds everything and changes nothing.
 
 **One-time setup (owner):**
 
 | Where | What |
 |---|---|
-| Neon | A Postgres 17 project. Note the **pooled** URL (API) and the **direct** URL (migrations) |
-| Render | A web service from an existing image (`ghcr.io/<owner>/codeatlas-api`), with health check `/api/health` and auto-deploy off. Copy the deploy hook. Environment: `DATABASE_URL` (pooled), `Jwt__SigningKey` (64+ random characters), `Cors__AllowedOrigins__0` (the Vercel URL), `ForwardedHeaders__TrustAllProxies=true`, `ForwardedHeaders__ForwardLimit=1`, `Swagger__Enabled=false`, `Execution__Enabled=false` |
-| Vercel | A project connected to this GitHub repository. Set **Production Branch** to the current release branch (`release/v1.0.4`) and change it at each release. Environment: `VITE_API_BASE_URL` = the Render URL |
-| GitHub environment `production` | Secrets: `NEON_DIRECT_URL`, `RENDER_DEPLOY_HOOK`, and `OWNER_PASSWORD` for the first deploy only (delete it afterwards). Variables: `API_URL`, `APP_URL`, `OWNER_USERNAME`, `OWNER_EMAIL` |
+| Vercel: web app project | Connected to this repository, Root Directory the repo root. Set **Production Branch** to the current release branch (`release/v1.0.4`) and change it at each release. Environment: `VITE_API_BASE_URL` = the API project's URL |
+| Vercel: API project | Connected to this repository, Root Directory `backend`, Framework Preset **Other** with no build, output or install overrides. Same **Production Branch** as the web app. In its **Storage** tab, create a Neon Postgres 17 database and connect it: that adds `DATABASE_URL` (pooled, used by the API). Environment: `PORT=8080`, `Jwt__SigningKey` (64+ random characters), `Cors__AllowedOrigins__0` (the web app's URL), `ForwardedHeaders__TrustAllProxies=true`, `ForwardedHeaders__ForwardLimit=1`, `Swagger__Enabled=false`, `Execution__Enabled=false` |
+| Neon | The **direct** connection string, for migrations: in the API project's **Storage** tab, open the database in Neon → **Connect**, turn **Connection pooling** off and copy the `postgresql://…` string |
+| GitHub environment `production` | Secrets: `NEON_DIRECT_URL` (the direct string above), and `OWNER_PASSWORD` for the first deploy only (delete it afterwards). Variables: `API_URL`, `APP_URL`, `OWNER_USERNAME`, `OWNER_EMAIL` |
 | Every provider | Log retention of 30 days or less |
 
-After the first deploy, check the client address behind Render's proxy: send a request with `X-Forwarded-For: 192.0.2.1` and confirm the API logs your own address, not that one.
+After the first deploy, check the client address behind Vercel's proxy: send a request with `X-Forwarded-For: 192.0.2.1` and confirm the API logs your own address, not that one.
 
 **Rollback:**
-- **API:** redeploy the previous image tag on Render. Migrations are additive, so an older API still runs.
-- **Web app:** promote the previous deployment on Vercel.
+- **API and web app:** promote the previous deployment of that project on Vercel. Migrations are additive, so an older API still runs.
 - **Data:** Neon's point-in-time restore.
 
 ## Releases
 
 - **Changelog:** `CHANGELOG.md` (Keep a Changelog, semver). Every merged change adds a line under `[Unreleased]`.
 - **Cutting a release:** `/release` (skill `release-versioning`).
-  1. It moves `[Unreleased]` into a version section and bumps `package.json`.
+  1. It moves `[Unreleased]` into a version section and bumps the version in `package.json` and `backend/Directory.Build.props` (the API reports it at `/api/health`).
   2. It creates the frozen branch `release/vX.Y.Z` at the release commit. Nobody commits to it, rebases it or moves it.
   3. It publishes the tag `vX.Y.Z` with a GitHub Release carrying that changelog section.
-- **Where it goes:** the branch deploys the web app, and the tag deploys the API.
+- **Where it goes:** the branch deploys the web app and the API on Vercel, and the tag migrates the database and checks the live version.
 - **Old versions:** check out `release/vX.Y.Z` to see or run one.
 
 ## Project layout

@@ -1,10 +1,12 @@
-# Deploy (Phase 8, D-59/D-63): API container on Render, Postgres on Neon. See README.md "Deploying" for the one-time
-# setup, secrets and rollback. The web app is not deployed here: Vercel's Git integration builds and deploys it when a
-# release branch release/vX.Y.Z is pushed (vercel.json git.deploymentEnabled).
-#   A pushed tag vX.Y.Z (cut with /release) deploys that version. A manual run deploys the chosen ref; with
-#   dry_run (the default) it only runs the gates and builds the image and the web app, pushing and deploying nothing.
-# Order: gates → migrations (Neon, direct connection) → API image to GHCR → Render deploy hook → wait for /api/health
-# to report the new version → web app build check → read-only smoke test against the live URLs.
+# Deploy (Phase 8, D-59/D-63): the API and the web app on Vercel, Postgres on Neon. See README.md "Deploying" for the
+# one-time setup, secrets and rollback. Vercel's Git integration builds and deploys both projects when a release branch
+# release/vX.Y.Z is pushed: the web app from the repo root (vercel.json), the API from backend/Dockerfile with the
+# Container runtime (backend/vercel.json). This workflow does what Vercel cannot: it migrates the database and checks
+# that the live API and app run the released version.
+#   A pushed tag vX.Y.Z (cut with /release) runs it for that version. A manual run uses the chosen ref; with dry_run
+#   (the default) it only runs the gates and builds the API image and the web app, changing nothing.
+# Order: gates → migrations (Neon, direct connection) → wait for /api/health to report the new version → web app build
+# check → read-only smoke test against the live URLs.
 name: Deploy
 
 on:
@@ -27,7 +29,6 @@ concurrency:
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_NOLOGO: '1'
-  IMAGE: ghcr.io/${{ github.repository_owner }}/codeatlas-api
 
 jobs:
   gates:
@@ -60,9 +61,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: production
-    permissions:
-      contents: read
-      packages: write
     env:
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
       API_URL: ${{ vars.API_URL }}
@@ -88,10 +86,9 @@ jobs:
         if: env.DRY_RUN != 'true'
         env:
           NEON_DIRECT_URL: ${{ secrets.NEON_DIRECT_URL }}
-          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
           missing=""
-          for name in NEON_DIRECT_URL RENDER_DEPLOY_HOOK API_URL APP_URL; do
+          for name in NEON_DIRECT_URL API_URL APP_URL; do
             [ -n "${!name}" ] || missing="$missing $name"
           done
           if [ -n "$missing" ]; then echo "::error::Missing production settings:$missing (README.md, Deploying)"; exit 1; fi
@@ -112,28 +109,20 @@ jobs:
           export Jwt__SigningKey="$(openssl rand -base64 48)"
           dotnet run --project src/CodeAtlas.Api -c Release -- migrate
 
+      # The same image Vercel builds from the release branch; this only proves it still builds.
       - name: Build the API image
-        run: docker build --build-arg VERSION="$VERSION" -t "$IMAGE:$VERSION" backend
+        run: docker build --build-arg VERSION="$VERSION" -t codeatlas-api:ci backend
 
-      - name: Push the API image
+      # Vercel deploys the API from the release branch, which is pushed before the tag, so it is usually live already.
+      - name: Wait for the API on Vercel to report the new version
         if: env.DRY_RUN != 'true'
         run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          docker push "$IMAGE:$VERSION"
-
-      - name: Deploy the API on Render
-        if: env.DRY_RUN != 'true'
-        env:
-          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
-        run: |
-          image="$(node -e "process.stdout.write(encodeURIComponent(process.argv[1]))" "$IMAGE:$VERSION")"
-          curl -fsS -X POST "${RENDER_DEPLOY_HOOK}&imgURL=${image}" > /dev/null
           for attempt in $(seq 1 60); do
             reported="$(curl -fsS "$API_URL/api/health" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{process.stdout.write(JSON.parse(s).data.version)}catch{}})" || true)"
             case "$reported" in "$VERSION_PREFIX"*) echo "API reports $reported"; exit 0 ;; esac
             sleep 15
           done
-          echo "::error::The API did not report version $VERSION_PREFIX within 15 minutes"
+          echo "::error::The API did not report version $VERSION_PREFIX within 15 minutes. Check the codeatlas-api deployment of release/v$VERSION_PREFIX on Vercel."
           exit 1
 
       - name: Install dependencies
