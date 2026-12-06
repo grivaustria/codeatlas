@@ -6,6 +6,10 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-06
+
+Branch `release/v1.0.2`; the release commit is that branch's tip.
+
 ### Changed
 - CI actions on their current majors, all running on Node.js 24 (GitHub is retiring the Node 20 runtime the v4 actions used): `actions/checkout` v7, `actions/setup-node` v7, `actions/setup-dotnet` v6, `actions/cache` v6, `actions/upload-artifact` v7.
 
