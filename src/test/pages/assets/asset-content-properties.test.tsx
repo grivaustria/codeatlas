@@ -138,7 +138,10 @@ describe('Edit content → Properties', () => {
     await user.type(screen.getByLabelText('Default (optional)'), 'loud');
     await user.click(screen.getByRole('button', { name: /Save version/ }));
 
-    await user.type(await screen.findByLabelText('What changed?'), 'Add the tone property');
+    await user.type(
+      await screen.findByLabelText('What changed? (optional)'),
+      'Add the tone property'
+    );
     request.mockResolvedValueOnce(result(versionFixture({ version: '1.0.2' })));
     await user.click(screen.getByRole('button', { name: 'Save version' }));
     await waitFor(() =>

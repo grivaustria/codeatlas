@@ -58,7 +58,7 @@ public sealed record PromoteInput([Range(0, int.MaxValue)] int Revision, [Requir
 
 /// <summary>
 /// A version from the workspace's saved files (D-38): <see cref="Revision"/> is the saved revision; the description
-/// is required (D-40).
+/// is optional (D-64).
 /// </summary>
 public sealed record WorkspaceVersionInput(
     [Range(0, int.MaxValue)] int Revision,

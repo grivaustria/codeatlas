@@ -51,14 +51,41 @@ public sealed class VersionManagementTests(ApiFactory factory) : IClassFixture<A
     [Theory]
     [InlineData(null)]
     [InlineData("   ")]
-    public async Task Every_new_version_needs_a_description(string? description)
+    public async Task A_new_version_may_have_no_description(string? description)
     {
         var owner = await factory.CreateOwnerClientAsync();
         var uid = await CreateAssetAsync(owner);
 
         var response = await SaveAsync(owner, uid, "1.0.0", [File("a.ts", "x")], description);
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Contains("ChangeDescription", Message(await response.ReadEnvelopeAsync()), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(string.Empty, (await DataAsync(response)).GetProperty("changeDescription").GetString());
+    }
+
+    [Fact]
+    public async Task A_description_is_trimmed_and_limited_to_1000_characters()
+    {
+        var owner = await factory.CreateOwnerClientAsync();
+        var uid = await CreateAssetAsync(owner);
+
+        var tooLong = await SaveAsync(owner, uid, "1.0.0", [File("a.ts", "x")], new string('x', 1001));
+        Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
+        Assert.Contains("ChangeDescription", Message(await tooLong.ReadEnvelopeAsync()), StringComparison.Ordinal);
+
+        var saved = await SaveAsync(owner, uid, "1.0.0", [File("a.ts", "x")], "  Fixed rounding  ");
+        Assert.Equal("Fixed rounding", (await DataAsync(saved)).GetProperty("changeDescription").GetString());
+    }
+
+    [Fact]
+    public async Task Restore_needs_no_description()
+    {
+        var owner = await factory.CreateOwnerClientAsync();
+        var uid = await TwoVersionsAsync(owner);
+
+        var restored = await owner.PostAsJsonAsync($"/api/assets/{uid}/versions/1.0.1/restore", new { bump = "patch" }, Ct);
+        Assert.Equal(HttpStatusCode.Created, restored.StatusCode);
+        var data = await DataAsync(restored);
+        Assert.Equal("1.0.1", data.GetProperty("restoredFrom").GetString());
+        Assert.Equal(string.Empty, data.GetProperty("changeDescription").GetString());
     }
 
     [Fact]
@@ -66,9 +93,6 @@ public sealed class VersionManagementTests(ApiFactory factory) : IClassFixture<A
     {
         var owner = await factory.CreateOwnerClientAsync();
         var uid = await TwoVersionsAsync(owner);
-
-        var noDescription = await owner.PostAsJsonAsync($"/api/assets/{uid}/versions/1.0.1/restore", new { bump = "minor" }, Ct);
-        Assert.Equal(HttpStatusCode.BadRequest, noDescription.StatusCode);
 
         var restored = await owner.PostAsJsonAsync($"/api/assets/{uid}/versions/1.0.1/restore", new { bump = "minor", changeDescription = "Back to the first files" }, Ct);
         Assert.Equal(HttpStatusCode.Created, restored.StatusCode);

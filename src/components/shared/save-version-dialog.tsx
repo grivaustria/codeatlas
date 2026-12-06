@@ -23,14 +23,10 @@ const BUMPS: { value: Bump; label: string; hint: string }[] = [
   { value: 'major', label: 'Major', hint: 'Breaking changes' },
 ];
 
-/** Mirrors the server: every owner-created version needs a description (D-40). */
+/** Mirrors the server: the description is optional, trimmed, at most 1000 characters (D-64). */
 const versionSchema = z.object({
   bump: z.enum(['patch', 'minor', 'major']),
-  changeDescription: z
-    .string()
-    .trim()
-    .min(1, 'Describe what changed.')
-    .max(1000, 'At most 1000 characters.'),
+  changeDescription: z.string().trim().max(1000, 'At most 1000 characters.'),
 });
 
 export type VersionChoice = z.infer<typeof versionSchema>;
@@ -118,7 +114,7 @@ export function SaveVersionDialog(props: SaveVersionDialogProps) {
           ) : null}
           <TextareaField
             id="version-description"
-            label="What changed?"
+            label="What changed? (optional)"
             error={errors.changeDescription}
             {...register('changeDescription')}
           />

@@ -74,7 +74,7 @@ describe('Version history', () => {
     expect(screen.queryByRole('button', { name: /Restore version/ })).toBeNull();
   });
 
-  it('restores a version as the next one after asking for a description, then opens the history', async () => {
+  it('restores a version as the next one without requiring a description, then opens the history', async () => {
     const user = userEvent.setup();
     useAuthStore.getState().setAccessToken('token');
     renderWithQuery(<AssetDetailPage slug="format-bytes" tab="history" />);
@@ -84,14 +84,10 @@ describe('Version history', () => {
     expect(within(dialog).getByTestId('next-version')).toHaveTextContent('1.1.1');
     await user.click(within(dialog).getByRole('radio', { name: /Minor/ }));
     await user.click(within(dialog).getByRole('button', { name: 'Restore' }));
-    expect(await within(dialog).findByText('Describe what changed.')).toBeInTheDocument();
-
-    await user.type(within(dialog).getByLabelText('What changed?'), 'The new layout broke lists');
-    await user.click(within(dialog).getByRole('button', { name: 'Restore' }));
     await waitFor(() =>
       expect(request).toHaveBeenCalledWith('/api/assets/a1/versions/1.0.1/restore', {
         method: 'POST',
-        body: { bump: 'minor', changeDescription: 'The new layout broke lists' },
+        body: { bump: 'minor', changeDescription: '' },
         auth: true,
       })
     );

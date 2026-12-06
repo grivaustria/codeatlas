@@ -48,7 +48,7 @@ public sealed class VersionService(IAppDbContext db, IRequestContext request)
     /// <summary>Saves a new version from a full snapshot and makes it current.</summary>
     public async Task<VersionDetailDto> CreateAsync(Guid assetUid, VersionInput input, CancellationToken cancellationToken)
     {
-        var description = RequiredDescription(input.ChangeDescription);
+        var description = ChangeDescription(input.ChangeDescription);
         var snapshot = VersionSnapshot.From(input);
         var asset = await TrackedAssetAsync(assetUid, cancellationToken);
         var current = asset.CurrentVersion?.Version;
@@ -65,7 +65,7 @@ public sealed class VersionService(IAppDbContext db, IRequestContext request)
     /// <summary>Copies <paramref name="version"/>'s full snapshot into a new current version (D-41).</summary>
     public async Task<VersionDetailDto> RestoreAsync(Guid assetUid, string version, RestoreInput input, CancellationToken cancellationToken)
     {
-        var description = RequiredDescription(input.ChangeDescription);
+        var description = ChangeDescription(input.ChangeDescription);
         var asset = await TrackedAssetAsync(assetUid, cancellationToken);
         var sourceId = await db.AssetVersions.Where(v => v.AssetId == asset.AssetId && v.Version == version)
             .Select(v => (int?)v.AssetVersionId).SingleOrDefaultAsync(cancellationToken) ?? throw ApiException.NotFound("Version");
@@ -94,13 +94,13 @@ public sealed class VersionService(IAppDbContext db, IRequestContext request)
         return VersionDiff.Build(VersionSnapshot.From(from), VersionSnapshot.From(to));
     }
 
-    /// <summary>The trimmed description; every owner-created version needs one (D-40).</summary>
-    public static string RequiredDescription(string? value)
+    /// <summary>The trimmed description, empty when none is given (D-64, replacing D-40's requirement).</summary>
+    public static string ChangeDescription(string? value)
     {
         var description = (value ?? string.Empty).Trim();
-        return description.Length is > 0 and <= 1000
+        return description.Length <= 1000
             ? description
-            : throw ApiException.Validation("ChangeDescription: describe what changed (at most 1000 characters).");
+            : throw ApiException.Validation("ChangeDescription: at most 1000 characters.");
     }
 
     /// <summary>The asset with its current version, tracked for a new version.</summary>
