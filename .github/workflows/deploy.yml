@@ -1,9 +1,10 @@
-# Deploy (Phase 8, D-59): SPA on Vercel, API container on Render, Postgres on Neon. See docs/architecture/deployment.md
-# (local) and README.md "Deploying" for the one-time setup, secrets and rollback.
+# Deploy (Phase 8, D-59/D-63): API container on Render, Postgres on Neon. See README.md "Deploying" for the one-time
+# setup, secrets and rollback. The web app is not deployed here: Vercel's Git integration builds and deploys it when a
+# release branch release/vX.Y.Z is pushed (vercel.json git.deploymentEnabled).
 #   A pushed tag vX.Y.Z (cut with /release) deploys that version. A manual run deploys the chosen ref; with
 #   dry_run (the default) it only runs the gates and builds the image and the web app, pushing and deploying nothing.
 # Order: gates → migrations (Neon, direct connection) → API image to GHCR → Render deploy hook → wait for /api/health
-# to report the new version → web app to Vercel → read-only smoke test against the live URLs.
+# to report the new version → web app build check → read-only smoke test against the live URLs.
 name: Deploy
 
 on:
@@ -26,7 +27,6 @@ concurrency:
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_NOLOGO: '1'
-  VERCEL_CLI: vercel@68.6.0
   IMAGE: ghcr.io/${{ github.repository_owner }}/codeatlas-api
 
 jobs:
@@ -89,10 +89,9 @@ jobs:
         env:
           NEON_DIRECT_URL: ${{ secrets.NEON_DIRECT_URL }}
           RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           missing=""
-          for name in NEON_DIRECT_URL RENDER_DEPLOY_HOOK VERCEL_TOKEN API_URL APP_URL; do
+          for name in NEON_DIRECT_URL RENDER_DEPLOY_HOOK API_URL APP_URL; do
             [ -n "${!name}" ] || missing="$missing $name"
           done
           if [ -n "$missing" ]; then echo "::error::Missing production settings:$missing (README.md, Deploying)"; exit 1; fi
@@ -140,23 +139,11 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Build the web app (dry run)
-        if: env.DRY_RUN == 'true'
+      # Vercel builds and deploys the web app from the release branch; this only proves the same build passes.
+      - name: Build the web app
         env:
           VITE_API_BASE_URL: ${{ vars.API_URL || 'https://api.example.com' }}
         run: npm run build && npm run check:lazy
-
-      - name: Deploy the web app on Vercel
-        if: env.DRY_RUN != 'true'
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-          VITE_API_BASE_URL: ${{ vars.API_URL }}
-        run: |
-          npx --yes "$VERCEL_CLI" pull --yes --environment=production --token="$VERCEL_TOKEN"
-          npx --yes "$VERCEL_CLI" build --prod --token="$VERCEL_TOKEN"
-          npx --yes "$VERCEL_CLI" deploy --prebuilt --prod --token="$VERCEL_TOKEN"
 
       - name: Smoke test the live app (read-only)
         if: env.DRY_RUN != 'true'
