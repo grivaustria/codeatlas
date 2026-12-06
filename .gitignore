@@ -24,6 +24,7 @@ public/third-party-notices.txt
 # --- local-only (never commit) ---
 /self-improve.md
 /.claude/
+/CLAUDE.md
 /seed/
 /docs/
 
