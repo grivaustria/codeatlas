@@ -10,22 +10,22 @@ const PATTERNS = [
 ];
 
 /** Removes block and line comments so commented-out imports are not counted. */
-function stripComments(code: string): string {
+const stripComments = (code: string): string => {
   return code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/.*$/gm, '$1');
-}
+};
 
 /** `@scope/pkg/sub` → `@scope/pkg`, `pkg/sub` → `pkg`; null for relative, absolute or URL specifiers. */
-export function packageNameOf(specifier: string): string | null {
+export const packageNameOf = (specifier: string): string | null => {
   if (specifier.startsWith('.') || specifier.startsWith('/') || specifier.includes(':'))
     return null;
   const parts = specifier.split('/');
   if (specifier.startsWith('@'))
     return parts.length >= 2 && parts[1] ? `${parts[0]}/${parts[1]}` : null;
   return parts[0] || null;
-}
+};
 
 /** The distinct package names imported by the code files, sorted. */
-export function importedPackages(files: Record<string, string>): string[] {
+export const importedPackages = (files: Record<string, string>): string[] => {
   const names = Object.entries(files)
     .filter(([path]) => CODE_FILE.test(path))
     .flatMap(([, content]) => {
@@ -36,4 +36,4 @@ export function importedPackages(files: Record<string, string>): string[] {
     })
     .filter((name): name is string => name !== null);
   return [...new Set(names)].sort();
-}
+};

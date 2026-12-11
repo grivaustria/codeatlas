@@ -16,7 +16,7 @@ import { SiteFooter } from './site-footer';
  * Collapsible sidebar + header + routed content. Below the md breakpoint the sidebar is always the icon rail,
  * so content keeps the width of a phone screen (Stage 4 UI review).
  */
-export function AppShell() {
+export const AppShell = () => {
   const [collapsed, setCollapsed] = useLocalFlag(STORAGE_KEYS.sidebarCollapsed);
   const signedIn = useIsSignedIn();
   const logout = useLogout();
@@ -110,4 +110,4 @@ export function AppShell() {
       </div>
     </div>
   );
-}
+};

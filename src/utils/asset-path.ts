@@ -6,12 +6,12 @@ export const MAX_PATH_LENGTH = 260;
 /** Allowed characters in one file or folder name. */
 export const NAME_PATTERN = /^[A-Za-z0-9._@-]+$/;
 
-export function normalizePath(raw: string): string {
+export const normalizePath = (raw: string): string => {
   return raw.trim().replace(/\\/g, '/');
-}
+};
 
 /** Null when valid, else the reason (same rules as the server). */
-export function pathProblem(raw: string): string | null {
+export const pathProblem = (raw: string): string | null => {
   const path = normalizePath(raw);
   if (path.length === 0) return 'Enter a file path.';
   if (path.length > MAX_PATH_LENGTH) return `At most ${MAX_PATH_LENGTH} characters.`;
@@ -24,4 +24,4 @@ export function pathProblem(raw: string): string | null {
     return "Remove the empty folder name ('//' or a trailing '/').";
   if (segments.some((s) => s === '.' || s === '..')) return "'.' and '..' are not allowed.";
   return null;
-}
+};

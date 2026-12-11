@@ -96,11 +96,11 @@ describe('content rules (mirror the server)', () => {
 });
 
 describe('AssetContentPage', () => {
-  function mockAsset() {
+  const mockAsset = () => {
     request.mockImplementation(async (path: string) =>
       path.endsWith('/versions/current') ? result(versionFixture()) : result(assetFixture())
     );
-  }
+  };
 
   it('has no Files part and keeps the files of the version unchanged on save (D-39)', async () => {
     const user = userEvent.setup();

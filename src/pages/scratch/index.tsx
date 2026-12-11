@@ -22,7 +22,7 @@ type RowProps = {
   onToggle: () => void;
 };
 
-function ScratchRow({ item, busy, onRename, onPromote, onToggle }: RowProps) {
+const ScratchRow = ({ item, busy, onRename, onPromote, onToggle }: RowProps) => {
   return (
     <tr>
       <td className="py-2">
@@ -74,10 +74,10 @@ function ScratchRow({ item, busy, onRename, onPromote, onToggle }: RowProps) {
       </td>
     </tr>
   );
-}
+};
 
 /** Scratch Workspace (FR-SCR-01/02, D-35): private multi-file playgrounds, promoted to assets on request. */
-export function ScratchPage() {
+export const ScratchPage = () => {
   const [archived, setArchived] = useState(false);
   const list = useScratchList(archived);
   const setActive = useSetScratchActive();
@@ -158,4 +158,4 @@ export function ScratchPage() {
       ) : null}
     </div>
   );
-}
+};

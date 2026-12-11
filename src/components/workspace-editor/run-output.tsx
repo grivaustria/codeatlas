@@ -31,7 +31,7 @@ const STATUS_LABELS: Record<RunStatus, string> = {
   cancelled: 'Cancelled',
 };
 
-function useNow(active: boolean) {
+const useNow = (active: boolean) => {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!active) return undefined;
@@ -39,9 +39,9 @@ function useNow(active: boolean) {
     return () => window.clearInterval(timer);
   }, [active]);
   return now;
-}
+};
 
-function Stream({
+const Stream = ({
   label,
   text,
   truncated,
@@ -51,7 +51,7 @@ function Stream({
   text: string;
   truncated: boolean;
   error?: boolean;
-}) {
+}) => {
   if (!text) return null;
   return (
     <section aria-label={label}>
@@ -67,13 +67,13 @@ function Stream({
       {truncated ? <p className="text-muted-foreground px-3 text-xs">Output cut at 1 MB.</p> : null}
     </section>
   );
-}
+};
 
 /**
  * Server-side run output (FR-RUN-03/04): status, Cancel, stdout and stderr as plain text. The code ran in an
  * isolated container (D-48); nothing here executes it.
  */
-export function RunOutput({ controls }: { controls: ServerRunControls }) {
+export const RunOutput = ({ controls }: { controls: ServerRunControls }) => {
   const { run, starting, error, onCancel } = controls;
   const active = run?.status === 'queued' || run?.status === 'running';
   const now = useNow(run?.status === 'queued');
@@ -150,4 +150,4 @@ export function RunOutput({ controls }: { controls: ServerRunControls }) {
       ) : null}
     </div>
   );
-}
+};

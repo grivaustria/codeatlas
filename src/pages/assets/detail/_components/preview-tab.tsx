@@ -31,7 +31,7 @@ const STATUS_LABELS: Record<PreviewStatus, string> = {
   error: 'Error',
 };
 
-function ConsoleView({ lines }: { lines: ConsoleLine[] }) {
+const ConsoleView = ({ lines }: { lines: ConsoleLine[] }) => {
   return (
     <section aria-label="Console" className="rounded-lg border">
       <h2 className="border-b px-3 py-1.5 text-xs font-semibold">Console</h2>
@@ -49,14 +49,14 @@ function ConsoleView({ lines }: { lines: ConsoleLine[] }) {
       )}
     </section>
   );
-}
+};
 
 /**
  * A read-only live preview of the current version (FR-LIB-03, FR-RUN-01/02/05). It runs in the bundler's
  * separate-origin frame (D-25, D-30); the template is inferred from the files. When the version has
  * properties, a configuration panel feeds them to the preview as props (D-33).
  */
-export function PreviewTab({ files, properties = [], source, frame }: PreviewTabProps) {
+export const PreviewTab = ({ files, properties = [], source, frame }: PreviewTabProps) => {
   const sources = useMemo(() => Object.fromEntries(files.map((f) => [f.path, f.content])), [files]);
   const [runKey, setRunKey] = useState(0);
   const [status, setStatus] = useState<PreviewStatus>('loading');
@@ -112,4 +112,4 @@ export function PreviewTab({ files, properties = [], source, frame }: PreviewTab
       <ConsoleView lines={lines} />
     </div>
   );
-}
+};

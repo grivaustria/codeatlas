@@ -25,7 +25,7 @@ const page = <T,>(items: T[]) => ({
   totalPages: 1,
 });
 
-function candidate(overrides: Partial<ImportCandidate> = {}): ImportCandidate {
+const candidate = (overrides: Partial<ImportCandidate> = {}): ImportCandidate => {
   return {
     index: 0,
     fingerprint: 'f'.repeat(64),
@@ -48,7 +48,7 @@ function candidate(overrides: Partial<ImportCandidate> = {}): ImportCandidate {
     errors: [],
     ...overrides,
   };
-}
+};
 
 const preview: ImportPreview = {
   candidates: [
@@ -98,12 +98,12 @@ const file = new File(['export const formatBytes = 1;'], 'format-bytes.ts', {
   type: 'text/plain',
 });
 
-async function previewFile(user: ReturnType<typeof userEvent.setup>) {
+const previewFile = async (user: ReturnType<typeof userEvent.setup>) => {
   renderWithQuery(<ImportPage />);
   await user.upload(await screen.findByLabelText(/Choose files or drop them here/), file);
   expect(screen.getByRole('list', { name: 'Chosen files' })).toHaveTextContent('format-bytes.ts');
   await user.click(screen.getByRole('button', { name: 'Preview import' }));
-}
+};
 
 describe('ImportPage', () => {
   it('previews the upload, lets the owner adjust a candidate, then confirms with the same files', async () => {

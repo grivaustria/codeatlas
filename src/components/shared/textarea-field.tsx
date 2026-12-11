@@ -11,7 +11,7 @@ type TextareaFieldProps = ComponentProps<typeof Textarea> & {
 };
 
 /** `FormField` for multi-line text: label, textarea, hint and error wired for screen readers. */
-export function TextareaField({ id, label, error, hint, ...textarea }: TextareaFieldProps) {
+export const TextareaField = ({ id, label, error, hint, ...textarea }: TextareaFieldProps) => {
   const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null]
     .filter(Boolean)
     .join(' ');
@@ -36,4 +36,4 @@ export function TextareaField({ id, label, error, hint, ...textarea }: TextareaF
       ) : null}
     </div>
   );
-}
+};

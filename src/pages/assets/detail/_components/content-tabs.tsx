@@ -5,22 +5,22 @@ import { CodeBlock } from '@/components/shared/code-block';
 import { EmptyState } from '@/components/shared/state-views';
 import { Badge } from '@/components/ui/badge';
 
-function prettyJson(json: string) {
+const prettyJson = (json: string) => {
   try {
     return JSON.stringify(JSON.parse(json), null, 2);
   } catch {
     return json;
   }
-}
+};
 
 /** Usage examples; helpers may add input/output JSON, shown as data and never evaluated. */
-export function ExamplesTab({
+export const ExamplesTab = ({
   examples,
   language,
 }: {
   examples: VersionExample[];
   language?: string;
-}) {
+}) => {
   if (examples.length === 0) return <EmptyState title="No examples yet" />;
   return (
     <ol className="flex flex-col gap-6">
@@ -49,10 +49,10 @@ export function ExamplesTab({
       ))}
     </ol>
   );
-}
+};
 
 /** Packages and other assets this version needs. */
-export function DependenciesTab({ dependencies }: { dependencies: VersionDependency[] }) {
+export const DependenciesTab = ({ dependencies }: { dependencies: VersionDependency[] }) => {
   if (dependencies.length === 0) return <EmptyState title="No dependencies" />;
   return (
     <ul className="divide-y rounded-lg border">
@@ -85,4 +85,4 @@ export function DependenciesTab({ dependencies }: { dependencies: VersionDepende
       ))}
     </ul>
   );
-}
+};

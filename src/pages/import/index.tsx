@@ -25,7 +25,7 @@ type ReviewProps = {
 };
 
 /** Step 2: adjust or exclude each candidate, then confirm; the same files are sent again (D-43). */
-function ImportReview({ files, preview, options, onBack, onDone }: ReviewProps) {
+const ImportReview = ({ files, preview, options, onBack, onDone }: ReviewProps) => {
   const confirm = useConfirmImport();
   const {
     register,
@@ -82,9 +82,9 @@ function ImportReview({ files, preview, options, onBack, onDone }: ReviewProps) 
       </div>
     </form>
   );
-}
+};
 
-function ImportDone({ result, onAgain }: { result: ImportResult; onAgain: () => void }) {
+const ImportDone = ({ result, onAgain }: { result: ImportResult; onAgain: () => void }) => {
   return (
     <div className="flex flex-col gap-4">
       <p role="status">
@@ -111,10 +111,10 @@ function ImportDone({ result, onAgain }: { result: ImportResult; onAgain: () => 
       </div>
     </div>
   );
-}
+};
 
 /** Import (FR-IO-01, D-43…D-45): upload → preview → adjust → confirm. Owner only. */
-export function ImportPage() {
+export const ImportPage = () => {
   const [files, setFiles] = useState<File[]>([]);
   const [result, setResult] = useState<ImportResult | null>(null);
   const preview = usePreviewImport();
@@ -179,4 +179,4 @@ export function ImportPage() {
       {body()}
     </div>
   );
-}
+};

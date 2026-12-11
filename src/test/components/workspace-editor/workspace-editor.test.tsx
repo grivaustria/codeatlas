@@ -34,14 +34,14 @@ const session = {
  * jsdom gives every element a zero-size box, so the panel library reads each pointerdown as a grab of a
  * resize handle and cancels it (no focus). Focus the field directly and type without the click.
  */
-async function typeInto(element: HTMLElement, text: string) {
+const typeInto = async (element: HTMLElement, text: string) => {
   element.focus();
   if (element instanceof HTMLTextAreaElement)
     element.setSelectionRange(element.value.length, element.value.length);
   await userEvent.type(element, text, { skipClick: true });
-}
+};
 
-function renderEditor(overrides: Partial<Workspace> = {}) {
+const renderEditor = (overrides: Partial<Workspace> = {}) => {
   const workspace = workspaceFixture({ session, ...overrides });
   const onSave = vi.fn(async (input: { files: { path: string; content: string }[] }) =>
     workspaceFixture({
@@ -66,7 +66,7 @@ function renderEditor(overrides: Partial<Workspace> = {}) {
     />
   );
   return { onSave, onSessionChange, onReset, onTemplateChange };
-}
+};
 
 describe('WorkspaceEditor', () => {
   it('restores the open tabs, the active file and the panel toggles from the server', () => {

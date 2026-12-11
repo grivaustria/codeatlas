@@ -21,7 +21,7 @@ type SelectFieldProps = ComponentProps<typeof NativeSelect> & {
   error?: string;
 };
 
-function SelectField({ id, label, error, children, ...select }: SelectFieldProps) {
+const SelectField = ({ id, label, error, children, ...select }: SelectFieldProps) => {
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
@@ -40,7 +40,7 @@ function SelectField({ id, label, error, children, ...select }: SelectFieldProps
       ) : null}
     </div>
   );
-}
+};
 
 type AssetFieldsProps = {
   register: UseFormRegister<AssetValues>;
@@ -49,7 +49,7 @@ type AssetFieldsProps = {
 };
 
 /** Name, summary, type, technology, category, visibility and licence: shared by Register and Promote (D-36). */
-export function AssetFields({ register, errors, options }: AssetFieldsProps) {
+export const AssetFields = ({ register, errors, options }: AssetFieldsProps) => {
   return (
     <>
       <FormField id="name" label="Name" error={errors.name} {...register('name')} />
@@ -117,4 +117,4 @@ export function AssetFields({ register, errors, options }: AssetFieldsProps) {
       />
     </>
   );
-}
+};

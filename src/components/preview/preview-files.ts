@@ -44,21 +44,21 @@ export const STARTER_FILES: Record<PreviewTemplate, { path: string; content: str
   },
 };
 
-export function isPreviewTemplate(value: unknown): value is PreviewTemplate {
+export const isPreviewTemplate = (value: unknown): value is PreviewTemplate => {
   return PREVIEW_TEMPLATES.some((t) => t.id === value);
-}
+};
 
 /** A sensible template when none was chosen: JSX means React, a root page means static, else console. */
-export function inferTemplate(paths: readonly string[]): PreviewTemplate {
+export const inferTemplate = (paths: readonly string[]): PreviewTemplate => {
   if (paths.some((p) => /\.[jt]sx$/i.test(p))) return 'react-ts';
   if (paths.includes('index.html')) return 'static';
   if (paths.some((p) => /\.[cm]?[jt]s$/i.test(p))) return 'vanilla-ts';
   return 'react-ts';
-}
+};
 
-export function findEntry(template: PreviewTemplate, paths: readonly string[]): string | null {
+export const findEntry = (template: PreviewTemplate, paths: readonly string[]): string | null => {
   return ENTRIES[template].find((candidate) => paths.includes(candidate)) ?? null;
-}
+};
 
 export type PreviewSetup = {
   template: PreviewTemplate;
@@ -71,7 +71,7 @@ export type PreviewSetup = {
   blocked: string[];
 };
 
-function reactEntry(entryPath: string, tailwind: boolean): string {
+const reactEntry = (entryPath: string, tailwind: boolean): string => {
   const target = `../${entryPath.replace(/\.tsx$/, '')}`;
   return [
     tailwind ? `import '${TAILWIND}';` : '',
@@ -86,14 +86,14 @@ function reactEntry(entryPath: string, tailwind: boolean): string {
   ]
     .filter((line, i) => i > 0 || line)
     .join('\n');
-}
+};
 
-export function buildPreview(
+export const buildPreview = (
   sources: Record<string, string>,
   template: PreviewTemplate,
   allowList: readonly AllowedPackage[],
   props: Record<string, unknown> = {}
-): PreviewSetup {
+): PreviewSetup => {
   const paths = Object.keys(sources);
   const files = Object.fromEntries(Object.entries(sources).map(([p, c]) => [`/${p}`, c]));
   const entryPath = findEntry(template, paths);
@@ -135,4 +135,4 @@ export function buildPreview(
     dependencies,
     blocked,
   };
-}
+};

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/utils/cn';
 
 /** Owner-only star (FR-LIB-08). Callers hide it from visitors; the API refuses them anyway. */
-export function FavoriteToggle({ asset }: { asset: Asset }) {
+export const FavoriteToggle = ({ asset }: { asset: Asset }) => {
   const setFavorite = useSetAssetFavorite();
   const on = asset.isFavorite;
   return (
@@ -19,4 +19,4 @@ export function FavoriteToggle({ asset }: { asset: Asset }) {
       {on ? 'Favorite' : 'Add to favorites'}
     </Button>
   );
-}
+};

@@ -16,7 +16,7 @@ type PackageRowProps = {
   onToggle: () => void;
 };
 
-function PackageRow({ item, templateLabel, busy, onEdit, onToggle }: PackageRowProps) {
+const PackageRow = ({ item, templateLabel, busy, onEdit, onToggle }: PackageRowProps) => {
   const label = `${item.packageName} (${templateLabel})`;
   return (
     <tr className={item.isActive ? '' : 'text-muted-foreground'}>
@@ -40,10 +40,10 @@ function PackageRow({ item, templateLabel, busy, onEdit, onToggle }: PackageRowP
       </td>
     </tr>
   );
-}
+};
 
 /** The preview npm allow-list per template (D-28): the owner adds, edits, archives and restores entries. */
-export function PreviewPackages() {
+export const PreviewPackages = () => {
   const list = usePreviewDependencies();
   const setActive = useSetPreviewDependencyActive();
   const [editing, setEditing] = useState<PreviewDependency | 'new' | null>(null);
@@ -107,4 +107,4 @@ export function PreviewPackages() {
       />
     </section>
   );
-}
+};

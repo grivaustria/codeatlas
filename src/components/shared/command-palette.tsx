@@ -26,7 +26,7 @@ const MATCH_HINT: Record<SearchMatch, string> = {
 };
 
 /** Ctrl+K / ⌘K: jump to a page or search assets by name, summary, tag and documentation (FR-NAV-02). */
-export function CommandPalette() {
+export const CommandPalette = () => {
   const [open, setOpen] = useState(false);
   const [term, setTerm] = useState('');
   const [active, setActive] = useState(0);
@@ -125,4 +125,4 @@ export function CommandPalette() {
       </DialogContent>
     </Dialog>
   );
-}
+};

@@ -29,7 +29,7 @@ type PreviewPackageDialogProps = {
   item?: PreviewDependency;
 };
 
-export function PreviewPackageDialog({ open, onOpenChange, item }: PreviewPackageDialogProps) {
+export const PreviewPackageDialog = ({ open, onOpenChange, item }: PreviewPackageDialogProps) => {
   const save = useSavePreviewDependency();
   const {
     register,
@@ -98,4 +98,4 @@ export function PreviewPackageDialog({ open, onOpenChange, item }: PreviewPackag
       </DialogContent>
     </Dialog>
   );
-}
+};

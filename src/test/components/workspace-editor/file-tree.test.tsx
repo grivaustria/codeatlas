@@ -8,7 +8,7 @@ import {
 } from '@/components/workspace-editor/workspace-store';
 import { workspaceFixture } from '@/test/fixtures';
 
-function renderTree() {
+const renderTree = () => {
   const store = createWorkspaceStore(workspaceFixture());
   render(
     <WorkspaceStoreContext.Provider value={store}>
@@ -16,7 +16,7 @@ function renderTree() {
     </WorkspaceStoreContext.Provider>
   );
   return store;
-}
+};
 
 const row = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) });
 

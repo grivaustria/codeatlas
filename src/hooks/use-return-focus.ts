@@ -5,7 +5,7 @@ import { useCallback, useLayoutEffect, useRef } from 'react';
  * `DialogTrigger`; our dialogs open from plain buttons, shortcuts and menus, so without this focus fell to the page.
  * Pass the result to `DialogContent`'s `onCloseAutoFocus`.
  */
-export function useReturnFocus(open: boolean) {
+export const useReturnFocus = (open: boolean) => {
   const opener = useRef<HTMLElement | null>(null);
   // A layout effect runs before the dialog's own effect moves focus inside it.
   useLayoutEffect(() => {
@@ -20,4 +20,4 @@ export function useReturnFocus(open: boolean) {
     event.preventDefault();
     target.focus();
   }, []);
-}
+};

@@ -12,11 +12,11 @@ export const DEFAULT_ROWS: PanelLayout = { main: 75, bottom: 25 };
  * A saved layout comes from the server as untrusted JSON: use it only when it names exactly these
  * panels with sizes that add up to 100%, else fall back to the defaults.
  */
-export function restoreLayout(
+export const restoreLayout = (
   saved: PanelLayout | undefined,
   ids: readonly string[],
   fallback: PanelLayout
-): PanelLayout {
+): PanelLayout => {
   if (!saved) return fallback;
   const sizes = ids.map((id) => saved[id]);
   const valid = sizes.every(
@@ -26,8 +26,8 @@ export function restoreLayout(
   return valid && Math.abs(total - 100) <= 1
     ? Object.fromEntries(ids.map((id, i) => [id, sizes[i]]))
     : fallback;
-}
+};
 
-export function isCollapsed(layout: PanelLayout | undefined, id: string): boolean {
+export const isCollapsed = (layout: PanelLayout | undefined, id: string): boolean => {
   return (layout?.[id] ?? 1) < 0.5;
-}
+};

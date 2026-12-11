@@ -27,9 +27,9 @@ const BY_EXTENSION: Record<string, string> = {
   '.csproj': 'xml',
 };
 
-export function languageFromPath(path: string): string {
+export const languageFromPath = (path: string): string => {
   const dot = path.lastIndexOf('.');
   const slash = path.lastIndexOf('/');
   if (dot <= slash + 1) return PLAIN_TEXT;
   return BY_EXTENSION[path.slice(dot).toLowerCase()] ?? PLAIN_TEXT;
-}
+};

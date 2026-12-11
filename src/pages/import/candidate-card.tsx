@@ -13,7 +13,13 @@ import type { ImportValues } from './import-schema';
 
 type SelectProps = { id: string; label: string; error?: string; children: ReactNode };
 
-function Select({ id, label, error, children, ...field }: SelectProps & Record<string, unknown>) {
+const Select = ({
+  id,
+  label,
+  error,
+  children,
+  ...field
+}: SelectProps & Record<string, unknown>) => {
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
@@ -32,9 +38,17 @@ function Select({ id, label, error, children, ...field }: SelectProps & Record<s
       ) : null}
     </div>
   );
-}
+};
 
-function Notes({ title, items, tone }: { title: string; items: string[]; tone: 'warn' | 'error' }) {
+const Notes = ({
+  title,
+  items,
+  tone,
+}: {
+  title: string;
+  items: string[];
+  tone: 'warn' | 'error';
+}) => {
   if (items.length === 0) return null;
   return (
     <div role={tone === 'error' ? 'alert' : undefined}>
@@ -48,7 +62,7 @@ function Notes({ title, items, tone }: { title: string; items: string[]; tone: '
       </ul>
     </div>
   );
-}
+};
 
 const formatSize = (bytes: number) =>
   bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
@@ -66,7 +80,7 @@ type CandidateCardProps = {
  * One asset the upload would create (D-44): include it or not, adjust its metadata, and see its files, warnings
  * and errors. File content is never shown or run here, only paths and sizes.
  */
-export function CandidateCard(props: CandidateCardProps) {
+export const CandidateCard = (props: CandidateCardProps) => {
   const { index, candidate, included, register, errors, options } = props;
   const id = (field: string) => `item-${index}-${field}`;
   const fieldErrors = errors.items?.[index];
@@ -204,4 +218,4 @@ export function CandidateCard(props: CandidateCardProps) {
       </CardContent>
     </Card>
   );
-}
+};

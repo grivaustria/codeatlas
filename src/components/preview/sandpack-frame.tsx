@@ -18,11 +18,11 @@ const LEVELS: Record<string, ConsoleLevel> = {
   error: 'error',
 };
 
-function textOf(data: unknown[] | undefined): string {
+const textOf = (data: unknown[] | undefined): string => {
   return (data ?? [])
     .map((item) => (typeof item === 'string' ? item : JSON.stringify(item)))
     .join(' ');
-}
+};
 
 const STATUS: Record<string, PreviewStatus> = {
   initial: 'loading',
@@ -35,7 +35,7 @@ const STATUS: Record<string, PreviewStatus> = {
 type ReporterProps = Pick<PreviewFrameProps, 'runKey' | 'onConsole' | 'onStatus' | 'onError'>;
 
 /** Forwards Sandpack's console, status and errors to the host, and restarts on Run. */
-function Reporter({ runKey, onConsole, onStatus, onError }: ReporterProps) {
+const Reporter = ({ runKey, onConsole, onStatus, onError }: ReporterProps) => {
   const { sandpack } = useSandpack();
   const { logs } = useSandpackConsole({ resetOnPreviewRestart: true, maxMessageCount: 200 });
   const callbacks = useRef({ onConsole, onStatus, onError });
@@ -76,16 +76,16 @@ function Reporter({ runKey, onConsole, onStatus, onError }: ReporterProps) {
   }, [runKey, runSandpack]);
 
   return null;
-}
+};
 
-export function SandpackFrame({
+export const SandpackFrame = ({
   setup,
   bundlerURL,
   runKey,
   onConsole,
   onStatus,
   onError,
-}: PreviewFrameProps) {
+}: PreviewFrameProps) => {
   return (
     <SandpackProvider
       template={setup.template}
@@ -112,4 +112,4 @@ export function SandpackFrame({
       <Reporter runKey={runKey} onConsole={onConsole} onStatus={onStatus} onError={onError} />
     </SandpackProvider>
   );
-}
+};

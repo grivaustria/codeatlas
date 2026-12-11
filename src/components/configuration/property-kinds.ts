@@ -22,21 +22,21 @@ export const COLOR = /^#[0-9a-fA-F]{6}$/;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-function arrayProblem(schema: PropertySchema | null, value: unknown): string | null {
+const arrayProblem = (schema: PropertySchema | null, value: unknown): string | null => {
   if (!Array.isArray(value)) return 'Enter a JSON array, such as [1, 2].';
   const itemKind = schema?.itemKind;
   if (!itemKind) return null;
   return value.every((item) => typeof item === itemKind)
     ? null
     : `Every item must be a ${itemKind}.`;
-}
+};
 
-function numberProblem(schema: PropertySchema | null, value: unknown): string | null {
+const numberProblem = (schema: PropertySchema | null, value: unknown): string | null => {
   if (typeof value !== 'number' || Number.isNaN(value)) return 'Enter a number.';
   if (schema?.min !== undefined && value < schema.min) return `At least ${schema.min}.`;
   if (schema?.max !== undefined && value > schema.max) return `At most ${schema.max}.`;
   return null;
-}
+};
 
 const VALUE_RULES: Record<
   PropertyKind,
@@ -65,13 +65,13 @@ const VALUE_RULES: Record<
 };
 
 /** Why `value` does not fit the property's kind and schema; null when it fits. */
-export function valueProblem(
+export const valueProblem = (
   kind: PropertyKind,
   schema: PropertySchema | null,
   value: unknown
-): string | null {
+): string | null => {
   return VALUE_RULES[kind](schema, value);
-}
+};
 
 const FALLBACKS: Record<PropertyKind, (schema: PropertySchema | null) => unknown> = {
   string: () => '',
@@ -85,7 +85,7 @@ const FALLBACKS: Record<PropertyKind, (schema: PropertySchema | null) => unknown
 };
 
 /** The starting values: each property's default, or a neutral value of its kind. */
-export function defaultValues(properties: readonly VersionProperty[]): PropValues {
+export const defaultValues = (properties: readonly VersionProperty[]): PropValues => {
   return Object.fromEntries(
     properties.map((p) => [
       p.name,
@@ -94,10 +94,10 @@ export function defaultValues(properties: readonly VersionProperty[]): PropValue
         : p.defaultValue,
     ])
   );
-}
+};
 
 /** A Zod schema for a whole set of values, built from the properties (used by the configuration panel). */
-export function valuesSchema(properties: readonly VersionProperty[]) {
+export const valuesSchema = (properties: readonly VersionProperty[]) => {
   return z.record(z.string(), z.unknown()).superRefine((values, ctx) => {
     properties.forEach((p) => {
       const value = values[p.name];
@@ -108,14 +108,14 @@ export function valuesSchema(properties: readonly VersionProperty[]) {
       if (problem) ctx.addIssue({ code: 'custom', path: [p.name], message: problem });
     });
   });
-}
+};
 
 /** Parses JSON text for an object or array control; returns the value or a message. */
-export function parseJsonValue(
+export const parseJsonValue = (
   kind: 'object' | 'array',
   schema: PropertySchema | null,
   text: string
-): { value: unknown } | { problem: string } {
+): { value: unknown } | { problem: string } => {
   try {
     const value: unknown = JSON.parse(text);
     const problem = valueProblem(kind, schema, value);
@@ -123,4 +123,4 @@ export function parseJsonValue(
   } catch {
     return { problem: 'Enter valid JSON.' };
   }
-}
+};

@@ -11,7 +11,7 @@ export type BundlerConfig =
  * `raw` empty → Sandpack's hosted default. Otherwise it must be an https URL (http only for localhost)
  * on an origin other than `appOrigin`.
  */
-export function resolveBundler(raw: string | undefined, appOrigin: string): BundlerConfig {
+export const resolveBundler = (raw: string | undefined, appOrigin: string): BundlerConfig => {
   const value = raw?.trim();
   if (!value) return { status: 'ok', url: undefined };
   let url: URL;
@@ -30,12 +30,12 @@ export function resolveBundler(raw: string | undefined, appOrigin: string): Bund
         'The preview bundler runs on the same origin as CodeAtlas, so previews could read the app.',
     };
   return { status: 'ok', url: url.href };
-}
+};
 
 /** Frame origins the CSP allows: the configured bundler (and its subdomains), or the hosted ones. */
-export function frameOrigins(raw: string | undefined): string[] {
+export const frameOrigins = (raw: string | undefined): string[] => {
   const value = raw?.trim();
   if (!value) return HOSTED_FRAME_ORIGINS;
   const url = new URL(value);
   return [url.origin, `${url.protocol}//*.${url.host}`];
-}
+};

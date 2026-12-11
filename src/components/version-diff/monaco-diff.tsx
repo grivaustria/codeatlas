@@ -12,7 +12,7 @@ configureMonaco();
  * Read-only side-by-side (or inline) diff of one entry (FR-VER-03, D-42). Models live under
  * `file:///diff/…` so they never collide with an open workspace's `file:///workspace/…` models.
  */
-export function MonacoDiff({ path, original, modified, inline }: DiffViewProps) {
+export const MonacoDiff = ({ path, original, modified, inline }: DiffViewProps) => {
   const dark = useDocumentDark();
   return (
     <DiffEditor
@@ -34,4 +34,4 @@ export function MonacoDiff({ path, original, modified, inline }: DiffViewProps) 
       }}
     />
   );
-}
+};

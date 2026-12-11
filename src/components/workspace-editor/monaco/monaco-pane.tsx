@@ -20,13 +20,13 @@ const uriOf = (path: string) => monaco.Uri.parse(modelUri(path));
 const isWorkspaceModel = (uri: { toString: () => string }) =>
   uri.toString().startsWith(WORKSPACE_ROOT);
 
-function severityOf(value: number): DiagnosticSeverity {
+const severityOf = (value: number): DiagnosticSeverity => {
   if (value >= monaco.MarkerSeverity.Error) return 'error';
   if (value >= monaco.MarkerSeverity.Warning) return 'warning';
   return 'info';
-}
+};
 
-function readDiagnostics(): Diagnostic[] {
+const readDiagnostics = (): Diagnostic[] => {
   return monaco.editor
     .getModelMarkers({})
     .filter((m) => isWorkspaceModel(m.resource))
@@ -37,14 +37,14 @@ function readDiagnostics(): Diagnostic[] {
       severity: severityOf(m.severity),
       message: m.message,
     }));
-}
+};
 
 /**
  * The Monaco code surface (FR-EDIT-02). Every workspace file is a model at `file:///workspace/<path>`,
  * so imports between files resolve and TypeScript reports diagnostics for all of them. The code is
  * only edited and type-checked here; it runs only in the preview frame on the bundler's origin.
  */
-export function MonacoPane({ onReady, onDiagnostics, shortcuts }: EditorSurfaceProps) {
+export const MonacoPane = ({ onReady, onDiagnostics, shortcuts }: EditorSurfaceProps) => {
   const files = useWorkspace((s) => s.files);
   const activePath = useWorkspace((s) => s.activePath);
   const settings = useWorkspace((s) => s.settings);
@@ -158,4 +158,4 @@ export function MonacoPane({ onReady, onDiagnostics, shortcuts }: EditorSurfaceP
       }}
     />
   );
-}
+};

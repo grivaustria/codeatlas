@@ -3,9 +3,9 @@ import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 /** Renders with a fresh query client (no retries, no cache shared between tests). */
-export function renderWithQuery(ui: ReactNode) {
+export const renderWithQuery = (ui: ReactNode) => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
-}
+};

@@ -37,7 +37,7 @@ type CategoryDialogProps = {
   parents: Category[];
 };
 
-export function CategoryDialog({ open, onOpenChange, category, parents }: CategoryDialogProps) {
+export const CategoryDialog = ({ open, onOpenChange, category, parents }: CategoryDialogProps) => {
   const save = useSaveReference('categories');
   const {
     register,
@@ -117,4 +117,4 @@ export function CategoryDialog({ open, onOpenChange, category, parents }: Catego
       </DialogContent>
     </Dialog>
   );
-}
+};

@@ -8,7 +8,7 @@ import { DOC_SECTIONS } from '@/constants/doc-sections';
 import type { ContentValues } from './content-schema';
 
 /** Markdown editor with a live, sanitized preview, one section at a time (FR-DOC-01/02). */
-export function DocsSection({ initialSection = 'overview' }: { initialSection?: string }) {
+export const DocsSection = ({ initialSection = 'overview' }: { initialSection?: string }) => {
   const {
     register,
     watch,
@@ -67,4 +67,4 @@ export function DocsSection({ initialSection = 'overview' }: { initialSection?: 
       </div>
     </section>
   );
-}
+};

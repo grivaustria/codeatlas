@@ -2,21 +2,21 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiDownload, apiPaged, apiRequest, ApiError, storeTokens } from '@/api/client';
 import { useAuthStore } from '@/stores/auth-store';
 
-function envelope(
+const envelope = (
   data: unknown,
   meta: Record<string, unknown> = {},
   error = { type: 'NONE', message: 'No error' }
-) {
+) => {
   return JSON.stringify({
     data,
     error,
     meta: { timestamp: '2026-01-01T00:00:00Z', requestId: 'r1', ...meta },
   });
-}
+};
 
-function respond(status: number, body: string) {
+const respond = (status: number, body: string) => {
   return new Response(body, { status, headers: { 'Content-Type': 'application/json' } });
-}
+};
 
 afterEach(() => useAuthStore.getState().setAccessToken(null));
 

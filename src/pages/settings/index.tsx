@@ -16,7 +16,7 @@ const TABS: { kind: SettingsTab; label: string }[] = [
   { kind: 'previewPackages', label: 'Preview packages' },
 ];
 
-export function SettingsPage() {
+export const SettingsPage = () => {
   const [tab, setTab] = useState<SettingsTab>('assetTypes');
   return (
     <div className="flex max-w-4xl flex-col gap-4">
@@ -42,9 +42,9 @@ export function SettingsPage() {
       {tab === 'previewPackages' ? <PreviewPackages /> : <ReferenceTable key={tab} kind={tab} />}
     </div>
   );
-}
+};
 
-function ReferenceTable({ kind }: { kind: ReferenceDialogKind }) {
+const ReferenceTable = ({ kind }: { kind: ReferenceDialogKind }) => {
   const [archived, setArchived] = useState(false);
   const [editing, setEditing] = useState<AssetType | Technology | 'new' | null>(null);
   const list = useReferenceList(kind, { pageSize: 100, isActive: archived ? false : undefined });
@@ -126,4 +126,4 @@ function ReferenceTable({ kind }: { kind: ReferenceDialogKind }) {
       />
     </section>
   );
-}
+};

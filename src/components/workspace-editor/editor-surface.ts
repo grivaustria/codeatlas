@@ -41,6 +41,6 @@ export type EditorSurfaceProps = {
 /** Monaco model URI of a workspace file, so TypeScript resolves imports between files (FR-EDIT-02). */
 export const WORKSPACE_ROOT = 'file:///workspace/';
 
-export function modelUri(path: string): string {
+export const modelUri = (path: string): string => {
   return `${WORKSPACE_ROOT}${path}`;
-}
+};

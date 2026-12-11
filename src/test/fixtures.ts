@@ -4,7 +4,7 @@ import type { VersionDetail } from '@/api/versions';
 import type { Workspace, WorkspaceFile } from '@/api/workspaces';
 
 /** An asset as the API returns it; override what a test cares about. */
-export function assetFixture(overrides: Partial<Asset> = {}): Asset {
+export const assetFixture = (overrides: Partial<Asset> = {}): Asset => {
   return {
     uid: 'a1',
     slug: 'format-bytes',
@@ -26,9 +26,9 @@ export function assetFixture(overrides: Partial<Asset> = {}): Asset {
     copyrightYear: null,
     ...overrides,
   };
-}
+};
 
-export function versionFixture(overrides: Partial<VersionDetail> = {}): VersionDetail {
+export const versionFixture = (overrides: Partial<VersionDetail> = {}): VersionDetail => {
   return {
     version: '1.0.1',
     changeDescription: 'Add the helper',
@@ -68,14 +68,14 @@ export function versionFixture(overrides: Partial<VersionDetail> = {}): VersionD
     properties: [],
     ...overrides,
   };
-}
+};
 
 /** The `{ data, meta }` shape `apiRequest` resolves with. */
-export function result<T>(data: T) {
+export const result = <T>(data: T) => {
   return { data, meta: { timestamp: '', requestId: '' } };
-}
+};
 
-export function workspaceFile(path: string, content: string): WorkspaceFile {
+export const workspaceFile = (path: string, content: string): WorkspaceFile => {
   return {
     path,
     language: 'typescript',
@@ -83,10 +83,10 @@ export function workspaceFile(path: string, content: string): WorkspaceFile {
     sizeBytes: content.length,
     sha256: 'b'.repeat(64),
   };
-}
+};
 
 /** An asset workspace as the API returns it: three files, one empty folder, no session yet. */
-export function workspaceFixture(overrides: Partial<Workspace> = {}): Workspace {
+export const workspaceFixture = (overrides: Partial<Workspace> = {}): Workspace => {
   return {
     uid: 'w1',
     name: 'Format bytes',
@@ -107,10 +107,10 @@ export function workspaceFixture(overrides: Partial<Workspace> = {}): Workspace 
     session: null,
     ...overrides,
   };
-}
+};
 
 /** The built-in licences as the API lists them (seeded reference data). */
-export function licenseFixtures(): License[] {
+export const licenseFixtures = (): License[] => {
   return [
     {
       uid: 'l1',
@@ -135,4 +135,4 @@ export function licenseFixtures(): License[] {
       isActive: true,
     },
   ];
-}
+};

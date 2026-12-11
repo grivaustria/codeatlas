@@ -19,13 +19,13 @@ type RestoreVersionProps = {
  * Restore (FR-VER-03, D-41): the old version's full snapshot becomes a new current version; nothing in the
  * history changes. Then the history opens.
  */
-export function RestoreVersion({
+export const RestoreVersion = ({
   assetUid,
   slug,
   version,
   currentVersion,
   size,
-}: RestoreVersionProps) {
+}: RestoreVersionProps) => {
   const navigate = useNavigate();
   const restore = useRestoreVersion();
   const [open, setOpen] = useState(false);
@@ -55,4 +55,4 @@ export function RestoreVersion({
       />
     </>
   );
-}
+};

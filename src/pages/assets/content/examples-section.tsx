@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { MAX_EXAMPLES, type ContentValues } from './content-schema';
 
 /** Usage examples; helpers can add input/output JSON (shown as data, never evaluated). */
-export function ExamplesSection() {
+export const ExamplesSection = () => {
   const {
     register,
     formState: { errors },
@@ -104,4 +104,4 @@ export function ExamplesSection() {
       </ol>
     </section>
   );
-}
+};

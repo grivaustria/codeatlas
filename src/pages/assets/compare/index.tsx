@@ -16,13 +16,13 @@ const MonacoDiff = lazy(() =>
   import('@/components/version-diff/monaco-diff').then((m) => ({ default: m.MonacoDiff }))
 );
 
-function DefaultDiffView(props: DiffViewProps) {
+const DefaultDiffView = (props: DiffViewProps) => {
   return (
     <Suspense fallback={<LoadingState label="Loading the diff…" />}>
       <MonacoDiff {...props} />
     </Suspense>
   );
-}
+};
 
 const STATUS: Record<DiffStatus, { label: string; variant: 'success' | 'muted' | 'outline' }> = {
   added: { label: 'Added', variant: 'success' },
@@ -44,13 +44,13 @@ type AssetComparePageProps = Pair & {
  * The default pair: the newest older version against `current`, which the server resolves, so a link keeps
  * meaning "the current one" after the next save.
  */
-function defaults(items: VersionSummary[], pair: Pair): { from: string; to: string } {
+const defaults = (items: VersionSummary[], pair: Pair): { from: string; to: string } => {
   const previous = items.find((v) => !v.isCurrent)?.version ?? '';
   return { from: pair.from ?? previous, to: pair.to ?? 'current' };
-}
+};
 
 /** Compare two versions (FR-VER-03, D-42): changed files, docs and properties, side by side. */
-export function AssetComparePage(props: AssetComparePageProps) {
+export const AssetComparePage = (props: AssetComparePageProps) => {
   const { slug, onChange, diffView: DiffView = DefaultDiffView } = props;
   const asset = useAsset(slug);
   const versions = useVersions(asset.data?.uid, { page: 1, pageSize: 100 });
@@ -178,4 +178,4 @@ export function AssetComparePage(props: AssetComparePageProps) {
       ) : null}
     </article>
   );
-}
+};

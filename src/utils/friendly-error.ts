@@ -22,12 +22,12 @@ const CHUNK_FAILED =
   /dynamically imported module|Importing a module script failed|Loading chunk|Failed to fetch dynamically/i;
 
 /** The API joins validation problems as `field: message | field: message`. */
-export function splitValidation(message: string): string[] {
+export const splitValidation = (message: string): string[] => {
   return message
     .split(' | ')
     .map((part) => part.replace(/^[$\w.[\]]+:\s*/, '').trim())
     .filter(Boolean);
-}
+};
 
 const byStatus: Record<number, Omit<FriendlyError, 'details'>> = {
   0: {
@@ -54,7 +54,7 @@ const byStatus: Record<number, Omit<FriendlyError, 'details'>> = {
   429: { kind: 'busy', title: 'Too many attempts', message: 'Wait a minute, then try again.' },
 };
 
-function describeApiError(error: ApiError): FriendlyError {
+const describeApiError = (error: ApiError): FriendlyError => {
   const known = byStatus[error.status];
   if (known) return { ...known, details: [] };
   // A 404 without the API's NOT_FOUND type means the address itself is unknown (an older API version).
@@ -100,9 +100,9 @@ function describeApiError(error: ApiError): FriendlyError {
     message: error.message || 'Try again in a moment.',
     details: [],
   };
-}
+};
 
-export function describeError(error: unknown): FriendlyError {
+export const describeError = (error: unknown): FriendlyError => {
   const text = error instanceof Error ? error.message : String(error ?? '');
   if (CHUNK_FAILED.test(text))
     return {
@@ -120,4 +120,4 @@ export function describeError(error: unknown): FriendlyError {
     message: 'This page ran into an unexpected problem. Try again, or go back to the start page.',
     details: [],
   };
-}
+};

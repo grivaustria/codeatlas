@@ -17,7 +17,7 @@ type HistoryTabProps = {
 };
 
 /** The version history (FR-VER-01, FR-VER-03): view any version and restore an old one as a new version. */
-export function HistoryTab({ assetUid, slug, currentVersion, canRestore }: HistoryTabProps) {
+export const HistoryTab = ({ assetUid, slug, currentVersion, canRestore }: HistoryTabProps) => {
   const [page, setPage] = useState(1);
   const versions = useVersions(assetUid, { page, pageSize: 20 });
 
@@ -96,4 +96,4 @@ export function HistoryTab({ assetUid, slug, currentVersion, canRestore }: Histo
       />
     </div>
   );
-}
+};

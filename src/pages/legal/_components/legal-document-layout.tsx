@@ -13,7 +13,7 @@ const formatDate = (iso: string) =>
  * The one layout for every legal document: title, dates and version, the draft notice, a table of
  * contents, the sections, and links to the other documents. Semantic and readable at any width.
  */
-export function LegalDocumentLayout({ document }: { document: LegalDocument }) {
+export const LegalDocumentLayout = ({ document }: { document: LegalDocument }) => {
   const others = LEGAL_DOCUMENTS.filter((d) => d.slug !== document.slug);
 
   return (
@@ -120,4 +120,4 @@ export function LegalDocumentLayout({ document }: { document: LegalDocument }) {
       </aside>
     </div>
   );
-}
+};

@@ -5,12 +5,12 @@ import { CodeBlock } from '@/components/shared/code-block';
 import { EmptyState } from '@/components/shared/state-views';
 import { cn } from '@/utils/cn';
 
-function formatSize(bytes: number) {
+const formatSize = (bytes: number) => {
   return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
-}
+};
 
 /** File list plus the selected file, read-only and highlighted (FR-LIB-03, FR-LIB-07). */
-export function SourceTab({ files, emptyTitle }: { files: VersionFile[]; emptyTitle: string }) {
+export const SourceTab = ({ files, emptyTitle }: { files: VersionFile[]; emptyTitle: string }) => {
   const [selected, setSelected] = useState(files[0]?.path);
   const file = files.find((f) => f.path === selected) ?? files[0];
 
@@ -45,4 +45,4 @@ export function SourceTab({ files, emptyTitle }: { files: VersionFile[]; emptyTi
       </div>
     </div>
   );
-}
+};

@@ -33,7 +33,7 @@ type AssetDetailPageProps = {
   previewFrame?: ComponentType<PreviewFrameProps>;
 };
 
-export function AssetDetailPage(props: AssetDetailPageProps) {
+export const AssetDetailPage = (props: AssetDetailPageProps) => {
   const { slug, tab = 'overview', onTabChange, previewFrame } = props;
   const asset = useAsset(slug);
   const signedIn = useIsSignedIn();
@@ -168,10 +168,10 @@ export function AssetDetailPage(props: AssetDetailPageProps) {
       />
     </article>
   );
-}
+};
 
 /** Counts one visit per asset per page load (D-12); StrictMode's double effect is ignored. */
-function useViewPing(asset: Asset | undefined) {
+const useViewPing = (asset: Asset | undefined) => {
   const recordView = useRecordAssetView();
   const counted = useRef<string | null>(null);
   const uid = asset?.isActive ? asset.uid : undefined;
@@ -181,9 +181,9 @@ function useViewPing(asset: Asset | undefined) {
     counted.current = uid;
     mutate(uid);
   }, [uid, mutate]);
-}
+};
 
-function AssetContent({
+const AssetContent = ({
   asset,
   tab,
   onTabChange,
@@ -193,7 +193,7 @@ function AssetContent({
   tab: DetailTab;
   onTabChange: (tab: DetailTab) => void;
   previewFrame?: ComponentType<PreviewFrameProps>;
-}) {
+}) => {
   const signedIn = useIsSignedIn();
   const version = useVersion(asset.uid, 'current', Boolean(asset.currentVersion));
   const files = version.data?.files ?? [];
@@ -243,15 +243,15 @@ function AssetContent({
       </div>
     </div>
   );
-}
+};
 
-function OverviewPanel({
+const OverviewPanel = ({
   asset,
   version,
 }: {
   asset: Asset;
   version: { docs: { section: string; markdown: string }[] } | undefined;
-}) {
+}) => {
   const overview = version?.docs.find((d) => d.section === 'overview');
   return (
     <div className="flex flex-col gap-4">
@@ -273,4 +273,4 @@ function OverviewPanel({
       <LicensePanel asset={asset} />
     </div>
   );
-}
+};

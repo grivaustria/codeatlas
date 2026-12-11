@@ -12,7 +12,7 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { TagDialog } from './tag-dialog';
 
 /** Owner page: every tag with its asset count; create, rename, archive and restore (FR-TAG-01). */
-export function TagsPage() {
+export const TagsPage = () => {
   const [archived, setArchived] = useState(false);
   const [term, setTerm] = useState('');
   const [page, setPage] = useState(1);
@@ -119,4 +119,4 @@ export function TagsPage() {
       />
     </div>
   );
-}
+};

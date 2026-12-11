@@ -4,7 +4,7 @@ import { getAsset, listAssets } from './assets.api';
 import { assetKeys } from './assets.keys';
 import type { AssetListParams } from './assets.types';
 
-export function useAssets(params: AssetListParams, enabled = true) {
+export const useAssets = (params: AssetListParams, enabled = true) => {
   const signedIn = useIsSignedIn();
   return useQuery({
     queryKey: assetKeys.list(params, signedIn),
@@ -12,13 +12,13 @@ export function useAssets(params: AssetListParams, enabled = true) {
     placeholderData: keepPreviousData,
     enabled,
   });
-}
+};
 
-export function useAsset(slugOrUid: string | undefined) {
+export const useAsset = (slugOrUid: string | undefined) => {
   const signedIn = useIsSignedIn();
   return useQuery({
     queryKey: assetKeys.detail(slugOrUid ?? '', signedIn),
     queryFn: ({ signal }) => getAsset(slugOrUid!, signal),
     enabled: Boolean(slugOrUid),
   });
-}
+};

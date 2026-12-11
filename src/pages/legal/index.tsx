@@ -4,7 +4,7 @@ import { LEGAL_DOCUMENTS, legalDocument } from './_content/legal-documents';
 import type { LegalSlug } from './legal.types';
 
 /** `/legal`: every legal document with a one-line summary. Public. */
-export function LegalIndexPage() {
+export const LegalIndexPage = () => {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
       <h1 className="text-2xl font-semibold">Legal</h1>
@@ -27,9 +27,9 @@ export function LegalIndexPage() {
       </ul>
     </div>
   );
-}
+};
 
 /** `/legal/<slug>`: one legal document. The router only passes known slugs. Public. */
-export function LegalDocumentPage({ slug }: { slug: LegalSlug }) {
+export const LegalDocumentPage = ({ slug }: { slug: LegalSlug }) => {
   return <LegalDocumentLayout document={legalDocument(slug)} />;
-}
+};

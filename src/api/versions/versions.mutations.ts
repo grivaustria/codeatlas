@@ -7,17 +7,17 @@ import { versionKeys } from './versions.keys';
 import type { RestoreInput, VersionInput } from './versions.types';
 
 /** Saves a snapshot as a new version (D-13). */
-export function useCreateVersion() {
+export const useCreateVersion = () => {
   const invalidate = useInvalidateAfterVersion();
   return useMutation({
     mutationFn: ({ assetUid, input }: { assetUid: string; input: VersionInput }) =>
       createVersion(assetUid, input),
     onSuccess: invalidate,
   });
-}
+};
 
 /** Restores a version as a new current one (D-41). */
-export function useRestoreVersion() {
+export const useRestoreVersion = () => {
   const invalidate = useInvalidateAfterVersion();
   return useMutation({
     mutationFn: ({
@@ -31,10 +31,10 @@ export function useRestoreVersion() {
     }) => restoreVersion(assetUid, version, input),
     onSuccess: invalidate,
   });
-}
+};
 
 /** A new version changes histories, currentVersion, updatedAt and docs search. */
-function useInvalidateAfterVersion() {
+const useInvalidateAfterVersion = () => {
   const queryClient = useQueryClient();
   return () => {
     queryClient.invalidateQueries({ queryKey: versionKeys.all });
@@ -42,4 +42,4 @@ function useInvalidateAfterVersion() {
     queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
     queryClient.invalidateQueries({ queryKey: searchKeys.all });
   };
-}
+};

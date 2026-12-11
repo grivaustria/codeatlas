@@ -30,7 +30,7 @@ const workspace = workspaceFixture({
   },
 });
 
-function renderEditor(withExport = true) {
+const renderEditor = (withExport = true) => {
   const order: string[] = [];
   const onSave = vi.fn(async () => {
     order.push('save');
@@ -51,7 +51,7 @@ function renderEditor(withExport = true) {
     />
   );
   return { onSave, onExportZip, order };
-}
+};
 
 describe('WorkspaceEditor → Download ZIP', () => {
   it('saves unsaved drafts first, then downloads the saved files', async () => {

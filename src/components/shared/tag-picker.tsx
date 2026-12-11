@@ -19,7 +19,7 @@ type TagPickerProps = {
 };
 
 /** Multi-select of tags as toggle buttons, with a filter box and optional inline create. */
-export function TagPicker({
+export const TagPicker = ({
   id,
   label,
   options,
@@ -27,7 +27,7 @@ export function TagPicker({
   onChange,
   onCreate,
   max = 20,
-}: TagPickerProps) {
+}: TagPickerProps) => {
   const [filter, setFilter] = useState('');
   const [creating, setCreating] = useState(false);
   const term = filter.trim().toLowerCase();
@@ -107,4 +107,4 @@ export function TagPicker({
       </p>
     </fieldset>
   );
-}
+};

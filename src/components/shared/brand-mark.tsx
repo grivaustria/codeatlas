@@ -13,7 +13,7 @@ type BrandMarkProps = {
  * you pull out). Strokes follow the text colour, the sort uses the `brand` token, so it works in both themes.
  * Logo files for use outside the app: `public/brand/` (design guideline, Logo).
  */
-export function BrandMark({ size = 24, label, className }: BrandMarkProps) {
+export const BrandMark = ({ size = 24, label, className }: BrandMarkProps) => {
   const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true };
   const compact = size < 40;
   return (
@@ -44,4 +44,4 @@ export function BrandMark({ size = 24, label, className }: BrandMarkProps) {
       )}
     </svg>
   );
-}
+};

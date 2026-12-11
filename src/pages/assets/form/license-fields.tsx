@@ -20,7 +20,7 @@ type LicenseFieldsProps = {
  * Licence and copyright notice for an asset (legal programme Phase 3). Shared by Register / Edit, Promote and
  * Import. Nothing is preselected: the owner chooses; Public needs all three (the server enforces it too).
  */
-export function LicenseFields({ idPrefix = '', licenses, fields, errors }: LicenseFieldsProps) {
+export const LicenseFields = ({ idPrefix = '', licenses, fields, errors }: LicenseFieldsProps) => {
   const id = (name: string) => `${idPrefix}${name}`;
   const licenseError = errors?.licenseCode;
   // FormField links its own hint and error; the shared "required for Public" hint is added to each field.
@@ -96,4 +96,4 @@ export function LicenseFields({ idPrefix = '', licenses, fields, errors }: Licen
       </div>
     </fieldset>
   );
-}
+};

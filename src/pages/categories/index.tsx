@@ -9,14 +9,14 @@ import { useIsSignedIn } from '@/stores/auth-store';
 import { CategoryDialog } from './category-dialog';
 
 /** Parents first, then their children, so the list reads as a tree. */
-function asTree(categories: Category[]): Category[] {
+const asTree = (categories: Category[]): Category[] => {
   const roots = categories.filter(
     (c) => !c.parentUid || !categories.some((p) => p.uid === c.parentUid)
   );
   return roots.flatMap((root) => [root, ...categories.filter((c) => c.parentUid === root.uid)]);
-}
+};
 
-export function CategoriesPage() {
+export const CategoriesPage = () => {
   const signedIn = useIsSignedIn();
   const [archived, setArchived] = useState(false);
   const [editing, setEditing] = useState<Category | 'new' | null>(null);
@@ -103,4 +103,4 @@ export function CategoriesPage() {
       ) : null}
     </div>
   );
-}
+};

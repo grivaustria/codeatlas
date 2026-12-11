@@ -12,6 +12,6 @@ export const DETAIL_TABS = [
 
 export type DetailTab = (typeof DETAIL_TABS)[number]['id'];
 
-export function isDetailTab(value: unknown): value is DetailTab {
+export const isDetailTab = (value: unknown): value is DetailTab => {
   return DETAIL_TABS.some((t) => t.id === value);
-}
+};

@@ -11,11 +11,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { loginSchema, type LoginValues } from './login-schema';
 
 /** On this page a 401 means wrong credentials, not an expired session. */
-function isWrongCredentials(error: unknown): boolean {
+const isWrongCredentials = (error: unknown): boolean => {
   return error instanceof ApiError && error.status === 401;
-}
+};
 
-export function LoginPage({ redirectTo }: { redirectTo?: string }) {
+export const LoginPage = ({ redirectTo }: { redirectTo?: string }) => {
   const login = useLogin();
   const navigate = useNavigate();
   const {
@@ -70,4 +70,4 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
       </CardContent>
     </Card>
   );
-}
+};

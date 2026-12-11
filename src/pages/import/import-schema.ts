@@ -30,7 +30,7 @@ export const importSchema = z.object({ items: z.array(itemSchema) }).superRefine
 export type ImportValues = z.infer<typeof importSchema>;
 
 /** The preview's suggestions as form values; candidates with errors start (and stay) excluded. */
-export function toImportValues(candidates: ImportCandidate[]): ImportValues {
+export const toImportValues = (candidates: ImportCandidate[]): ImportValues => {
   return {
     items: candidates.map((c) => ({
       include: c.errors.length === 0,
@@ -44,13 +44,13 @@ export function toImportValues(candidates: ImportCandidate[]): ImportValues {
       ...licenseDefaults(),
     })),
   };
-}
+};
 
 /** The included rows as the confirm body; each keeps its candidate's index and fingerprint (D-43). */
-export function toImportChoices(
+export const toImportChoices = (
   candidates: ImportCandidate[],
   values: ImportValues
-): ImportChoice[] {
+): ImportChoice[] => {
   return values.items.flatMap((item, i) =>
     item.include
       ? [
@@ -68,4 +68,4 @@ export function toImportChoices(
         ]
       : []
   );
-}
+};

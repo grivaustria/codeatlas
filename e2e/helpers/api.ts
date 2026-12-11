@@ -5,7 +5,7 @@ export type SeededAsset = { uid: string; slug: string; name: string };
 type Envelope<T> = { data: T };
 
 /** An API client signed in as the owner, for setting up data a journey starts from (real backend, no mocks). */
-export async function ownerApi(): Promise<APIRequestContext> {
+export const ownerApi = async (): Promise<APIRequestContext> => {
   const anonymous = await request.newContext({ baseURL: API_URL });
   const login = await anonymous.post('/api/auth/login', { data: OWNER });
   if (!login.ok()) throw new Error(`Owner sign-in failed: ${login.status()}`);
@@ -15,14 +15,14 @@ export async function ownerApi(): Promise<APIRequestContext> {
     baseURL: API_URL,
     extraHTTPHeaders: { Authorization: `Bearer ${data.accessToken}` },
   });
-}
+};
 
 /** A Private React component with the given files as its version 1.1.0. */
-export async function seedComponent(
+export const seedComponent = async (
   api: APIRequestContext,
   name: string,
   files: { path: string; content: string }[]
-): Promise<SeededAsset> {
+): Promise<SeededAsset> => {
   const created = await api.post('/api/assets', {
     data: {
       name,
@@ -39,16 +39,16 @@ export async function seedComponent(
   });
   if (!version.ok()) throw new Error(`Saving files for ${name} failed: ${version.status()}`);
   return asset;
-}
+};
 
 /** A scratch workspace (never an asset) holding these files; returns its uid. */
-export async function seedScratch(
+export const seedScratch = async (
   api: APIRequestContext,
   name: string,
   template: 'react-ts' | 'vanilla-ts' | 'static' | null,
   files: { path: string; content: string }[]
-): Promise<string> {
+): Promise<string> => {
   const created = await api.post('/api/workspaces', { data: { name, template, files } });
   if (!created.ok()) throw new Error(`Creating scratch ${name} failed: ${created.status()}`);
   return ((await created.json()) as Envelope<{ uid: string }>).data.uid;
-}
+};

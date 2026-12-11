@@ -19,7 +19,7 @@ const TONES: Record<DiagnosticSeverity, string> = {
 };
 
 /** Compile diagnostics grouped by file; selecting one jumps to it in the editor. */
-export function DiagnosticsPanel({ diagnostics, onSelect }: DiagnosticsPanelProps) {
+export const DiagnosticsPanel = ({ diagnostics, onSelect }: DiagnosticsPanelProps) => {
   if (diagnostics.length === 0) {
     return <p className="text-muted-foreground p-3 text-sm">No problems found.</p>;
   }
@@ -59,4 +59,4 @@ export function DiagnosticsPanel({ diagnostics, onSelect }: DiagnosticsPanelProp
       ))}
     </ul>
   );
-}
+};

@@ -41,7 +41,7 @@ type LibraryPageProps = {
   onSearchChange: (patch: Partial<LibrarySearch>) => void;
 };
 
-export function LibraryPage({ section, search, onSearchChange }: LibraryPageProps) {
+export const LibraryPage = ({ section, search, onSearchChange }: LibraryPageProps) => {
   const meta = sectionByName(section);
   const signedIn = useIsSignedIn();
   const categories = useReferenceOptions('categories');
@@ -220,4 +220,4 @@ export function LibraryPage({ section, search, onSearchChange }: LibraryPageProp
       ) : null}
     </div>
   );
-}
+};

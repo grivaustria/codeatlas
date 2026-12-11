@@ -33,7 +33,7 @@ type EditorPreviewProps = {
  * The editor's preview: the current buffers (saved or not) in the bundler's frame (FR-RUN-01/02), with
  * viewport presets (FR-RUN-05) and, when the base version has properties, a Props panel (D-33).
  */
-export function EditorPreview(props: EditorPreviewProps) {
+export const EditorPreview = (props: EditorPreviewProps) => {
   const { runKey, ranFiles, properties = [], frame, ...callbacks } = props;
   const files = useWorkspace((s) => s.files);
   const autoRefresh = useWorkspace((s) => s.settings.autoRefresh);
@@ -82,4 +82,4 @@ export function EditorPreview(props: EditorPreviewProps) {
       </div>
     </section>
   );
-}
+};

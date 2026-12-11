@@ -4,7 +4,7 @@ import { STORAGE_KEYS } from '@/constants/storage-keys';
 type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
 
 /** A boolean UI preference remembered in localStorage under an allow-listed key. */
-export function useLocalFlag(key: StorageKey, initial = false) {
+export const useLocalFlag = (key: StorageKey, initial = false) => {
   const [value, setValue] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem(key);
@@ -27,4 +27,4 @@ export function useLocalFlag(key: StorageKey, initial = false) {
   );
 
   return [value, update] as const;
-}
+};

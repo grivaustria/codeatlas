@@ -29,7 +29,7 @@ const WORKERS: Record<string, () => Worker> = {
 let configured = false;
 
 /** Idempotent: workers, local bundle, TypeScript options and React type definitions. */
-export function configureMonaco() {
+export const configureMonaco = () => {
   if (configured) return monaco;
   configured = true;
 
@@ -67,6 +67,6 @@ export function configureMonaco() {
     ts.javascriptDefaults.addExtraLib(content, path);
   }
   return monaco;
-}
+};
 
 export type Monaco = typeof monaco;

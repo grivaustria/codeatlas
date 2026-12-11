@@ -7,15 +7,15 @@ import type {
   ImportResult,
 } from './import-export.types';
 
-function uploadForm(files: File[], choices?: ImportChoice[]): FormData {
+const uploadForm = (files: File[], choices?: ImportChoice[]): FormData => {
   const form = new FormData();
   files.forEach((file) => form.append('files', file, file.name));
   if (choices) form.append('choices', JSON.stringify({ items: choices }));
   return form;
-}
+};
 
 /** Reads the upload on the server and reports what it would create; nothing is written (D-43). */
-export async function previewImport(files: File[]): Promise<ImportPreview> {
+export const previewImport = async (files: File[]): Promise<ImportPreview> => {
   return (
     await apiRequest<ImportPreview>(ENDPOINTS.imports.preview, {
       method: 'POST',
@@ -23,10 +23,13 @@ export async function previewImport(files: File[]): Promise<ImportPreview> {
       auth: true,
     })
   ).data;
-}
+};
 
 /** Sends the same upload again with the owner's choices; all chosen assets are created or none. */
-export async function confirmImport(files: File[], choices: ImportChoice[]): Promise<ImportResult> {
+export const confirmImport = async (
+  files: File[],
+  choices: ImportChoice[]
+): Promise<ImportResult> => {
   return (
     await apiRequest<ImportResult>(ENDPOINTS.imports.confirm, {
       method: 'POST',
@@ -34,10 +37,10 @@ export async function confirmImport(files: File[], choices: ImportChoice[]): Pro
       auth: true,
     })
   ).data;
-}
+};
 
 /** Downloads an export ZIP (D-46) or npm package (D-50); visitors reach Public versions only (server-side). */
-export function downloadExport(target: ExportTarget): Promise<Download> {
+export const downloadExport = (target: ExportTarget): Promise<Download> => {
   if (target.kind === 'version') {
     const suffix = target.part === 'docs' ? '-docs' : '';
     return apiDownload(
@@ -63,4 +66,4 @@ export function downloadExport(target: ExportTarget): Promise<Download> {
     body: { uids: target.assetUids },
     auth: true,
   });
-}
+};

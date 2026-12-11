@@ -8,12 +8,12 @@ import { confirmImport, downloadExport, previewImport } from './import-export.ap
 import type { ExportTarget, ImportChoice } from './import-export.types';
 
 /** A preview writes nothing, so it invalidates nothing. */
-export function usePreviewImport() {
+export const usePreviewImport = () => {
   return useMutation({ mutationFn: (files: File[]) => previewImport(files) });
-}
+};
 
 /** Imported assets appear in lists, the dashboard, search and tag counts. */
-export function useConfirmImport() {
+export const useConfirmImport = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ files, choices }: { files: File[]; choices: ImportChoice[] }) =>
@@ -25,10 +25,10 @@ export function useConfirmImport() {
       queryClient.invalidateQueries({ queryKey: tagKeys.all });
     },
   });
-}
+};
 
 /** Downloads an export and hands it to the browser as a file; reads only, so nothing to invalidate. */
-export function useDownloadExport() {
+export const useDownloadExport = () => {
   return useMutation({
     mutationFn: async (target: ExportTarget) => {
       const file = await downloadExport(target);
@@ -36,4 +36,4 @@ export function useDownloadExport() {
       return file.fileName;
     },
   });
-}
+};

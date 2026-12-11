@@ -21,7 +21,7 @@ export const MAX_DEPENDENCIES = 50;
 
 const bytes = (text: string) => new TextEncoder().encode(text).length;
 
-function jsonProblem(text: string): string | null {
+const jsonProblem = (text: string): string | null => {
   if (text.trim().length === 0) return null;
   try {
     JSON.parse(text);
@@ -29,7 +29,7 @@ function jsonProblem(text: string): string | null {
   } catch {
     return 'Enter valid JSON.';
   }
-}
+};
 
 const NPM_NAME = /^(?=.{1,214}$)(@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/;
 const NUGET_NAME = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$/;
@@ -134,10 +134,10 @@ export const contentSchema = z
 export type ContentValues = z.infer<typeof contentSchema>;
 
 /** Form values from a snapshot: every doc section gets a row so each has a textarea. */
-export function toFormValues(
+export const toFormValues = (
   body: SnapshotBody,
   assetNames: Record<string, string>
-): ContentValues {
+): ContentValues => {
   return {
     files: body.files.map((f) => ({
       path: f.path,
@@ -164,10 +164,10 @@ export function toFormValues(
     })),
     properties: (body.properties ?? []).map(toPropertyRow),
   };
-}
+};
 
 /** The request body from valid form values; blank docs and optional fields are left out. */
-export function toSnapshotBodyFromForm(values: ContentValues): SnapshotBody {
+export const toSnapshotBodyFromForm = (values: ContentValues): SnapshotBody => {
   const blank = (v: string) => (v.trim().length === 0 ? null : v);
   return {
     files: values.files.map((f) => ({
@@ -194,4 +194,4 @@ export function toSnapshotBodyFromForm(values: ContentValues): SnapshotBody {
     ),
     properties: values.properties.map(toPropertyBody),
   };
-}
+};

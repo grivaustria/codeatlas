@@ -5,13 +5,13 @@ import { snap } from '../helpers/screenshot';
 const SUITE = 'keyboard';
 
 /** A visible focus indicator: an outline or a ring (box-shadow) on the focused element. */
-async function hasFocusIndicator(locator: Locator) {
+const hasFocusIndicator = async (locator: Locator) => {
   return locator.evaluate((element) => {
     const style = getComputedStyle(element);
     const outline = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0;
     return outline || style.boxShadow !== 'none';
   });
-}
+};
 
 test.describe('Keyboard', () => {
   test('the first Tab offers a skip link to the page content', async ({ page }, testInfo) => {

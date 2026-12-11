@@ -18,7 +18,7 @@ vi.mock('@tanstack/react-router', async () => (await import('@/test/router-mock'
 const request = vi.mocked(apiRequest);
 
 /** Stands in for Monaco's DiffEditor (needs a browser): shows both sides as text. */
-function PlainDiff({ path, original, modified, inline }: DiffViewProps) {
+const PlainDiff = ({ path, original, modified, inline }: DiffViewProps) => {
   return (
     <div role="region" aria-label={`Plain diff of ${path}`}>
       <pre aria-label="Before">{original}</pre>
@@ -26,7 +26,7 @@ function PlainDiff({ path, original, modified, inline }: DiffViewProps) {
       <p>{inline ? 'inline' : 'side by side'}</p>
     </div>
   );
-}
+};
 
 const entries: VersionDiffEntry[] = [
   { path: 'a.ts', kind: 'file', status: 'modified', fromText: 'one', toText: 'two' },
@@ -66,13 +66,13 @@ beforeEach(() => {
   );
 });
 
-function renderPage(pair: { from?: string; to?: string } = {}) {
+const renderPage = (pair: { from?: string; to?: string } = {}) => {
   const onChange = vi.fn();
   renderWithQuery(
     <AssetComparePage slug="format-bytes" {...pair} onChange={onChange} diffView={PlainDiff} />
   );
   return { onChange };
-}
+};
 
 describe('AssetComparePage', () => {
   it('compares the previous version with the current one by default and shows the first change', async () => {

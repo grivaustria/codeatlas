@@ -21,7 +21,7 @@ type ConfigPanelProps = {
  * Controls built from a version's property schema (FR-RUN-01, D-32). Only valid values reach `onChange`, so
  * the preview always receives data that fits the schema (D-33).
  */
-export function ConfigPanel({ properties, onChange, source }: ConfigPanelProps) {
+export const ConfigPanel = ({ properties, onChange, source }: ConfigPanelProps) => {
   const defaults = useMemo(() => defaultValues(properties), [properties]);
   const schema = useMemo(() => valuesSchema(properties), [properties]);
   const { control, reset, formState } = useForm<PropValues>({
@@ -109,4 +109,4 @@ export function ConfigPanel({ properties, onChange, source }: ConfigPanelProps) 
       ) : null}
     </section>
   );
-}
+};

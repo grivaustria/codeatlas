@@ -31,7 +31,7 @@ const properties: VersionProperty[] = [
   },
 ];
 
-function renderEditor(workspace: Workspace, props?: VersionProperty[]) {
+const renderEditor = (workspace: Workspace, props?: VersionProperty[]) => {
   renderWithQuery(
     <WorkspaceEditor
       workspace={workspace}
@@ -43,7 +43,7 @@ function renderEditor(workspace: Workspace, props?: VersionProperty[]) {
       properties={props}
     />
   );
-}
+};
 
 const react = workspaceFixture({
   files: [workspaceFile('preview.tsx', 'export default (p: { open: boolean }) => null;')],

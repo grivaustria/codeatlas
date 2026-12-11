@@ -4,7 +4,7 @@ import { listPreviewDependencies } from './preview.api';
 import { previewKeys } from './preview.keys';
 
 /** The allow-list; `template` narrows it to one template, undefined returns every template. */
-export function usePreviewDependencies(template?: string, enabled = true) {
+export const usePreviewDependencies = (template?: string, enabled = true) => {
   const signedIn = useIsSignedIn();
   return useQuery({
     queryKey: previewKeys.list(template, signedIn),
@@ -12,4 +12,4 @@ export function usePreviewDependencies(template?: string, enabled = true) {
     enabled,
     staleTime: 5 * 60_000,
   });
-}
+};

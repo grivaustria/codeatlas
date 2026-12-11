@@ -3,24 +3,24 @@ import { STORAGE_KEYS } from '@/constants/storage-keys';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 
-function readPreference(): ThemePreference {
+const readPreference = (): ThemePreference => {
   try {
     const saved = localStorage.getItem(STORAGE_KEYS.theme);
     return saved === 'light' || saved === 'dark' ? saved : 'system';
   } catch {
     return 'system';
   }
-}
+};
 
-function systemPrefersDark(): boolean {
+const systemPrefersDark = (): boolean => {
   return (
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-color-scheme: dark)').matches
   );
-}
+};
 
 /** Light/dark via the `dark` class on <html>; components only use theme tokens (never `dark:`). */
-export function useTheme() {
+export const useTheme = () => {
   const [preference, setPreference] = useState<ThemePreference>(readPreference);
   const resolved: 'light' | 'dark' =
     preference === 'system' ? (systemPrefersDark() ? 'dark' : 'light') : preference;
@@ -45,4 +45,4 @@ export function useTheme() {
   );
 
   return { preference, resolved, setTheme, toggle };
-}
+};
