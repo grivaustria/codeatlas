@@ -54,8 +54,7 @@ export default defineConfig([
   },
   {
     // shadcn/ui primitives are copied in as the generator writes them (function declarations); D20 does not apply.
-    // src/stores/auth-store.ts is a do-not-touch file (CLAUDE.md §6); it converts when the owner allows the edit.
-    files: ['src/components/ui/**/*.tsx', 'src/stores/auth-store.ts'],
+    files: ['src/components/ui/**/*.tsx'],
     rules: { 'func-style': 'off' },
   },
 ]);
