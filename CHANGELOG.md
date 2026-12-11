@@ -7,7 +7,7 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 ## [Unreleased]
 
 ### Changed
-- Frontend code style: every function is an arrow function (`const fnName = () => {}`) and every shape a `type`, enforced by ESLint (`func-style: expression`, `prefer-arrow-callback`, no `const x = function`). 399 functions converted. `src/components/ui/` and the do-not-touch `src/stores/auth-store.ts` are exempt for now. No behaviour change.
+- Frontend code style: every function is an arrow function (`const fnName = () => {}`) and every shape a `type`, enforced by ESLint (`func-style: expression`, `prefer-arrow-callback`, no `const x = function`). 402 functions converted. Only `src/components/ui/` (shadcn primitives) is exempt. No behaviour change.
 - The API now deploys on Vercel instead of Render. Vercel builds it from `backend/Dockerfile` with its Container runtime when the release branch is pushed, like the web app. The `vX.Y.Z` tag workflow (`deploy.yml`) no longer pushes an image to GHCR or calls a Render deploy hook: it migrates the database, waits for the live API to report the new version and runs the smoke test. `RENDER_DEPLOY_HOOK` is no longer needed. The API version now comes from `<Version>` in `backend/Directory.Build.props`, bumped at each release with `package.json`, because Vercel builds the image without build arguments.
 
 ### Fixed

@@ -15,23 +15,23 @@ export const useAuthStore = create<AuthState>((set) => ({
   setAccessToken: (accessToken) => set({ accessToken }),
 }));
 
-export function readRefreshToken(): string | null {
+export const readRefreshToken = (): string | null => {
   try {
     return sessionStorage.getItem(STORAGE_KEYS.refreshToken);
   } catch {
     return null;
   }
-}
+};
 
-export function writeRefreshToken(token: string | null) {
+export const writeRefreshToken = (token: string | null) => {
   try {
     if (token) sessionStorage.setItem(STORAGE_KEYS.refreshToken, token);
     else sessionStorage.removeItem(STORAGE_KEYS.refreshToken);
   } catch {
     // Storage blocked (private mode): the session then lasts until the page reloads.
   }
-}
+};
 
-export function useIsSignedIn(): boolean {
+export const useIsSignedIn = (): boolean => {
   return useAuthStore((s) => s.accessToken !== null);
-}
+};
