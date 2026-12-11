@@ -27,7 +27,9 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) =>
     : fallback;
 
 /** Settings from the server are untrusted JSON: keep known keys, in range. */
-export function normalizeSettings(raw: Partial<EditorSettings> | null | undefined): EditorSettings {
+export const normalizeSettings = (
+  raw: Partial<EditorSettings> | null | undefined
+): EditorSettings => {
   return {
     fontSize: clamp(raw?.fontSize, 10, 28, DEFAULT_SETTINGS.fontSize),
     tabSize: clamp(raw?.tabSize, 1, 8, DEFAULT_SETTINGS.tabSize),
@@ -36,7 +38,7 @@ export function normalizeSettings(raw: Partial<EditorSettings> | null | undefine
     autoRefresh:
       typeof raw?.autoRefresh === 'boolean' ? raw.autoRefresh : DEFAULT_SETTINGS.autoRefresh,
   };
-}
+};
 
 export type WorkspaceState = {
   /** Current buffers by path. */
@@ -70,23 +72,23 @@ export type WorkspaceState = {
 type Data = Pick<WorkspaceState, 'files' | 'folders' | 'openTabs' | 'activePath'>;
 
 /** Keeps only folders that would otherwise vanish (nothing below them), as the server does. */
-function pruneFolders(files: Record<string, string>, folders: readonly string[]): string[] {
+const pruneFolders = (files: Record<string, string>, folders: readonly string[]): string[] => {
   const occupied = allFolders(Object.keys(files), []);
   folders.forEach((f) => ancestors(f).forEach((a) => occupied.add(a)));
   return [...new Set(folders)].filter((f) => !occupied.has(f)).sort();
-}
+};
 
 /** After a delete, keeps the parent folder visible when it became empty (as an IDE does). */
-function keepParent(data: Data, removed: string): string[] {
+const keepParent = (data: Data, removed: string): string[] => {
   const parent = parentOf(removed);
   return parent ? pruneFolders(data.files, [...data.folders, parent]) : data.folders;
-}
+};
 
-function filesFrom(workspace: Workspace): Record<string, string> {
+const filesFrom = (workspace: Workspace): Record<string, string> => {
   return Object.fromEntries(workspace.files.map((f) => [f.path, f.content]));
-}
+};
 
-export function createWorkspaceStore(workspace: Workspace) {
+export const createWorkspaceStore = (workspace: Workspace) => {
   return createStore<WorkspaceState>()((set) => {
     const fromServer = (w: Workspace) => {
       const files = filesFrom(w);
@@ -196,27 +198,27 @@ export function createWorkspaceStore(workspace: Workspace) {
         set((s) => ({ settings: normalizeSettings({ ...s.settings, ...settings }) })),
     };
   });
-}
+};
 
 export type WorkspaceStore = StoreApi<WorkspaceState>;
 
-export function isFileDirty(state: Pick<WorkspaceState, 'files' | 'saved'>, path: string) {
+export const isFileDirty = (state: Pick<WorkspaceState, 'files' | 'saved'>, path: string) => {
   return state.files[path] !== state.saved[path];
-}
+};
 
 /** Any unsaved change: content, added, removed or renamed files, or folders. */
-export function isWorkspaceDirty(
+export const isWorkspaceDirty = (
   state: Pick<WorkspaceState, 'files' | 'saved' | 'folders' | 'savedFolders'>
-) {
+) => {
   const paths = Object.keys(state.files);
   return (
     paths.length !== Object.keys(state.saved).length ||
     paths.some((p) => isFileDirty(state, p)) ||
     [...state.folders].sort().join('\n') !== [...state.savedFolders].sort().join('\n')
   );
-}
+};
 
-export function toSaveInput(state: WorkspaceState): WorkspaceSaveInput {
+export const toSaveInput = (state: WorkspaceState): WorkspaceSaveInput => {
   return {
     revision: state.revision,
     files: Object.keys(state.files)
@@ -224,10 +226,10 @@ export function toSaveInput(state: WorkspaceState): WorkspaceSaveInput {
       .map((path) => ({ path, content: state.files[path] })),
     folders: state.folders,
   };
-}
+};
 
 /** Tabs of files not saved yet are left out; the server would drop them anyway (D-21). */
-export function toSessionInput(state: WorkspaceState): WorkspaceSessionInput {
+export const toSessionInput = (state: WorkspaceState): WorkspaceSessionInput => {
   const openTabs = state.openTabs.filter((p) => p in state.saved);
   return {
     openTabs,
@@ -236,18 +238,18 @@ export function toSessionInput(state: WorkspaceState): WorkspaceSessionInput {
     layout: state.layout,
     settings: state.settings,
   };
-}
+};
 
 export const WorkspaceStoreContext = createContext<WorkspaceStore | null>(null);
 
-export function useWorkspace<T>(selector: (state: WorkspaceState) => T): T {
+export const useWorkspace = <T>(selector: (state: WorkspaceState) => T): T => {
   const store = useContext(WorkspaceStoreContext);
   if (!store) throw new Error('useWorkspace must be used inside a WorkspaceEditor.');
   return useStore(store, selector);
-}
+};
 
-export function useWorkspaceStoreApi(): WorkspaceStore {
+export const useWorkspaceStoreApi = (): WorkspaceStore => {
   const store = useContext(WorkspaceStoreContext);
   if (!store) throw new Error('useWorkspaceStoreApi must be used inside a WorkspaceEditor.');
   return store;
-}
+};

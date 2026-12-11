@@ -36,7 +36,7 @@ type PromoteFormProps = Omit<PromoteDialogProps, 'open'> & {
   options: AssetFieldOptions;
 };
 
-function PromoteForm({ uid, name, dirty, revision, options, onOpenChange }: PromoteFormProps) {
+const PromoteForm = ({ uid, name, dirty, revision, options, onOpenChange }: PromoteFormProps) => {
   const navigate = useNavigate();
   const promote = usePromoteScratch();
   const {
@@ -87,13 +87,13 @@ function PromoteForm({ uid, name, dirty, revision, options, onOpenChange }: Prom
       </DialogFooter>
     </form>
   );
-}
+};
 
 /**
  * Scratch → Register (FR-SCR-02, D-36): registers an asset whose version 1.0.0 holds the saved files, and
  * the scratch project becomes that asset's workspace. Never automatic.
  */
-export function PromoteDialog(props: PromoteDialogProps) {
+export const PromoteDialog = (props: PromoteDialogProps) => {
   const { open, onOpenChange, uid } = props;
   const workspace = useWorkspace(uid, open);
   const types = useReferenceOptions('assetTypes');
@@ -135,4 +135,4 @@ export function PromoteDialog(props: PromoteDialogProps) {
       </DialogContent>
     </Dialog>
   );
-}
+};

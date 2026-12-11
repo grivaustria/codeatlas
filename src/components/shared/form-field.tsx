@@ -14,7 +14,7 @@ type FormFieldProps = ComponentProps<typeof Input> & {
  * Label + input + hint + error, wired for screen readers. Use with React Hook Form:
  * `<FormField id="name" label="Name" error={errors.name} {...register('name')} />`.
  */
-export function FormField({ id, label, error, hint, ...input }: FormFieldProps) {
+export const FormField = ({ id, label, error, hint, ...input }: FormFieldProps) => {
   const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null]
     .filter(Boolean)
     .join(' ');
@@ -39,4 +39,4 @@ export function FormField({ id, label, error, hint, ...input }: FormFieldProps) 
       ) : null}
     </div>
   );
-}
+};

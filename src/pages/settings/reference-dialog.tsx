@@ -51,7 +51,7 @@ const LABELS = {
   },
 } as const;
 
-export function ReferenceDialog({ kind, open, onOpenChange, item }: ReferenceDialogProps) {
+export const ReferenceDialog = ({ kind, open, onOpenChange, item }: ReferenceDialogProps) => {
   const save = useSaveReference(kind);
   const labels = LABELS[kind];
   const extra = item ? ('language' in item ? item.language : (item.description ?? '')) : '';
@@ -127,4 +127,4 @@ export function ReferenceDialog({ kind, open, onOpenChange, item }: ReferenceDia
       </DialogContent>
     </Dialog>
   );
-}
+};

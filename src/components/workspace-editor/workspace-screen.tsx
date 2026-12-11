@@ -36,7 +36,7 @@ type WorkspaceScreenProps = {
  * The editor wired to the workspace API: saves, session, template and (asset workspaces only) Reset.
  * Shared by the asset editor and the Scratch Workspace (D-35).
  */
-export function WorkspaceScreen(props: WorkspaceScreenProps) {
+export const WorkspaceScreen = (props: WorkspaceScreenProps) => {
   const { workspace, header, surface, previewFrame, onReload, onDirtyChange, properties } = props;
   const saveFiles = useSaveWorkspaceFiles();
   const saveSession = useSaveWorkspaceSession();
@@ -144,4 +144,4 @@ export function WorkspaceScreen(props: WorkspaceScreenProps) {
       </div>
     </div>
   );
-}
+};

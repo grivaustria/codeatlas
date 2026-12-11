@@ -15,7 +15,7 @@ import { AssetFields } from './asset-fields';
 import { assetSchema, licenseDefaults, toAssetInput, type AssetValues } from './asset-schema';
 
 /** Create (no slug) or edit (slug) an asset's metadata. */
-export function AssetFormPage({ slug, typeCode }: { slug?: string; typeCode?: string }) {
+export const AssetFormPage = ({ slug, typeCode }: { slug?: string; typeCode?: string }) => {
   const existing = useAsset(slug);
   const types = useReferenceOptions('assetTypes');
   const categories = useReferenceOptions('categories');
@@ -41,7 +41,7 @@ export function AssetFormPage({ slug, typeCode }: { slug?: string; typeCode?: st
       }}
     />
   );
-}
+};
 
 type Options = {
   types: AssetType[];
@@ -51,7 +51,7 @@ type Options = {
   tags: Tag[];
 };
 
-function AssetForm({
+const AssetForm = ({
   asset,
   defaultType,
   options,
@@ -59,7 +59,7 @@ function AssetForm({
   asset?: Asset;
   defaultType?: string;
   options: Options;
-}) {
+}) => {
   const navigate = useNavigate();
   const save = useSaveAsset();
   const saveTags = useSetAssetTags();
@@ -136,4 +136,4 @@ function AssetForm({
       </div>
     </form>
   );
-}
+};

@@ -17,7 +17,7 @@ type JsonControlProps = {
  * Validated JSON text for object and array properties (D-32). Invalid text shows a message and keeps the
  * last valid value, so the preview never receives a broken configuration.
  */
-export function JsonControl({ id, label, kind, schema, value, onChange }: JsonControlProps) {
+export const JsonControl = ({ id, label, kind, schema, value, onChange }: JsonControlProps) => {
   const [text, setText] = useState(() => JSON.stringify(value, null, 2));
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -52,4 +52,4 @@ export function JsonControl({ id, label, kind, schema, value, onChange }: JsonCo
       ) : null}
     </div>
   );
-}
+};

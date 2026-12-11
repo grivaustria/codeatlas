@@ -37,13 +37,13 @@ const TOKEN_CLASSES: [string[], string][] = [
   [['punctuation', 'operator'], 'text-muted-foreground'],
 ];
 
-function classFor(types: string[]): string | undefined {
+const classFor = (types: string[]): string | undefined => {
   return TOKEN_CLASSES.find(([names]) => names.some((n) => types.includes(n)))?.[1];
-}
+};
 
-function prismLanguage(language: string | undefined): string {
+const prismLanguage = (language: string | undefined): string => {
   return PRISM_LANGUAGE[(language ?? '').toLowerCase()] ?? 'plain';
-}
+};
 
 type CodeBlockProps = {
   code: string;
@@ -58,7 +58,7 @@ type CodeBlockProps = {
  * Read-only code with syntax highlighting and a copy button. Stored code is untrusted (D-06): it is
  * rendered as React text tokens only, never as HTML.
  */
-export function CodeBlock({ code, language, title, className }: CodeBlockProps) {
+export const CodeBlock = ({ code, language, title, className }: CodeBlockProps) => {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -107,4 +107,4 @@ export function CodeBlock({ code, language, title, className }: CodeBlockProps) 
       </Highlight>
     </figure>
   );
-}
+};

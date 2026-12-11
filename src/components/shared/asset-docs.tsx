@@ -5,7 +5,7 @@ import { EmptyState } from '@/components/shared/state-views';
 import { docSectionLabel } from '@/constants/doc-sections';
 
 /** Every documentation section in order, rendered as sanitized Markdown (FR-DOC-01/02). */
-export function AssetDocs({
+export const AssetDocs = ({
   docs,
   slug,
   editable,
@@ -14,7 +14,7 @@ export function AssetDocs({
   slug: string;
   /** Owner: show links into the Markdown editor (with live preview). */
   editable: boolean;
-}) {
+}) => {
   const edit = (section: string, label: string) =>
     editable ? (
       <Link
@@ -56,4 +56,4 @@ export function AssetDocs({
       ))}
     </div>
   );
-}
+};

@@ -43,7 +43,7 @@ const previewWorkspace = (overrides: Partial<Workspace> = {}) =>
     ...overrides,
   });
 
-function renderEditor(workspace: Workspace = previewWorkspace()) {
+const renderEditor = (workspace: Workspace = previewWorkspace()) => {
   const onTemplateChange = vi.fn(async () => undefined);
   renderWithQuery(
     <WorkspaceEditor
@@ -57,15 +57,15 @@ function renderEditor(workspace: Workspace = previewWorkspace()) {
     />
   );
   return { onTemplateChange };
-}
+};
 
 /** jsdom: focus directly, the panel library cancels pointerdown on zero-size boxes (see editor test). */
-async function typeInto(element: HTMLElement, text: string) {
+const typeInto = async (element: HTMLElement, text: string) => {
   element.focus();
   if (element instanceof HTMLTextAreaElement)
     element.setSelectionRange(element.value.length, element.value.length);
   await userEvent.type(element, text, { skipClick: true });
-}
+};
 
 const frame = () => within(screen.getByRole('region', { name: 'Preview frame' }));
 /** The frame mounts once the allow-list has loaded. */

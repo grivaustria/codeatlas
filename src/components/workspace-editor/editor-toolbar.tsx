@@ -59,28 +59,28 @@ type EditorToolbarProps = {
   onTemplateChange: (template: PreviewTemplate | null) => void;
 };
 
-function ToolButton({
+const ToolButton = ({
   label,
   children,
   ...props
-}: ComponentProps<typeof Button> & { label: string }) {
+}: ComponentProps<typeof Button> & { label: string }) => {
   return (
     <Button variant="ghost" size="sm" aria-label={label} title={label} {...props}>
       {children}
     </Button>
   );
-}
+};
 
-function Group({ children, label }: { children: ReactNode; label: string }) {
+const Group = ({ children, label }: { children: ReactNode; label: string }) => {
   return (
     <div role="group" aria-label={label} className="flex items-center gap-0.5 border-r pr-1">
       {children}
     </div>
   );
-}
+};
 
 /** Save, Create version (Ctrl+Shift+S), Run (Ctrl+Enter), preview template, Format, Undo/Redo, Find, panel toggles, Download, Reset and settings (FR-EDIT-03). */
-export function EditorToolbar(props: EditorToolbarProps) {
+export const EditorToolbar = (props: EditorToolbarProps) => {
   const { dirty, saving, commands, panels, onSave, onTogglePanel, onReset, baseVersion } = props;
   const { onRun, onTemplateChange } = props;
   const template = useWorkspace((s) => s.template);
@@ -227,4 +227,4 @@ export function EditorToolbar(props: EditorToolbarProps) {
       </Dialog>
     </div>
   );
-}
+};

@@ -28,7 +28,7 @@ const COMPONENTS: Components = {
  * (rehype-sanitize, GitHub's schema) and `javascript:` style URLs are removed. Never uses
  * dangerouslySetInnerHTML.
  */
-export function MarkdownView({ markdown, className }: { markdown: string; className?: string }) {
+export const MarkdownView = ({ markdown, className }: { markdown: string; className?: string }) => {
   return (
     <div
       className={cn(
@@ -53,4 +53,4 @@ export function MarkdownView({ markdown, className }: { markdown: string; classN
       </ReactMarkdown>
     </div>
   );
-}
+};

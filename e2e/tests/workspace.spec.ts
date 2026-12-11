@@ -7,7 +7,7 @@ const SUITE = 'workspace';
 const run = Date.now().toString(36);
 
 /** Replaces a file's code in Monaco (insertText behaves like a paste: no auto-closed brackets). */
-async function replaceCode(page: Page, path: string, code: string) {
+const replaceCode = async (page: Page, path: string, code: string) => {
   const name = path.split('/').pop() ?? path;
   await page
     .getByRole('tree', { name: 'Workspace files' })
@@ -18,7 +18,7 @@ async function replaceCode(page: Page, path: string, code: string) {
   await editor.focus();
   await page.keyboard.press('ControlOrMeta+A');
   await page.keyboard.insertText(code);
-}
+};
 
 test.describe.serial('Workspace editor and versions', () => {
   let asset: SeededAsset;

@@ -7,15 +7,15 @@ const SUITE = 'import-export';
 const run = Date.now().toString(36);
 const fileName = `e2e-format-size-${run}.ts`;
 
-async function previewAndImport(
+const previewAndImport = async (
   page: Page,
   files: { name: string; mimeType: string; buffer: Buffer }[]
-) {
+) => {
   await page.goto('/import');
   await page.getByLabel('Choose files or drop them here').setInputFiles(files);
   await page.getByRole('button', { name: 'Preview import' }).click();
   return page.getByRole('button', { name: /^Import \d+ assets?$/ });
-}
+};
 
 test.describe.serial('Import and export', () => {
   let assetName = '';

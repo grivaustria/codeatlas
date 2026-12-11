@@ -7,7 +7,7 @@ import { surfaceCommands } from './surface-commands';
  * A textarea stand-in for Monaco (which needs a real browser). It is passed through the editor's
  * `surface` prop, so the shell, store and toolbar run for real and only `@/api/client` is mocked (E3).
  */
-export function PlainSurface({ onReady, onDiagnostics }: EditorSurfaceProps) {
+export const PlainSurface = ({ onReady, onDiagnostics }: EditorSurfaceProps) => {
   const activePath = useWorkspace((s) => s.activePath);
   const content = useWorkspace((s) => (s.activePath ? s.files[s.activePath] : ''));
   const setContent = useWorkspace((s) => s.setContent);
@@ -34,4 +34,4 @@ export function PlainSurface({ onReady, onDiagnostics }: EditorSurfaceProps) {
       onChange={(event) => setContent(activePath, event.target.value)}
     />
   );
-}
+};

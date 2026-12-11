@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { describeError } from '@/utils/friendly-error';
 
-function ErrorLayout({
+const ErrorLayout = ({
   title,
   message,
   reload,
@@ -10,7 +10,7 @@ function ErrorLayout({
   title: string;
   message: string;
   reload?: boolean;
-}) {
+}) => {
   return (
     <main className="mx-auto flex max-w-md flex-col items-start gap-3 px-6 py-20">
       <h1 className="text-2xl font-semibold">{title}</h1>
@@ -27,19 +27,19 @@ function ErrorLayout({
       </div>
     </main>
   );
-}
+};
 
-export function NotFoundPage() {
+export const NotFoundPage = () => {
   return (
     <ErrorLayout
       title="Page not found"
       message="The address may be mistyped, or the page has moved."
     />
   );
-}
+};
 
 /** Route-level error boundary: friendly text, never a stack trace. */
-export function RouteErrorPage({ error }: { error: unknown }) {
+export const RouteErrorPage = ({ error }: { error: unknown }) => {
   const problem = describeError(error);
   return <ErrorLayout title={problem.title} message={problem.message} reload />;
-}
+};

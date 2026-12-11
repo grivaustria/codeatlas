@@ -6,7 +6,7 @@ import type { PreviewFrameProps } from '@/components/preview/preview-types';
  * `frame`/`previewFrame` props, so the real panel, builder and editor run and only `@/api/client` is
  * mocked (E3). It shows what it was given and reports console output, status and a compile error.
  */
-export function PlainFrame({ setup, runKey, onConsole, onStatus, onError }: PreviewFrameProps) {
+export const PlainFrame = ({ setup, runKey, onConsole, onStatus, onError }: PreviewFrameProps) => {
   const broken = Object.values(setup.files).some((code) => code.includes('BROKEN'));
 
   useEffect(() => {
@@ -27,4 +27,4 @@ export function PlainFrame({ setup, runKey, onConsole, onStatus, onError }: Prev
       <pre aria-label="Preview props">{setup.files['/__codeatlas/props.json'] ?? ''}</pre>
     </div>
   );
-}
+};

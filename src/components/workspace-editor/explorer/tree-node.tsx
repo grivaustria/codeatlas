@@ -17,7 +17,7 @@ type TreeNodeProps = {
 };
 
 /** One tree row (role treeitem) and, when expanded, its children. Focus is roving (one tab stop). */
-export function TreeNode(props: TreeNodeProps) {
+export const TreeNode = (props: TreeNodeProps) => {
   const { node, depth, expanded, focused, activePath, isDirty, onActivate, onFocus } = props;
   const isFolder = node.kind === 'folder';
   const isOpen = isFolder && expanded.has(node.path);
@@ -91,4 +91,4 @@ export function TreeNode(props: TreeNodeProps) {
       ) : null}
     </li>
   );
-}
+};

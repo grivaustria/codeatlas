@@ -6,7 +6,7 @@ import { saveTag, setTagActive } from './tags.api';
 import { tagKeys } from './tags.keys';
 import type { TagInput } from './tags.types';
 
-function useInvalidateTags() {
+const useInvalidateTags = () => {
   const queryClient = useQueryClient();
   return () => {
     queryClient.invalidateQueries({ queryKey: tagKeys.all });
@@ -15,20 +15,20 @@ function useInvalidateTags() {
     queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
     queryClient.invalidateQueries({ queryKey: searchKeys.all });
   };
-}
+};
 
-export function useSaveTag() {
+export const useSaveTag = () => {
   const invalidate = useInvalidateTags();
   return useMutation({
     mutationFn: ({ input, uid }: { input: TagInput; uid?: string }) => saveTag(input, uid),
     onSuccess: invalidate,
   });
-}
+};
 
-export function useSetTagActive() {
+export const useSetTagActive = () => {
   const invalidate = useInvalidateTags();
   return useMutation({
     mutationFn: ({ uid, active }: { uid: string; active: boolean }) => setTagActive(uid, active),
     onSuccess: invalidate,
   });
-}
+};

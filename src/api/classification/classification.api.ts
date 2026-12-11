@@ -10,35 +10,35 @@ import type {
 } from './classification.types';
 
 /** Licences (read-only reference data): the first 100, in display order. */
-export function listLicenses(signal?: AbortSignal): Promise<Paged<License>> {
+export const listLicenses = (signal?: AbortSignal): Promise<Paged<License>> => {
   return apiPaged<License>(ENDPOINTS.licenses.list, { query: { pageSize: 100 }, signal });
-}
+};
 
 /** The three reference resources share one REST shape: list, get, create, update, archive, restore. */
-export function listReference<K extends ReferenceKind>(
+export const listReference = <K extends ReferenceKind>(
   kind: K,
   params: ReferenceParams,
   signal?: AbortSignal
-): Promise<Paged<EntityOf[K]>> {
+): Promise<Paged<EntityOf[K]>> => {
   return apiPaged<EntityOf[K]>(ENDPOINTS[kind].list, { query: params, auth: true, signal });
-}
+};
 
-export async function saveReference<K extends ReferenceKind>(
+export const saveReference = async <K extends ReferenceKind>(
   kind: K,
   input: InputOf[K],
   uid?: string
-): Promise<EntityOf[K]> {
+): Promise<EntityOf[K]> => {
   const path = uid ? ENDPOINTS[kind].item(uid) : ENDPOINTS[kind].list;
   return (
     await apiRequest<EntityOf[K]>(path, { method: uid ? 'PUT' : 'POST', body: input, auth: true })
   ).data;
-}
+};
 
-export async function setReferenceActive<K extends ReferenceKind>(
+export const setReferenceActive = async <K extends ReferenceKind>(
   kind: K,
   uid: string,
   active: boolean
-): Promise<EntityOf[K]> {
+): Promise<EntityOf[K]> => {
   const path = `${ENDPOINTS[kind].item(uid)}/${active ? 'restore' : 'archive'}`;
   return (await apiRequest<EntityOf[K]>(path, { method: 'POST', auth: true })).data;
-}
+};

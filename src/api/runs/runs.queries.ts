@@ -10,16 +10,16 @@ export const isActiveRun = (run: Run | undefined) =>
   run?.status === 'queued' || run?.status === 'running';
 
 /** Deployment configuration: it does not change while the app is open. */
-export function useRunAvailability() {
+export const useRunAvailability = () => {
   return useQuery({
     queryKey: runKeys.availability(),
     queryFn: ({ signal }) => getRunAvailability(signal),
     staleTime: Infinity,
   });
-}
+};
 
 /** A run, polled while it is queued or running; a finished run never changes again. */
-export function useRun(uid: string | null) {
+export const useRun = (uid: string | null) => {
   return useQuery({
     queryKey: runKeys.item(uid ?? ''),
     queryFn: ({ signal }) => getRun(uid!, signal),
@@ -27,4 +27,4 @@ export function useRun(uid: string | null) {
     refetchInterval: (query) => (isActiveRun(query.state.data) ? RUN_POLL_MS : false),
     refetchOnWindowFocus: false,
   });
-}
+};

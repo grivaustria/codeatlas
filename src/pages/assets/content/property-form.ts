@@ -62,7 +62,7 @@ const lines = (text: string) =>
 const numberOrUndefined = (text: string) => (text.trim() === '' ? undefined : Number(text));
 
 /** The JSON schema a row describes; only the keys of its kind. */
-export function rowSchema(row: PropertyRow): PropertySchema | null {
+export const rowSchema = (row: PropertyRow): PropertySchema | null => {
   if (row.kind === 'select' || row.kind === 'multiselect') return { options: lines(row.options) };
   if (row.kind === 'number') {
     const kept = Object.entries({
@@ -82,10 +82,10 @@ export function rowSchema(row: PropertyRow): PropertySchema | null {
   }
   if (row.kind === 'array' && row.itemKind) return { itemKind: row.itemKind };
   return null;
-}
+};
 
 /** The default a row's text means for its kind; undefined when blank, or a problem. */
-export function rowDefault(row: PropertyRow): { value: unknown } | { problem: string } {
+export const rowDefault = (row: PropertyRow): { value: unknown } | { problem: string } => {
   const text = row.defaultText.trim();
   if (text === '') return { value: undefined };
   if (row.kind === 'string') return { value: row.defaultText };
@@ -103,9 +103,12 @@ export function rowDefault(row: PropertyRow): { value: unknown } | { problem: st
     }
   }
   return { value: text };
-}
+};
 
-function schemaProblem(row: PropertyRow, schema: PropertySchema | null): [string, string] | null {
+const schemaProblem = (
+  row: PropertyRow,
+  schema: PropertySchema | null
+): [string, string] | null => {
   const numbers: [keyof PropertyRow, string][] = [
     ['min', row.min],
     ['max', row.max],
@@ -127,13 +130,13 @@ function schemaProblem(row: PropertyRow, schema: PropertySchema | null): [string
   if (ml !== undefined && (!Number.isInteger(ml) || ml < 1 || ml > 100000))
     return ['maxLength', 'A whole number from 1 to 100000.'];
   return null;
-}
+};
 
 /** Adds an issue per invalid property row; `at` builds the issue path under the rows' field name. */
-export function checkPropertyRows(
+export const checkPropertyRows = (
   rows: readonly PropertyRow[],
   addIssue: (index: number, field: keyof PropertyRow, message: string) => void
-) {
+) => {
   const names = new Set<string>();
   rows.forEach((row, i) => {
     const name = row.name.trim();
@@ -156,17 +159,17 @@ export function checkPropertyRows(
     const valueIssue = valueProblem(row.kind, schema, parsed.value);
     if (valueIssue) addIssue(i, 'defaultText', valueIssue);
   });
-}
+};
 
-function defaultText(kind: PropertyKind, value: unknown): string {
+const defaultText = (kind: PropertyKind, value: unknown): string => {
   if (value === null || value === undefined) return '';
   if (kind === 'string' || kind === 'select' || kind === 'color') return String(value);
   if (kind === 'multiselect' && Array.isArray(value)) return value.join('\n');
   if (kind === 'object' || kind === 'array') return JSON.stringify(value, null, 2);
   return String(value);
-}
+};
 
-export function toPropertyRow(p: PropertyBody): PropertyRow {
+export const toPropertyRow = (p: PropertyBody): PropertyRow => {
   const s = p.schema ?? {};
   return {
     name: p.name,
@@ -182,10 +185,10 @@ export function toPropertyRow(p: PropertyBody): PropertyRow {
     itemKind: s.itemKind ?? '',
     defaultText: defaultText(p.kind, p.defaultValue),
   };
-}
+};
 
 /** A valid row as the request body. */
-export function toPropertyBody(row: PropertyRow): PropertyBody {
+export const toPropertyBody = (row: PropertyRow): PropertyBody => {
   const parsed = rowDefault(row);
   return {
     name: row.name.trim(),
@@ -195,4 +198,4 @@ export function toPropertyBody(row: PropertyRow): PropertyBody {
     defaultValue: 'value' in parsed && parsed.value !== undefined ? parsed.value : null,
     isRequired: row.isRequired,
   };
-}
+};

@@ -4,7 +4,7 @@ import { baseName } from '@/utils/workspace-tree';
 import { isFileDirty, useWorkspace } from './workspace-store';
 
 /** Open files as tabs with an unsaved dot; closing a dirty tab keeps its buffer (FR-EDIT-04). */
-export function EditorTabs() {
+export const EditorTabs = () => {
   const openTabs = useWorkspace((s) => s.openTabs);
   const activePath = useWorkspace((s) => s.activePath);
   const files = useWorkspace((s) => s.files);
@@ -57,4 +57,4 @@ export function EditorTabs() {
       })}
     </div>
   );
-}
+};

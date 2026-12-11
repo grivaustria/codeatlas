@@ -12,11 +12,11 @@ export type CspInput = {
   apiOrigin?: string;
 };
 
-export function scriptHash(body: string): string {
+export const scriptHash = (body: string): string => {
   return `'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`;
-}
+};
 
-export function buildCsp({ inlineScripts, frameOrigins, apiOrigin }: CspInput): string {
+export const buildCsp = ({ inlineScripts, frameOrigins, apiOrigin }: CspInput): string => {
   const directives: [string, string[]][] = [
     ['default-src', ["'self'"]],
     ['script-src', ["'self'", ...inlineScripts.map(scriptHash)]],
@@ -32,9 +32,9 @@ export function buildCsp({ inlineScripts, frameOrigins, apiOrigin }: CspInput): 
     ['form-action', ["'self'"]],
   ];
   return directives.map(([name, values]) => `${name} ${values.join(' ')}`).join('; ');
-}
+};
 
 /** The bodies of inline (no `src`) <script> elements in an HTML document. */
-export function inlineScriptBodies(html: string): string[] {
+export const inlineScriptBodies = (html: string): string[] => {
   return [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
-}
+};

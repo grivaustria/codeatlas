@@ -12,15 +12,15 @@ type PropertyControlProps = {
   onChange: (value: unknown) => void;
 };
 
-function FieldError({ id, error }: { id: string; error?: string }) {
+const FieldError = ({ id, error }: { id: string; error?: string }) => {
   return error ? (
     <p id={`${id}-error`} role="alert" className="text-destructive text-xs">
       {error}
     </p>
   ) : null;
-}
+};
 
-function TextControl({ property, value, error, onChange }: PropertyControlProps) {
+const TextControl = ({ property, value, error, onChange }: PropertyControlProps) => {
   const id = `prop-${property.name}`;
   const common = {
     id,
@@ -40,9 +40,9 @@ function TextControl({ property, value, error, onChange }: PropertyControlProps)
       <FieldError id={id} error={error} />
     </div>
   );
-}
+};
 
-function NumberControl({ property, value, error, onChange }: PropertyControlProps) {
+const NumberControl = ({ property, value, error, onChange }: PropertyControlProps) => {
   const id = `prop-${property.name}`;
   const shown = typeof value === 'number' && !Number.isNaN(value) ? value : '';
   return (
@@ -62,9 +62,9 @@ function NumberControl({ property, value, error, onChange }: PropertyControlProp
       <FieldError id={id} error={error} />
     </div>
   );
-}
+};
 
-function BooleanControl({ property, value, onChange }: PropertyControlProps) {
+const BooleanControl = ({ property, value, onChange }: PropertyControlProps) => {
   const id = `prop-${property.name}`;
   return (
     <div className="flex items-center gap-2">
@@ -78,9 +78,9 @@ function BooleanControl({ property, value, onChange }: PropertyControlProps) {
       <Label htmlFor={id}>{property.label}</Label>
     </div>
   );
-}
+};
 
-function SelectControl({ property, value, error, onChange }: PropertyControlProps) {
+const SelectControl = ({ property, value, error, onChange }: PropertyControlProps) => {
   const id = `prop-${property.name}`;
   return (
     <div className="flex flex-col gap-1.5">
@@ -100,9 +100,9 @@ function SelectControl({ property, value, error, onChange }: PropertyControlProp
       <FieldError id={id} error={error} />
     </div>
   );
-}
+};
 
-function MultiSelectControl({ property, value, error, onChange }: PropertyControlProps) {
+const MultiSelectControl = ({ property, value, error, onChange }: PropertyControlProps) => {
   const chosen = Array.isArray(value) ? value : [];
   const options = property.schema?.options ?? [];
   const toggle = (option: string, on: boolean) =>
@@ -124,9 +124,9 @@ function MultiSelectControl({ property, value, error, onChange }: PropertyContro
       <FieldError id={`prop-${property.name}`} error={error} />
     </fieldset>
   );
-}
+};
 
-function ColorControl({ property, value, error, onChange }: PropertyControlProps) {
+const ColorControl = ({ property, value, error, onChange }: PropertyControlProps) => {
   const id = `prop-${property.name}`;
   const color = typeof value === 'string' ? value : '#000000';
   return (
@@ -145,10 +145,10 @@ function ColorControl({ property, value, error, onChange }: PropertyControlProps
       <FieldError id={id} error={error} />
     </div>
   );
-}
+};
 
 /** One control for one property, chosen by its kind (D-32). */
-export function PropertyControl(props: PropertyControlProps) {
+export const PropertyControl = (props: PropertyControlProps) => {
   const { property, value, onChange } = props;
   if (property.kind === 'object' || property.kind === 'array')
     return (
@@ -167,4 +167,4 @@ export function PropertyControl(props: PropertyControlProps) {
   if (property.kind === 'multiselect') return <MultiSelectControl {...props} />;
   if (property.kind === 'color') return <ColorControl {...props} />;
   return <TextControl {...props} />;
-}
+};

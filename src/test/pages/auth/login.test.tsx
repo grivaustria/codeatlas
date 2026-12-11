@@ -14,14 +14,14 @@ vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }));
 
 const request = vi.mocked(apiRequest);
 
-function renderLogin() {
+const renderLogin = () => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
       <LoginPage />
     </QueryClientProvider>
   );
-}
+};
 
 beforeEach(() => {
   request.mockReset();

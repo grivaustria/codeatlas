@@ -7,7 +7,7 @@ const run = Date.now().toString(36);
 const publicName = `E2E Public Badge ${run}`;
 const privateName = `E2E Private Panel ${run}`;
 
-async function register(page: Page, name: string, visibility: 'Public' | 'Private') {
+const register = async (page: Page, name: string, visibility: 'Public' | 'Private') => {
   await page.goto('/assets/new');
   await page.getByLabel('Name').fill(name);
   await page.getByLabel('Summary').fill(`${name}: fictional asset made by the E2E suite.`);
@@ -22,7 +22,7 @@ async function register(page: Page, name: string, visibility: 'Public' | 'Privat
   await page.getByRole('button', { name: 'Register' }).click();
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
   return page.url();
-}
+};
 
 test.describe.serial('Assets', () => {
   let privateUrl = '';

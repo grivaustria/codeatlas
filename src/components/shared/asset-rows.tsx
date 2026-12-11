@@ -3,22 +3,22 @@ import { Lock } from 'lucide-react';
 import type { Asset } from '@/api/assets';
 import { Badge } from '@/components/ui/badge';
 
-function formatDate(iso: string) {
+const formatDate = (iso: string) => {
   return new Date(iso).toLocaleDateString(undefined, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
   });
-}
+};
 
 /** Compact asset rows: name (link), summary, type/technology badges, private marker, date. */
-export function AssetRows({
+export const AssetRows = ({
   assets,
   dateOf = 'updated',
 }: {
   assets: Asset[];
   dateOf?: 'created' | 'updated';
-}) {
+}) => {
   return (
     <ul className="divide-y rounded-lg border">
       {assets.map((asset) => (
@@ -64,4 +64,4 @@ export function AssetRows({
       ))}
     </ul>
   );
-}
+};

@@ -3,7 +3,7 @@ import { ErrorState, LoadingState } from '@/components/shared/state-views';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 /** A signed-in-only page (guarded in the router). */
-export function AccountPage() {
+export const AccountPage = () => {
   const me = useCurrentUser();
 
   return (
@@ -27,4 +27,4 @@ export function AccountPage() {
       </CardContent>
     </Card>
   );
-}
+};

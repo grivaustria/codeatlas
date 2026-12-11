@@ -17,7 +17,7 @@ type ScratchWorkspacePageProps = {
 };
 
 /** A scratch project in the shared editor (FR-SCR-01, D-35), with Promote to asset (FR-SCR-02). */
-export function ScratchWorkspacePage({ uid, surface, previewFrame }: ScratchWorkspacePageProps) {
+export const ScratchWorkspacePage = ({ uid, surface, previewFrame }: ScratchWorkspacePageProps) => {
   const workspace = useWorkspace(uid);
   const [loadCount, setLoadCount] = useState(0);
   const [dirty, setDirty] = useState(false);
@@ -69,4 +69,4 @@ export function ScratchWorkspacePage({ uid, surface, previewFrame }: ScratchWork
       />
     </>
   );
-}
+};

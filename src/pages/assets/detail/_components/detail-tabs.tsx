@@ -8,7 +8,7 @@ type DetailTabsProps = {
   hasTests: boolean;
 };
 
-export function DetailTabs({ active, onChange, hasTests }: DetailTabsProps) {
+export const DetailTabs = ({ active, onChange, hasTests }: DetailTabsProps) => {
   const tabs = DETAIL_TABS.filter((t) => t.id !== 'tests' || hasTests);
   return (
     <div className="flex flex-wrap items-center gap-1 border-b" role="tablist" aria-label="Asset">
@@ -33,4 +33,4 @@ export function DetailTabs({ active, onChange, hasTests }: DetailTabsProps) {
       ))}
     </div>
   );
-}
+};

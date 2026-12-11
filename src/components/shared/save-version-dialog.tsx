@@ -48,7 +48,7 @@ type SaveVersionDialogProps = {
  * Saving never overwrites history (FR-VER-01/02): the owner picks the semver bump (patch preselected),
  * sees the next number and describes the change; the server creates the new immutable version.
  */
-export function SaveVersionDialog(props: SaveVersionDialogProps) {
+export const SaveVersionDialog = (props: SaveVersionDialogProps) => {
   const { open, onOpenChange, baseVersion, onSubmit, onSaved } = props;
   const { title = 'Save as a new version', confirmLabel = 'Save version' } = props;
   const intro =
@@ -137,4 +137,4 @@ export function SaveVersionDialog(props: SaveVersionDialogProps) {
       </DialogContent>
     </Dialog>
   );
-}
+};

@@ -31,7 +31,7 @@ const workspace = workspaceFixture({
   },
 });
 
-function renderEditor(overrides: Partial<Workspace> = {}) {
+const renderEditor = (overrides: Partial<Workspace> = {}) => {
   const ws = { ...workspace, ...overrides };
   const onSave = vi.fn(async () => ({ ...ws, revision: 5 }));
   const onCreateVersion = vi.fn(async () => versionFixture({ version: '1.1.0' }));
@@ -47,7 +47,7 @@ function renderEditor(overrides: Partial<Workspace> = {}) {
     />
   );
   return { onSave, onCreateVersion };
-}
+};
 
 describe('WorkspaceEditor → Create version', () => {
   it('saves unsaved drafts first, then creates the version from the saved revision', async () => {

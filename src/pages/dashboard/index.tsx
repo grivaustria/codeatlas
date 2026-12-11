@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { sectionByTypeCode } from '@/constants/library-sections';
 import { useIsSignedIn } from '@/stores/auth-store';
 
-export function DashboardPage() {
+export const DashboardPage = () => {
   const summary = useDashboardSummary();
   const signedIn = useIsSignedIn();
 
@@ -124,9 +124,9 @@ export function DashboardPage() {
       ) : null}
     </div>
   );
-}
+};
 
-function StatTile({ label, value, href }: { label: string; value: number; href?: string }) {
+const StatTile = ({ label, value, href }: { label: string; value: number; href?: string }) => {
   const body = (
     <>
       <span className="text-muted-foreground text-sm">{label}</span>
@@ -140,9 +140,9 @@ function StatTile({ label, value, href }: { label: string; value: number; href?:
   ) : (
     <div className="flex flex-col gap-1 rounded-lg border p-4">{body}</div>
   );
-}
+};
 
-function RecentList({
+const RecentList = ({
   title,
   assets,
   dateOf,
@@ -152,7 +152,7 @@ function RecentList({
   assets: Parameters<typeof AssetRows>[0]['assets'];
   dateOf: 'created' | 'updated';
   emptyText?: string;
-}) {
+}) => {
   return (
     <section className="flex flex-col gap-2">
       <h2 className="font-semibold">{title}</h2>
@@ -163,4 +163,4 @@ function RecentList({
       )}
     </section>
   );
-}
+};

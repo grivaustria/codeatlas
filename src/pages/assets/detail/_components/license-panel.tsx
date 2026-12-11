@@ -6,11 +6,11 @@ import type { Asset } from '@/api/assets';
  * The asset's licence and copyright notice (legal programme Phase 3). With no confirmed licence the asset is
  * all rights reserved (D-54): visitors are told so rather than left to guess.
  */
-export function LicensePanel({
+export const LicensePanel = ({
   asset,
 }: {
   asset: Pick<Asset, 'license' | 'copyrightHolder' | 'copyrightYear'>;
-}) {
+}) => {
   const { license, copyrightHolder, copyrightYear } = asset;
   const notice = copyrightHolder && copyrightYear ? `© ${copyrightYear} ${copyrightHolder}` : null;
 
@@ -75,4 +75,4 @@ export function LicensePanel({
       ) : null}
     </section>
   );
-}
+};

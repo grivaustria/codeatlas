@@ -28,11 +28,18 @@ export default defineConfig([
       globals: globals.browser,
     },
     rules: {
-      // AI harness React pack: D2 (type, not interface), D3 (no switch), D5 (no continue).
+      // AI harness React pack: D2 (type, not interface), D3 (no switch), D5 (no continue),
+      // D20 (arrow functions: const fnName = () => {}, not function fnName() {}).
       '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
+      'func-style': ['error', 'expression'],
+      'prefer-arrow-callback': 'error',
       'no-restricted-syntax': [
         'error',
         { selector: 'SwitchStatement', message: 'Use if with early returns, or a lookup object, instead of switch.' },
+        {
+          selector: 'VariableDeclarator > FunctionExpression',
+          message: 'Use an arrow function: const fnName = () => {}.',
+        },
       ],
       'no-continue': 'error',
       // No `any` without a written reason next to an eslint-disable comment.
@@ -44,5 +51,11 @@ export default defineConfig([
     // shadcn/ui-style primitives and route files export helpers next to components by design.
     files: ['src/components/ui/**/*.tsx', 'src/routes/**/*.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
+    // shadcn/ui primitives are copied in as the generator writes them (function declarations); D20 does not apply.
+    // src/stores/auth-store.ts is a do-not-touch file (CLAUDE.md §6); it converts when the owner allows the edit.
+    files: ['src/components/ui/**/*.tsx', 'src/stores/auth-store.ts'],
+    rules: { 'func-style': 'off' },
   },
 ]);

@@ -107,7 +107,7 @@ describe('Library tag filter', () => {
 });
 
 describe('TagPicker', () => {
-  function Harness({ onCreate }: { onCreate?: (name: string) => Promise<Tag> }) {
+  const Harness = ({ onCreate }: { onCreate?: (name: string) => Promise<Tag> }) => {
     const [value, setValue] = useState<string[]>([]);
     return (
       <TagPicker
@@ -119,7 +119,7 @@ describe('TagPicker', () => {
         onCreate={onCreate}
       />
     );
-  }
+  };
 
   it('toggles tags as pressed buttons and filters them', async () => {
     const user = userEvent.setup();

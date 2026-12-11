@@ -8,10 +8,10 @@ export const LIBRARY_SECTIONS = [
 
 export type LibrarySection = (typeof LIBRARY_SECTIONS)[number]['section'];
 
-export function sectionByName(section: string) {
+export const sectionByName = (section: string) => {
   return LIBRARY_SECTIONS.find((s) => s.section === section);
-}
+};
 
-export function sectionByTypeCode(typeCode: string) {
+export const sectionByTypeCode = (typeCode: string) => {
   return LIBRARY_SECTIONS.find((s) => s.typeCode === typeCode);
-}
+};

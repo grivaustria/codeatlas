@@ -12,7 +12,7 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { MAX_DEPENDENCIES, type ContentValues } from './content-schema';
 
 /** npm / NuGet packages and other assets this version needs. */
-export function DependenciesSection({ assetUid }: { assetUid: string }) {
+export const DependenciesSection = ({ assetUid }: { assetUid: string }) => {
   const {
     register,
     watch,
@@ -114,7 +114,7 @@ export function DependenciesSection({ assetUid }: { assetUid: string }) {
       </ul>
     </section>
   );
-}
+};
 
 type AssetChoiceProps = {
   id: string;
@@ -126,7 +126,7 @@ type AssetChoiceProps = {
 };
 
 /** Searches assets on the server (paged, never the whole table) and picks one. */
-function AssetChoice({ id, excludeUid, label, error, onPick }: AssetChoiceProps) {
+const AssetChoice = ({ id, excludeUid, label, error, onPick }: AssetChoiceProps) => {
   const [term, setTerm] = useState('');
   const debounced = useDebouncedValue(term.trim());
   const enabled = debounced.length >= MIN_SEARCH_LENGTH;
@@ -177,4 +177,4 @@ function AssetChoice({ id, excludeUid, label, error, onPick }: AssetChoiceProps)
       ) : null}
     </div>
   );
-}
+};

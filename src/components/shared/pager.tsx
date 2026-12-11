@@ -9,7 +9,7 @@ type PagerProps = {
 };
 
 /** Server-side paging controls: shows "page X of Y (N items)" with previous/next. */
-export function Pager({ page, totalPages, totalCount, onPageChange }: PagerProps) {
+export const Pager = ({ page, totalPages, totalCount, onPageChange }: PagerProps) => {
   if (totalCount === 0) return null;
   return (
     <nav aria-label="Pagination" className="flex items-center justify-end gap-2 text-sm">
@@ -36,4 +36,4 @@ export function Pager({ page, totalPages, totalCount, onPageChange }: PagerProps
       </Button>
     </nav>
   );
-}
+};

@@ -24,7 +24,7 @@ import type { EntryContext, EntryMode } from './entry-schema';
 import { useReturnFocus } from '@/hooks/use-return-focus';
 
 /** The explorer: a keyboard-navigable tree with create, rename and delete (FR-EDIT-01). */
-export function FileTree() {
+export const FileTree = () => {
   const files = useWorkspace((s) => s.files);
   const saved = useWorkspace((s) => s.saved);
   const folders = useWorkspace((s) => s.folders);
@@ -218,4 +218,4 @@ export function FileTree() {
       </Dialog>
     </div>
   );
-}
+};

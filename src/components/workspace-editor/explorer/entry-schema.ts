@@ -14,7 +14,7 @@ export type EntryContext = {
 };
 
 /** One file or folder name, checked against the server's path rules and the existing tree. */
-export function entrySchema({ folder, current, files, folders }: EntryContext) {
+export const entrySchema = ({ folder, current, files, folders }: EntryContext) => {
   return z.object({
     name: z
       .string()
@@ -40,6 +40,6 @@ export function entrySchema({ folder, current, files, folders }: EntryContext) {
           ctx.addIssue({ code: 'custom', message: 'A file or folder with this name exists.' });
       }),
   });
-}
+};
 
 export type EntryValues = { name: string };

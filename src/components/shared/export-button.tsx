@@ -12,7 +12,7 @@ type ExportButtonProps = {
 };
 
 /** Downloads an export ZIP (FR-IO-02, D-46); a failure is shown next to the button, never thrown. */
-export function ExportButton({ target, label, ariaLabel, disabled }: ExportButtonProps) {
+export const ExportButton = ({ target, label, ariaLabel, disabled }: ExportButtonProps) => {
   const download = useDownloadExport();
   return (
     <span className="inline-flex flex-col gap-1">
@@ -31,4 +31,4 @@ export function ExportButton({ target, label, ariaLabel, disabled }: ExportButto
       ) : null}
     </span>
   );
-}
+};

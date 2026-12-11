@@ -27,7 +27,7 @@ const restored = workspaceFixture({
   },
 });
 
-function mockApi(workspace: Workspace = restored, onSave?: () => Promise<unknown>) {
+const mockApi = (workspace: Workspace = restored, onSave?: () => Promise<unknown>) => {
   request.mockImplementation(async (path: string, options?: { method?: string }) => {
     if (path === '/api/assets/a1/workspace') return result(workspace);
     if (path === '/api/workspaces/w1/files' && onSave) return onSave() as never;
@@ -37,7 +37,7 @@ function mockApi(workspace: Workspace = restored, onSave?: () => Promise<unknown
     if (options?.method) throw new Error(`Unexpected ${options.method} ${path}`);
     return result(assetFixture());
   });
-}
+};
 
 const renderPage = () =>
   renderWithQuery(
@@ -45,11 +45,11 @@ const renderPage = () =>
   );
 
 /** jsdom: the panel library cancels pointerdown on zero-size boxes, so focus directly (see editor test). */
-async function typeInto(element: HTMLTextAreaElement, text: string) {
+const typeInto = async (element: HTMLTextAreaElement, text: string) => {
   element.focus();
   element.setSelectionRange(element.value.length, element.value.length);
   await userEvent.type(element, text, { skipClick: true });
-}
+};
 
 beforeEach(() => {
   request.mockReset();

@@ -5,26 +5,29 @@ import type { Asset, AssetInput, AssetListParams } from './assets.types';
 
 // auth: true sends the token when signed in; anonymous callers get Public assets only (server-side).
 
-export function listAssets(params: AssetListParams, signal?: AbortSignal): Promise<Paged<Asset>> {
+export const listAssets = (
+  params: AssetListParams,
+  signal?: AbortSignal
+): Promise<Paged<Asset>> => {
   return apiPaged<Asset>(ENDPOINTS.assets.list, { query: params, auth: true, signal });
-}
+};
 
-export async function getAsset(slugOrUid: string, signal?: AbortSignal): Promise<Asset> {
+export const getAsset = async (slugOrUid: string, signal?: AbortSignal): Promise<Asset> => {
   return (await apiRequest<Asset>(ENDPOINTS.assets.item(slugOrUid), { auth: true, signal })).data;
-}
+};
 
-export async function saveAsset(input: AssetInput, uid?: string): Promise<Asset> {
+export const saveAsset = async (input: AssetInput, uid?: string): Promise<Asset> => {
   const path = uid ? ENDPOINTS.assets.item(uid) : ENDPOINTS.assets.list;
   return (await apiRequest<Asset>(path, { method: uid ? 'PUT' : 'POST', body: input, auth: true }))
     .data;
-}
+};
 
-export async function setAssetActive(uid: string, active: boolean): Promise<Asset> {
+export const setAssetActive = async (uid: string, active: boolean): Promise<Asset> => {
   const path = `${ENDPOINTS.assets.item(uid)}/${active ? 'restore' : 'archive'}`;
   return (await apiRequest<Asset>(path, { method: 'POST', auth: true })).data;
-}
+};
 
-export async function setAssetTags(uid: string, tagUids: string[]): Promise<Asset> {
+export const setAssetTags = async (uid: string, tagUids: string[]): Promise<Asset> => {
   return (
     await apiRequest<Asset>(ENDPOINTS.assets.tags(uid), {
       method: 'PUT',
@@ -32,19 +35,19 @@ export async function setAssetTags(uid: string, tagUids: string[]): Promise<Asse
       auth: true,
     })
   ).data;
-}
+};
 
-export async function setAssetFavorite(uid: string, favorite: boolean): Promise<Asset> {
+export const setAssetFavorite = async (uid: string, favorite: boolean): Promise<Asset> => {
   return (
     await apiRequest<Asset>(ENDPOINTS.assets.favorite(uid), {
       method: favorite ? 'PUT' : 'DELETE',
       auth: true,
     })
   ).data;
-}
+};
 
 /** Counts one detail-page visit; returns the new count. */
-export async function recordAssetView(uid: string): Promise<number> {
+export const recordAssetView = async (uid: string): Promise<number> => {
   return (await apiRequest<number>(ENDPOINTS.assets.view(uid), { method: 'POST', auth: true }))
     .data;
-}
+};

@@ -2,15 +2,15 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { cancelRun, startWorkspaceRun } from './runs.api';
 import { runKeys } from './runs.keys';
 
-export function useStartWorkspaceRun() {
+export const useStartWorkspaceRun = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (workspaceUid: string) => startWorkspaceRun(workspaceUid),
     onSuccess: (run) => queryClient.setQueryData(runKeys.item(run.uid), run),
   });
-}
+};
 
-export function useCancelRun() {
+export const useCancelRun = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (uid: string) => cancelRun(uid),
@@ -19,4 +19,4 @@ export function useCancelRun() {
       queryClient.invalidateQueries({ queryKey: runKeys.all });
     },
   });
-}
+};

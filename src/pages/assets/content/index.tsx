@@ -37,7 +37,7 @@ type AssetContentPageProps = { slug: string; part?: ContentPart; section?: strin
  * Owner editor for an asset's documentation, examples, dependencies and properties; saving creates a new
  * version (FR-VER-02, D-13). Files keep the loaded version's content: code changes go through the editor (D-39).
  */
-export function AssetContentPage({ slug, part, section }: AssetContentPageProps) {
+export const AssetContentPage = ({ slug, part, section }: AssetContentPageProps) => {
   const asset = useAsset(slug);
   const hasVersion = Boolean(asset.data?.currentVersion);
   const version = useVersion(asset.data?.uid, 'current', hasVersion);
@@ -56,7 +56,7 @@ export function AssetContentPage({ slug, part, section }: AssetContentPageProps)
       initialSection={section}
     />
   );
-}
+};
 
 type ContentEditorProps = {
   asset: Asset;
@@ -65,7 +65,7 @@ type ContentEditorProps = {
   initialSection?: string;
 };
 
-function ContentEditor({ asset, version, initialPart, initialSection }: ContentEditorProps) {
+const ContentEditor = ({ asset, version, initialPart, initialSection }: ContentEditorProps) => {
   const navigate = useNavigate();
   const [part, setPart] = useState<ContentPart>(initialPart);
   const [pending, setPending] = useState<SnapshotBody | null>(null);
@@ -190,4 +190,4 @@ function ContentEditor({ asset, version, initialPart, initialSection }: ContentE
       />
     </FormProvider>
   );
-}
+};

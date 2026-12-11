@@ -23,7 +23,7 @@ type TagDialogProps = {
   tag?: Tag;
 };
 
-export function TagDialog({ open, onOpenChange, tag }: TagDialogProps) {
+export const TagDialog = ({ open, onOpenChange, tag }: TagDialogProps) => {
   const save = useSaveTag();
   const {
     register,
@@ -65,4 +65,4 @@ export function TagDialog({ open, onOpenChange, tag }: TagDialogProps) {
       </DialogContent>
     </Dialog>
   );
-}
+};

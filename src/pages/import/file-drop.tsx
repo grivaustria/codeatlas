@@ -15,7 +15,7 @@ type FileDropProps = {
  * Pick or drop the upload (FR-IO-01): one ZIP, one `codeatlas.json`, or source files. The browser only collects
  * them; the server checks every limit (D-45). Nothing is read or run here.
  */
-export function FileDrop({ files, onFiles, disabled }: FileDropProps) {
+export const FileDrop = ({ files, onFiles, disabled }: FileDropProps) => {
   const [over, setOver] = useState(false);
 
   const onDrop = (event: DragEvent<HTMLLabelElement>) => {
@@ -64,4 +64,4 @@ export function FileDrop({ files, onFiles, disabled }: FileDropProps) {
       ) : null}
     </div>
   );
-}
+};

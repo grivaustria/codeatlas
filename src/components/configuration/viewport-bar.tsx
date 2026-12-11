@@ -8,7 +8,7 @@ type ViewportBarProps = {
 };
 
 /** Viewport presets for the preview frame (FR-RUN-05, D-34). */
-export function ViewportBar({ value, onChange }: ViewportBarProps) {
+export const ViewportBar = ({ value, onChange }: ViewportBarProps) => {
   return (
     <div role="group" aria-label="Preview viewport" className="flex items-center gap-1">
       <Monitor className="text-muted-foreground size-4" aria-hidden />
@@ -26,4 +26,4 @@ export function ViewportBar({ value, onChange }: ViewportBarProps) {
       ))}
     </div>
   );
-}
+};

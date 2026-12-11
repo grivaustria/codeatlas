@@ -20,7 +20,7 @@ vi.mock('@tanstack/react-router', async () => (await import('@/test/router-mock'
 const paged = vi.mocked(apiPaged);
 const request = vi.mocked(apiRequest);
 
-function mockApi(asset = assetFixture(), version = versionFixture()) {
+const mockApi = (asset = assetFixture(), version = versionFixture()) => {
   request.mockImplementation(async (path: string) => {
     if (path.endsWith('/view')) return result(asset.viewCount + 1);
     if (path.endsWith('/versions/current')) return result(version);
@@ -49,7 +49,7 @@ function mockApi(asset = assetFixture(), version = versionFixture()) {
     totalCount: 2,
     totalPages: 1,
   });
-}
+};
 
 beforeEach(() => {
   request.mockReset();

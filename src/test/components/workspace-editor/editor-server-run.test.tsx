@@ -19,7 +19,7 @@ beforeEach(() => {
   vi.mocked(apiRequest).mockResolvedValue(result([]));
 });
 
-function renderEditor(files: WorkspaceFile[], disabledReason?: string) {
+const renderEditor = (files: WorkspaceFile[], disabledReason?: string) => {
   const first = files[0].path;
   const workspace = workspaceFixture({
     files,
@@ -58,7 +58,7 @@ function renderEditor(files: WorkspaceFile[], disabledReason?: string) {
     />
   );
   return { onSave, onStart, order };
-}
+};
 
 describe('WorkspaceEditor → Run on the server', () => {
   it('saves, then queues a run for a Python project and offers the Run tab', async () => {

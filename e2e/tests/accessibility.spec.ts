@@ -45,7 +45,7 @@ const ROUTES: Route[] = [
   { name: 'legal privacy', path: () => '/legal/privacy', visitor: true },
 ];
 
-async function scan(page: Page, path: string) {
+const scan = async (page: Page, path: string) => {
   await page.goto(path);
   await page.waitForLoadState('networkidle');
   await expect(page.getByText(/^Loading/)).toHaveCount(0, { timeout: 30_000 });
@@ -56,7 +56,7 @@ async function scan(page: Page, path: string) {
     const nodes = v.nodes.map((n) => `${n.target.join(' ')} → ${n.html.slice(0, 160)}`);
     return `${v.id} (${v.impact}): ${v.help}\n  ${nodes.join('\n  ')}`;
   });
-}
+};
 
 test.beforeAll(async () => {
   const api = await ownerApi();

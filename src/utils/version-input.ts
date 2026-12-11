@@ -3,7 +3,7 @@ import type { Bump, VersionDetail, VersionInput } from '@/api/versions';
 /** The snapshot body of a version, ready to be changed and saved as the next one (D-13). */
 export type SnapshotBody = Omit<VersionInput, 'bump' | 'changeDescription' | 'baseVersion'>;
 
-export function toSnapshotBody(version: VersionDetail | undefined): SnapshotBody {
+export const toSnapshotBody = (version: VersionDetail | undefined): SnapshotBody => {
   if (!version) return { files: [], docs: [], examples: [], dependencies: [], properties: [] };
   return {
     files: version.files.map((f) => ({ path: f.path, language: f.language, content: f.content })),
@@ -31,14 +31,14 @@ export function toSnapshotBody(version: VersionDetail | undefined): SnapshotBody
       isRequired: p.isRequired,
     })),
   };
-}
+};
 
 /** The number the server will give the next version: 1.0.0 when there is none yet. */
-export function nextVersion(current: string | null, bump: Bump): string {
+export const nextVersion = (current: string | null, bump: Bump): string => {
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(current ?? '');
   if (!match) return '1.0.0';
   const [major, minor, patch] = [Number(match[1]), Number(match[2]), Number(match[3])];
   if (bump === 'major') return `${major + 1}.0.0`;
   if (bump === 'minor') return `${major}.${minor + 1}.0`;
   return `${major}.${minor}.${patch + 1}`;
-}
+};

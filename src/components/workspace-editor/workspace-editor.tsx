@@ -61,13 +61,13 @@ const MonacoPane = lazy(() =>
 
 const SESSION_DEBOUNCE_MS = 1500;
 
-function MonacoSurface(props: EditorSurfaceProps) {
+const MonacoSurface = (props: EditorSurfaceProps) => {
   return (
     <Suspense fallback={<LoadingState label="Loading the editor…" />}>
       <MonacoPane {...props} />
     </Suspense>
   );
-}
+};
 
 export type WorkspaceEditorProps = {
   /** Key the editor by `workspace.uid`: the store is created once from it. */
@@ -98,7 +98,7 @@ export type WorkspaceEditorProps = {
 };
 
 /** Preview errors and blocked packages as problems, next to the editor's diagnostics. */
-function previewProblems(error: PreviewError | null, blocked: string[]): Diagnostic[] {
+const previewProblems = (error: PreviewError | null, blocked: string[]): Diagnostic[] => {
   const notListed = blocked.map((name) => ({
     path: '(preview)',
     line: 1,
@@ -115,13 +115,13 @@ function previewProblems(error: PreviewError | null, blocked: string[]): Diagnos
     message: error.message,
   };
   return [failed, ...notListed];
-}
+};
 
 /**
  * The reusable multi-file editor (FR-EDIT-01…04, FR-RUN-01…03): explorer, tabs and code surface, a live
  * preview and a problems/console panel, in resizable panels whose layout is restored from the server.
  */
-export function WorkspaceEditor(props: WorkspaceEditorProps) {
+export const WorkspaceEditor = (props: WorkspaceEditorProps) => {
   const {
     workspace,
     onDirtyChange,
@@ -417,4 +417,4 @@ export function WorkspaceEditor(props: WorkspaceEditorProps) {
       ) : null}
     </WorkspaceStoreContext.Provider>
   );
-}
+};

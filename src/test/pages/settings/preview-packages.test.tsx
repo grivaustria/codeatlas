@@ -39,10 +39,10 @@ beforeEach(() => {
   );
 });
 
-async function openTab() {
+const openTab = async () => {
   renderWithQuery(<SettingsPage />);
   await userEvent.click(screen.getByRole('tab', { name: 'Preview packages' }));
-}
+};
 
 describe('Settings → Preview packages', () => {
   it('lists the allow-list per template, archived entries marked', async () => {

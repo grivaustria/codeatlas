@@ -67,21 +67,25 @@ export const assetSchema = z
 export type AssetValues = z.infer<typeof assetSchema>;
 
 /** The licence fields as the request body: empty values become null; nothing is assigned by default. */
-export function toLicenseInput(values: {
+export const toLicenseInput = (values: {
   licenseCode: string;
   copyrightHolder: string;
   copyrightYear: string;
-}): { licenseCode: string | null; copyrightHolder: string | null; copyrightYear: number | null } {
+}): {
+  licenseCode: string | null;
+  copyrightHolder: string | null;
+  copyrightYear: number | null;
+} => {
   const holder = values.copyrightHolder.trim();
   return {
     licenseCode: values.licenseCode || null,
     copyrightHolder: holder || null,
     copyrightYear: values.copyrightYear.trim() ? Number(values.copyrightYear) : null,
   };
-}
+};
 
 /** Valid form values as the request body: empty selects become null. */
-export function toAssetInput(values: AssetValues): AssetInput {
+export const toAssetInput = (values: AssetValues): AssetInput => {
   return {
     name: values.name,
     summary: values.summary,
@@ -91,17 +95,17 @@ export function toAssetInput(values: AssetValues): AssetInput {
     technologyCode: values.technologyCode || null,
     ...toLicenseInput(values),
   };
-}
+};
 
 /** Form values for an existing asset's licence (empty when none is confirmed yet). */
-export function licenseDefaults(asset?: {
+export const licenseDefaults = (asset?: {
   license: { code: string } | null;
   copyrightHolder: string | null;
   copyrightYear: number | null;
-}) {
+}) => {
   return {
     licenseCode: asset?.license?.code ?? '',
     copyrightHolder: asset?.copyrightHolder ?? '',
     copyrightYear: asset?.copyrightYear?.toString() ?? '',
   };
-}
+};

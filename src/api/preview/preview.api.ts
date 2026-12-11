@@ -4,10 +4,10 @@ import type { PreviewDependency, PreviewDependencyInput } from './preview.types'
 
 // auth: true sends the token when signed in: the owner also sees archived entries; visitors get active ones.
 
-export async function listPreviewDependencies(
+export const listPreviewDependencies = async (
   template: string | undefined,
   signal?: AbortSignal
-): Promise<PreviewDependency[]> {
+): Promise<PreviewDependency[]> => {
   return (
     await apiRequest<PreviewDependency[]>(ENDPOINTS.previewDependencies.list, {
       query: template ? { template } : undefined,
@@ -15,24 +15,24 @@ export async function listPreviewDependencies(
       signal,
     })
   ).data;
-}
+};
 
-export async function savePreviewDependency(
+export const savePreviewDependency = async (
   input: PreviewDependencyInput,
   uid?: string
-): Promise<PreviewDependency> {
+): Promise<PreviewDependency> => {
   return (
     await apiRequest<PreviewDependency>(
       uid ? ENDPOINTS.previewDependencies.item(uid) : ENDPOINTS.previewDependencies.list,
       { method: uid ? 'PUT' : 'POST', body: input, auth: true }
     )
   ).data;
-}
+};
 
-export async function setPreviewDependencyActive(
+export const setPreviewDependencyActive = async (
   uid: string,
   active: boolean
-): Promise<PreviewDependency> {
+): Promise<PreviewDependency> => {
   const action = active ? 'restore' : 'archive';
   return (
     await apiRequest<PreviewDependency>(`${ENDPOINTS.previewDependencies.item(uid)}/${action}`, {
@@ -40,4 +40,4 @@ export async function setPreviewDependencyActive(
       auth: true,
     })
   ).data;
-}
+};

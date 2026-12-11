@@ -15,11 +15,11 @@ export const DOC_SECTIONS = [
 
 export type DocSectionId = (typeof DOC_SECTIONS)[number]['id'];
 
-export function docSectionLabel(id: string): string {
+export const docSectionLabel = (id: string): string => {
   return DOC_SECTIONS.find((s) => s.id === id)?.label ?? id;
-}
+};
 
 /** Test files are shown on their own tab (D-14); they run from Phase 4. */
-export function isTestFile(path: string): boolean {
+export const isTestFile = (path: string): boolean => {
   return /\.(test|spec)\.[a-z0-9]+$/i.test(path);
-}
+};

@@ -30,7 +30,7 @@ const TITLES: Record<EntryMode, string> = {
 };
 
 /** New file, new folder or rename. Changes stay local until the workspace is saved. */
-export function EntryDialog({ mode, context, onOpenChange, onSubmit }: EntryDialogProps) {
+export const EntryDialog = ({ mode, context, onOpenChange, onSubmit }: EntryDialogProps) => {
   const schema = useMemo(() => entrySchema(context), [context]);
   const {
     register,
@@ -76,4 +76,4 @@ export function EntryDialog({ mode, context, onOpenChange, onSubmit }: EntryDial
       </DialogContent>
     </Dialog>
   );
-}
+};

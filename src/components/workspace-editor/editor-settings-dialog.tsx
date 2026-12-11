@@ -18,7 +18,7 @@ type EditorSettingsDialogProps = {
 };
 
 /** Live editor settings (D-22): applied at once and saved with the session. */
-export function EditorSettingsDialog({ open, onOpenChange }: EditorSettingsDialogProps) {
+export const EditorSettingsDialog = ({ open, onOpenChange }: EditorSettingsDialogProps) => {
   const settings = useWorkspace((s) => s.settings);
   const setSettings = useWorkspace((s) => s.setSettings);
 
@@ -83,4 +83,4 @@ export function EditorSettingsDialog({ open, onOpenChange }: EditorSettingsDialo
       </DialogContent>
     </Dialog>
   );
-}
+};

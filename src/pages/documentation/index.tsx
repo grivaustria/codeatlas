@@ -21,7 +21,7 @@ type DocumentationPageProps = {
 };
 
 /** Every asset that has documentation, and the selected asset's docs (FR-DOC-01, FR-NAV-01). */
-export function DocumentationPage({ asset, onSelect }: DocumentationPageProps) {
+export const DocumentationPage = ({ asset, onSelect }: DocumentationPageProps) => {
   const [term, setTerm] = useState('');
   const [page, setPage] = useState(1);
   const debounced = useDebouncedValue(term.trim());
@@ -98,9 +98,9 @@ export function DocumentationPage({ asset, onSelect }: DocumentationPageProps) {
       </div>
     </div>
   );
-}
+};
 
-function AssetDocsPanel({ slug }: { slug: string }) {
+const AssetDocsPanel = ({ slug }: { slug: string }) => {
   const signedIn = useIsSignedIn();
   const asset = useAsset(slug);
   const version = useVersion(asset.data?.uid, 'current', Boolean(asset.data?.currentVersion));
@@ -127,4 +127,4 @@ function AssetDocsPanel({ slug }: { slug: string }) {
       <AssetDocs docs={version.data.docs} slug={slug} editable={signedIn} />
     </article>
   );
-}
+};

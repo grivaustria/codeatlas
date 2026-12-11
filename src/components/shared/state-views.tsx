@@ -4,16 +4,16 @@ import { Button } from '@/components/ui/button';
 import { describeError } from '@/utils/friendly-error';
 
 /** Every data view renders exactly one of: loading, error, empty, or the data. */
-export function LoadingState({ label = 'Loading…' }: { label?: string }) {
+export const LoadingState = ({ label = 'Loading…' }: { label?: string }) => {
   return (
     <div role="status" className="text-muted-foreground flex items-center gap-2 py-10 text-sm">
       <Loader2 className="animate-spin" aria-hidden />
       {label}
     </div>
   );
-}
+};
 
-export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
+export const EmptyState = ({ title, children }: { title: string; children?: ReactNode }) => {
   return (
     <div className="flex flex-col items-center gap-2 py-10 text-center">
       <Inbox className="text-muted-foreground size-8" aria-hidden />
@@ -21,9 +21,9 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
       {children ? <div className="text-muted-foreground text-sm">{children}</div> : null}
     </div>
   );
-}
+};
 
-export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+export const ErrorState = ({ error, onRetry }: { error: unknown; onRetry?: () => void }) => {
   const problem = describeError(error);
   return (
     <div role="alert" className="border-destructive/40 flex flex-col gap-2 rounded-lg border p-4">
@@ -46,4 +46,4 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
       ) : null}
     </div>
   );
-}
+};

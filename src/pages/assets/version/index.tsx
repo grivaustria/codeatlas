@@ -27,7 +27,7 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id'];
 
-function VersionPanel({
+const VersionPanel = ({
   tab,
   version,
   slug,
@@ -35,16 +35,16 @@ function VersionPanel({
   tab: TabId;
   version: VersionDetail;
   slug: string;
-}) {
+}) => {
   if (tab === 'docs') return <AssetDocs docs={version.docs} slug={slug} editable={false} />;
   if (tab === 'examples') return <ExamplesTab examples={version.examples} />;
   if (tab === 'dependencies') return <DependenciesTab dependencies={version.dependencies} />;
   if (tab === 'configuration') return <ConfigurationTab properties={version.properties} />;
   return <SourceTab files={version.files} emptyTitle="This version has no files" />;
-}
+};
 
 /** One version, read-only (FR-VER-01): its files, docs, examples, dependencies and properties. */
-export function AssetVersionPage({ slug, version }: { slug: string; version: string }) {
+export const AssetVersionPage = ({ slug, version }: { slug: string; version: string }) => {
   const asset = useAsset(slug);
   const detail = useVersion(asset.data?.uid, version);
   const signedIn = useIsSignedIn();
@@ -146,4 +146,4 @@ export function AssetVersionPage({ slug, version }: { slug: string; version: str
       </div>
     </article>
   );
-}
+};

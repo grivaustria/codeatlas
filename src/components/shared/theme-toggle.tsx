@@ -2,7 +2,7 @@ import { Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/hooks/use-theme';
 
-export function ThemeToggle() {
+export const ThemeToggle = () => {
   const { resolved, toggle } = useTheme();
   const next = resolved === 'dark' ? 'light' : 'dark';
   return (
@@ -10,4 +10,4 @@ export function ThemeToggle() {
       {resolved === 'dark' ? <Sun aria-hidden /> : <Moon aria-hidden />}
     </Button>
   );
-}
+};

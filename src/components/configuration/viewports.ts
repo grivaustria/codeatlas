@@ -10,6 +10,6 @@ export const VIEWPORTS: { id: ViewportId; label: string; width: number | null }[
   { id: 'mobile', label: 'Mobile', width: 375 },
 ];
 
-export function viewportWidth(id: ViewportId): number | null {
+export const viewportWidth = (id: ViewportId): number | null => {
   return VIEWPORTS.find((v) => v.id === id)?.width ?? null;
-}
+};

@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 
 const KIND_LABELS = Object.fromEntries(PROPERTY_KINDS.map((k) => [k.id, k.label]));
 
-function describeSchema(p: VersionProperty): string {
+const describeSchema = (p: VersionProperty): string => {
   const s = p.schema;
   if (!s) return '';
   const parts = [
@@ -18,10 +18,10 @@ function describeSchema(p: VersionProperty): string {
     s.itemKind ? `items: ${s.itemKind}` : '',
   ];
   return parts.filter(Boolean).join(' · ');
-}
+};
 
 /** The version's configurable properties (FR-RUN-01, D-31); the Preview tab has the live controls. */
-export function ConfigurationTab({ properties }: { properties: VersionProperty[] }) {
+export const ConfigurationTab = ({ properties }: { properties: VersionProperty[] }) => {
   if (properties.length === 0)
     return (
       <EmptyState title="No configurable properties">
@@ -59,4 +59,4 @@ export function ConfigurationTab({ properties }: { properties: VersionProperty[]
       </tbody>
     </table>
   );
-}
+};

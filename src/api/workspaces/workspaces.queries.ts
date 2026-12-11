@@ -7,7 +7,7 @@ import { workspaceKeys } from './workspaces.keys';
  * (POST creates it once), so it is safe as a query. Never refetched in the background: the editor owns
  * the buffers once loaded, and a refetch would not replace unsaved edits anyway.
  */
-export function useAssetWorkspace(assetUid: string | undefined) {
+export const useAssetWorkspace = (assetUid: string | undefined) => {
   return useQuery({
     queryKey: workspaceKeys.forAsset(assetUid ?? ''),
     queryFn: () => openAssetWorkspace(assetUid!),
@@ -16,10 +16,10 @@ export function useAssetWorkspace(assetUid: string | undefined) {
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
-}
+};
 
 /** A scratch project with its drafts; same caching rules as an asset workspace. */
-export function useWorkspace(uid: string, enabled = true) {
+export const useWorkspace = (uid: string, enabled = true) => {
   return useQuery({
     queryKey: workspaceKeys.item(uid),
     queryFn: ({ signal }) => getWorkspace(uid, signal),
@@ -28,12 +28,12 @@ export function useWorkspace(uid: string, enabled = true) {
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
-}
+};
 
 /** The Scratch Workspace list (D-35). */
-export function useScratchList(archived: boolean) {
+export const useScratchList = (archived: boolean) => {
   return useQuery({
     queryKey: workspaceKeys.scratch(archived),
     queryFn: ({ signal }) => listScratch(archived, signal),
   });
-}
+};

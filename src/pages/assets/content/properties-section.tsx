@@ -20,7 +20,7 @@ const DEFAULT_HINTS: Record<string, string> = {
   array: 'A JSON array.',
 };
 
-function KindFields({ index }: { index: number }) {
+const KindFields = ({ index }: { index: number }) => {
   const {
     register,
     formState: { errors },
@@ -101,9 +101,9 @@ function KindFields({ index }: { index: number }) {
       </div>
     );
   return null;
-}
+};
 
-function DefaultField({ index }: { index: number }) {
+const DefaultField = ({ index }: { index: number }) => {
   const {
     register,
     formState: { errors },
@@ -124,10 +124,10 @@ function DefaultField({ index }: { index: number }) {
   ) : (
     <FormField {...common} />
   );
-}
+};
 
 /** The version's configurable properties (D-31, D-32); they become controls in the Preview tab. */
-export function PropertiesSection() {
+export const PropertiesSection = () => {
   const {
     register,
     formState: { errors },
@@ -236,4 +236,4 @@ export function PropertiesSection() {
       </ol>
     </section>
   );
-}
+};

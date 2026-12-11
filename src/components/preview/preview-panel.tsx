@@ -12,13 +12,13 @@ const SandpackFrame = lazy(() =>
   import('./sandpack-frame').then((m) => ({ default: m.SandpackFrame }))
 );
 
-function DefaultFrame(props: PreviewFrameProps) {
+const DefaultFrame = (props: PreviewFrameProps) => {
   return (
     <Suspense fallback={<LoadingState label="Loading the preview…" />}>
       <SandpackFrame {...props} />
     </Suspense>
   );
-}
+};
 
 const noop = () => undefined;
 
@@ -43,7 +43,7 @@ export type PreviewPanelProps = {
 };
 
 /** A live preview of `sources` in a separate-origin frame (FR-RUN-01/02, D-25…D-30). */
-export function PreviewPanel(props: PreviewPanelProps) {
+export const PreviewPanel = (props: PreviewPanelProps) => {
   const { sources, template, runKey, onCreateEntry, frame: Frame = DefaultFrame } = props;
   const { props: values, width } = props;
   const needsPackages = template !== 'static';
@@ -146,4 +146,4 @@ export function PreviewPanel(props: PreviewPanelProps) {
       </div>
     </div>
   );
-}
+};

@@ -28,7 +28,7 @@ type ScratchDialogProps = {
 };
 
 /** New scratch project (name + template, starter file) or rename (D-35). */
-export function ScratchDialog({ open, onOpenChange, item }: ScratchDialogProps) {
+export const ScratchDialog = ({ open, onOpenChange, item }: ScratchDialogProps) => {
   const navigate = useNavigate();
   const create = useCreateScratch();
   const rename = useRenameScratch();
@@ -100,4 +100,4 @@ export function ScratchDialog({ open, onOpenChange, item }: ScratchDialogProps) 
       </DialogContent>
     </Dialog>
   );
-}
+};

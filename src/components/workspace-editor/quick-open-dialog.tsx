@@ -13,7 +13,7 @@ type QuickOpenDialogProps = {
 const MAX_RESULTS = 20;
 
 /** Ctrl+P: type part of a path, arrows to choose, Enter to open (FR-EDIT-03). */
-export function QuickOpenDialog({ open, onOpenChange }: QuickOpenDialogProps) {
+export const QuickOpenDialog = ({ open, onOpenChange }: QuickOpenDialogProps) => {
   const files = useWorkspace((s) => s.files);
   const openFile = useWorkspace((s) => s.openFile);
   const [query, setQuery] = useState('');
@@ -107,4 +107,4 @@ export function QuickOpenDialog({ open, onOpenChange }: QuickOpenDialogProps) {
       </DialogContent>
     </Dialog>
   );
-}
+};

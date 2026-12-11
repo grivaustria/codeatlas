@@ -3,7 +3,7 @@ import { LEGAL_DOCUMENTS } from '@/pages/legal/_content/legal-documents';
 import { COPYRIGHT_YEAR, OPERATOR, THIRD_PARTY_NOTICES_URL } from '@/pages/legal/_content/operator';
 
 /** Site-wide footer: the copyright notice and the Legal links (legal-program Phase 2). */
-export function SiteFooter() {
+export const SiteFooter = () => {
   return (
     <footer className="text-muted-foreground flex flex-col gap-2 border-t px-6 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
       <p>
@@ -43,4 +43,4 @@ export function SiteFooter() {
       </nav>
     </footer>
   );
-}
+};

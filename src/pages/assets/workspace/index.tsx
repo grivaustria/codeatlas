@@ -18,7 +18,7 @@ type AssetWorkspacePageProps = {
 };
 
 /** Owner editor for an asset's drafts (FR-EDIT-01…04). Saving keeps drafts; versions come in Phase 6. */
-export function AssetWorkspacePage({ slug, surface, previewFrame }: AssetWorkspacePageProps) {
+export const AssetWorkspacePage = ({ slug, surface, previewFrame }: AssetWorkspacePageProps) => {
   const asset = useAsset(slug);
   const workspace = useAssetWorkspace(asset.data?.uid);
   const baseVersion = workspace.data?.baseVersion;
@@ -60,4 +60,4 @@ export function AssetWorkspacePage({ slug, surface, previewFrame }: AssetWorkspa
       }
     />
   );
-}
+};

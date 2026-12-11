@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Run } from '@/api/runs';
 import { RunOutput, type ServerRunControls } from '@/components/workspace-editor/run-output';
 
-function run(overrides: Partial<Run> = {}): Run {
+const run = (overrides: Partial<Run> = {}): Run => {
   return {
     uid: 'r1',
     runtime: 'python',
@@ -25,9 +25,9 @@ function run(overrides: Partial<Run> = {}): Run {
     },
     ...overrides,
   };
-}
+};
 
-function controls(overrides: Partial<ServerRunControls> = {}): ServerRunControls {
+const controls = (overrides: Partial<ServerRunControls> = {}): ServerRunControls => {
   return {
     run: null,
     starting: false,
@@ -36,7 +36,7 @@ function controls(overrides: Partial<ServerRunControls> = {}): ServerRunControls
     onCancel: vi.fn(),
     ...overrides,
   };
-}
+};
 
 describe('RunOutput', () => {
   it('explains Run before the first run', () => {

@@ -16,15 +16,15 @@ import { isLegalSlug } from '@/pages/legal/legal.types';
 import type { LibrarySearch } from '@/pages/library';
 
 /** Guard for signed-in-only routes: renews the session from the refresh token, else sends to /login. */
-async function requireSession({ location }: { location: { href: string } }) {
+const requireSession = async ({ location }: { location: { href: string } }) => {
   if (!(await ensureSession()))
     throw redirect({ to: '/login', search: { redirect: location.href } });
-}
+};
 
 /** Restores a session on first load (if a refresh token exists) so owner-only data appears without a click. */
-async function trySession() {
+const trySession = async () => {
   await ensureSession();
-}
+};
 
 const text = (v: unknown) => (typeof v === 'string' && v.length > 0 ? v : undefined);
 const positive = (v: unknown) => (typeof v === 'number' && v > 1 ? Math.floor(v) : undefined);
