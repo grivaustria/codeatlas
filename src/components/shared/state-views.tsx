@@ -3,10 +3,16 @@ import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { describeError } from '@/utils/friendly-error';
 
-/** Every data view renders exactly one of: loading, error, empty, or the data. */
+/**
+ * Every data view renders exactly one of: loading, error, empty, or the data. Loading is centred in its
+ * container (lists use DataTable, which centres it inside the table or card container).
+ */
 export const LoadingState = ({ label = 'Loading…' }: { label?: string }) => {
   return (
-    <div role="status" className="text-muted-foreground flex items-center gap-2 py-10 text-sm">
+    <div
+      role="status"
+      className="text-muted-foreground flex min-h-40 w-full flex-1 items-center justify-center gap-2 py-10 text-sm"
+    >
       <Loader2 className="animate-spin" aria-hidden />
       {label}
     </div>
