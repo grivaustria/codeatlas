@@ -6,6 +6,10 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-13
+
+Branch `release/v1.1.0`; the release commit is that branch's tip.
+
 ### Added
 - Library sections (components, utilities, custom hooks, snippets), Tags and Categories list in a DataTable (DataTables, from AI harness 3.6): sort by clicking a column header (Name, Updated), filter from the header (Technology, Category, Tags, Status), select rows for bulk Download ZIP, Archive or Restore, export the rows to CSV, Excel or PDF, switch between table and card view, choose rows per page (10 by default) and type a page number to jump to it. The separate sort and filter dropdowns are gone. Page size and view are kept in the URL.
 - Toasts confirm or explain every action on these screens (archive, restore, downloads, exports).
