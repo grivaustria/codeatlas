@@ -1,4 +1,4 @@
-# --- AI harness ---
+# --- local developer tooling ---
 .env
 .env.*
 !.env.example
@@ -28,9 +28,21 @@ public/third-party-notices.txt
 /seed/
 /docs/
 
-# Playwright E2E (docs/ai/06-e2e.md): reports, traces and the per-run database; screenshots are committed
+# Playwright E2E: reports, traces and the per-run database; screenshots are committed
 /e2e/report/
 /e2e/test-results/
 /e2e/.data/
 /e2e/smoke-report/
 /e2e/smoke-results/
+
+# --- local developer tooling (kept out of the repository) ---
+/scripts/check-all.mjs
+/scripts/compliance-diff.mjs
+/scripts/compliance-rules.mjs
+/scripts/compliance-rules.react.mjs
+/scripts/doc-claims.mjs
+/scripts/gates-baseline.json
+/scripts/harness.config.json
+/scripts/lib/
+/scripts/measure-baseline.mjs
+/scripts/tracker/
