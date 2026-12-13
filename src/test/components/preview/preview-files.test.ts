@@ -3,6 +3,7 @@ import { resolveBundler, frameOrigins } from '@/components/preview/bundler-confi
 import { importedPackages, packageNameOf } from '@/components/preview/import-scan';
 import {
   buildPreview,
+  findComponent,
   findEntry,
   GENERATED_ENTRY,
   GENERATED_PROPS,
@@ -151,5 +152,38 @@ describe('bundler guard', () => {
       'https://preview.example.test',
       'https://*.preview.example.test',
     ]);
+  });
+});
+
+describe('findComponent (no preview file)', () => {
+  const sources = {
+    'src/image-viewer.tsx':
+      "import { Toolbar } from './viewer-toolbar';\nexport function ImageViewer() {\n  return <Toolbar />;\n}\n",
+    'src/viewer-toolbar.tsx': 'export function Toolbar() {\n  return null;\n}\n',
+    'src/use-zoom.ts': 'export const useZoom = () => 1;\n',
+  };
+
+  it('renders the root component, the one named after its file', () => {
+    expect(findComponent(sources)).toEqual({
+      path: 'src/image-viewer.tsx',
+      exportName: 'ImageViewer',
+    });
+  });
+
+  it('prefers a default export, and finds nothing without a component', () => {
+    expect(findComponent({ 'card.tsx': 'export default () => null;\n' })).toEqual({
+      path: 'card.tsx',
+      exportName: 'default',
+    });
+    expect(findComponent({ 'util.ts': 'export const x = 1;\n' })).toBeNull();
+  });
+
+  it('builds a React preview from it, with a note of what it picked', () => {
+    const setup = buildPreview(sources, 'react-ts', []);
+    expect(setup.entry).toBe(GENERATED_ENTRY);
+    expect(setup.autoEntry).toEqual({ path: 'src/image-viewer.tsx', exportName: 'ImageViewer' });
+    expect(setup.files[GENERATED_ENTRY]).toContain(
+      "import { ImageViewer as Preview } from '../src/image-viewer';"
+    );
   });
 });

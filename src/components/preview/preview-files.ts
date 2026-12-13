@@ -62,6 +62,8 @@ export const findEntry = (template: PreviewTemplate, paths: readonly string[]): 
 
 export type PreviewSetup = {
   template: PreviewTemplate;
+  /** React without a preview file: the component found and rendered instead (see `findComponent`). */
+  autoEntry?: { path: string; exportName: string };
   /** Sandpack files: every given file at `/<path>`, plus the generated entry for React. */
   files: Record<string, string>;
   /** Sandpack entry path; null when the files have none (the panel offers a starter file). */
@@ -71,13 +73,69 @@ export type PreviewSetup = {
   blocked: string[];
 };
 
-const reactEntry = (entryPath: string, tailwind: boolean): string => {
+const PASCAL = /^[A-Z][A-Za-z0-9]*$/;
+const pascalOf = (path: string) =>
+  (path.split('/').pop() ?? '')
+    .replace(/\.[jt]sx$/i, '')
+    .split(/[-_.\s]+/)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join('');
+
+const RELATIVE_IMPORT = /\bfrom\s+['"](\.{1,2}\/[^'"]+)['"]/g;
+
+/** Joins a relative specifier to the importing file's folder and drops the extension. */
+const resolveRelative = (from: string, specifier: string) => {
+  const parts = from.split('/').slice(0, -1);
+  specifier.split('/').forEach((part) => {
+    if (part === '..') parts.pop();
+    else if (part !== '.') parts.push(part);
+  });
+  return parts.join('/');
+};
+
+/**
+ * With no preview file, the component worth rendering: a .tsx file that no other file imports (the root of
+ * the asset), its default export or else its exported PascalCase component (the one named after the file
+ * first). Null when there is none. Text scanning only: the code is never run here.
+ */
+export const findComponent = (
+  sources: Record<string, string>
+): { path: string; exportName: string } | null => {
+  const files = Object.keys(sources).filter(
+    (p) => /\.tsx$/i.test(p) && !/\.(test|spec|stories)\.tsx$/i.test(p)
+  );
+  const imported = new Set(
+    Object.entries(sources).flatMap(([from, code]) =>
+      [...code.matchAll(RELATIVE_IMPORT)].map((m) => resolveRelative(from, m[1]))
+    )
+  );
+  const roots = files.filter((p) => !imported.has(p.replace(/\.tsx$/i, '')));
+  const ordered = [...(roots.length ? roots : files)].sort(
+    (a, b) => a.split('/').length - b.split('/').length || a.localeCompare(b)
+  );
+  const found = ordered
+    .map((path) => {
+      const code = sources[path];
+      if (/\bexport\s+default\b/.test(code)) return { path, exportName: 'default' };
+      const names = [
+        ...code.matchAll(/\bexport\s+(?:const|function|class)\s+([A-Za-z0-9_$]+)/g),
+      ].map((m) => m[1]);
+      const name = names.find((n) => n === pascalOf(path)) ?? names.find((n) => PASCAL.test(n));
+      return name ? { path, exportName: name } : null;
+    })
+    .find((hit) => hit !== null);
+  return found ?? null;
+};
+
+const reactEntry = (entryPath: string, tailwind: boolean, exportName = 'default'): string => {
   const target = `../${entryPath.replace(/\.tsx$/, '')}`;
   return [
     tailwind ? `import '${TAILWIND}';` : '',
     "import { StrictMode } from 'react';",
     "import { createRoot } from 'react-dom/client';",
-    `import Preview from '${target}';`,
+    exportName === 'default'
+      ? `import Preview from '${target}';`
+      : `import { ${exportName} as Preview } from '${target}';`,
     "import props from './props.json';",
     '',
     "const host = document.getElementById('root') ?? document.body.appendChild(document.createElement('div'));",
@@ -123,7 +181,22 @@ export const buildPreview = (
 
   const tailwind = allowed.has(TAILWIND);
   if (tailwind) dependencies[TAILWIND] = allowed.get(TAILWIND)!;
-  if (!entryPath) return { template, files, entry: null, dependencies, blocked };
+  if (!entryPath) {
+    const auto = findComponent(sources);
+    if (!auto) return { template, files, entry: null, dependencies, blocked };
+    return {
+      template,
+      files: {
+        ...files,
+        [GENERATED_ENTRY]: reactEntry(auto.path, tailwind, auto.exportName),
+        [GENERATED_PROPS]: JSON.stringify(props),
+      },
+      entry: GENERATED_ENTRY,
+      dependencies,
+      blocked,
+      autoEntry: auto,
+    };
+  }
   return {
     template,
     files: {

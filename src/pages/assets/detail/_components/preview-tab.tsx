@@ -29,6 +29,7 @@ const STATUS_LABELS: Record<PreviewStatus, string> = {
   ready: 'Ready',
   timeout: 'Timed out',
   error: 'Error',
+  missing: 'Nothing to preview',
 };
 
 const ConsoleView = ({ lines }: { lines: ConsoleLine[] }) => {

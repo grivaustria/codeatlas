@@ -25,6 +25,7 @@ const STATUS_LABELS: Record<PreviewStatus, string> = {
   ready: 'Preview: ready',
   timeout: 'Preview: timed out',
   error: 'Preview: error',
+  missing: 'Nothing to preview',
 };
 
 const LEVEL_TONES: Record<ConsoleLevel, string> = {

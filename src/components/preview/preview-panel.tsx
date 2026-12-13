@@ -83,6 +83,12 @@ export const PreviewPanel = (props: PreviewPanelProps) => {
     (callbacks.current.onBlocked ?? noop)(blockedKey ? blockedKey.split(',') : []);
   }, [blockedKey]);
 
+  // With no entry the frame never mounts, so it would never report a status: say there is nothing to run.
+  const hasEntry = Boolean(setup.entry);
+  useEffect(() => {
+    if (!hasEntry) onStatus('missing');
+  }, [hasEntry, onStatus]);
+
   if (bundler.status === 'refused')
     return (
       <div role="alert" className="text-destructive flex items-start gap-2 p-4 text-sm">
@@ -122,6 +128,18 @@ export const PreviewPanel = (props: PreviewPanelProps) => {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
+      {setup.autoEntry ? (
+        <p role="status" className="bg-muted border-b px-3 py-1.5 text-xs">
+          No preview file, so this shows{' '}
+          <code className="font-mono">
+            {setup.autoEntry.exportName === 'default'
+              ? 'the default export'
+              : setup.autoEntry.exportName}
+          </code>{' '}
+          from <code className="font-mono">{setup.autoEntry.path}</code> with the configured props.
+          Add <code className="font-mono">preview.tsx</code> to choose what renders.
+        </p>
+      ) : null}
       {setup.blocked.length > 0 ? (
         <p role="status" className="bg-muted border-b px-3 py-1.5 text-xs">
           Not on the preview allow-list, so not loaded: {setup.blocked.join(', ')}. The owner can
