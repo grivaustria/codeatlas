@@ -1,0 +1,35 @@
+{
+  "$comment": "Read by scripts/check-licenses.mjs (the dependency licence gate and the third-party notices file). project: the product name the notices file opens with. licenses: lists of SPDX ids with * wildcards (allow / review / deny; omit a list to use the defaults in the script); unknown: review | deny; enabled: false turns the gate off; exceptions: owner-approved packages ({ package (glob), version?, license?, reason, approvedBy, date }), the baseline, so existing debt is recorded once. notices: for --notices; include = dev packages whose code still ships (e.g. CSS or bundler runtime helpers in a front-end bundle); overrides = folder of <name>.txt licence texts (\"/\" as \"__\") for packages that ship none; vendored = code copied into the repo rather than installed ({ name, license, file, version?, source? }), whose notice file is added as is.",
+  "project": "CodeAtlas",
+  "licenses": {
+    "enabled": true,
+    "unknown": "review",
+    "includeDev": false,
+    "exceptions": [
+      {
+        "package": "@codesandbox/nodebox",
+        "version": "0.1.8",
+        "license": "SEE LICENSE IN ./LICENSE",
+        "reason": "Sustainable Use License: CodeAtlas is non-commercial (D-53); reopen R-06 before any commercial use",
+        "approvedBy": "owner",
+        "date": "2026-12-02"
+      }
+    ]
+  },
+  "notices": {
+    "include": [
+      "tailwindcss",
+      "tw-animate-css",
+      "vite"
+    ],
+    "overrides": "scripts/notices",
+    "vendored": [
+      {
+        "name": "shadcn/ui",
+        "license": "MIT",
+        "file": "scripts/notices/shadcn-ui.txt",
+        "source": "https://github.com/shadcn-ui/ui"
+      }
+    ]
+  }
+}

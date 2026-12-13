@@ -1,4 +1,4 @@
-/** The backend's `{ data, error, meta }` envelope (see docs/ai/foundation-aspnet.md §3). */
+/** The backend's `{ data, error, meta }` envelope. */
 export type ApiError = { type: string; message: string };
 
 export type ApiMeta = {

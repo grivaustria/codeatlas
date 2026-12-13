@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* eslint-disable -- AI harness file (tooling-ci pack), owned by the kit. */
+/* eslint-disable -- generated tooling file. */
 // Leak guard: fails when a tracked (or new, not ignored) file contains a term from your private denylist, e.g.
 // a former employer's or client's names, people, domains or product terms that must never enter this repo.
 //
@@ -56,7 +56,7 @@ for (const file of files) {
 if (hits.length) {
   console.error(`check-leaks: ${hits.length} match(es) of the private denylist (${terms.length} terms, ${files.length} files):`);
   hits.slice(0, 200).forEach((h) => console.error(`  ${h}`));
-  console.error('Remove or genericize these before committing (see docs/ai/foundation-tooling-ci.md §4).');
+  console.error('Remove or genericize these before committing.');
   process.exit(1);
 }
 if (!quiet) console.log(`check-leaks: clean (${terms.length} terms, ${files.length} files).`);
