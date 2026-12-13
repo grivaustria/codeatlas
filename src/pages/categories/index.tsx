@@ -2,10 +2,12 @@ import { Archive, ArchiveRestore, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useReferenceList, useReferenceOptions, useSetReferenceActive } from '@/api/classification';
 import type { Category } from '@/api/classification';
-import { EmptyState, ErrorState, LoadingState } from '@/components/shared/state-views';
+import DataTable, { type ActionDef, type ColumnDef } from '@/components/shared/data-table';
+import { ErrorState } from '@/components/shared/state-views';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useIsSignedIn } from '@/stores/auth-store';
+import { tryCatch } from '@/utils/try-catch';
 import { CategoryDialog } from './category-dialog';
 
 /** Parents first, then their children, so the list reads as a tree. */
@@ -26,6 +28,62 @@ export const CategoriesPage = () => {
   });
   const parents = useReferenceOptions('categories');
   const setActive = useSetReferenceActive('categories');
+
+  const changeActive = (c: Category, active: boolean) =>
+    void tryCatch(() => setActive.mutateAsync({ uid: c.uid, active }), {
+      success: `${active ? 'Restored' : 'Archived'} “${c.name}”.`,
+      error: `Couldn't ${active ? 'restore' : 'archive'} “${c.name}”.`,
+    });
+
+  // The full list (at most 100) in tree order, so the table pages, searches and sorts it in the browser.
+  const columns: ColumnDef<Category>[] = [
+    {
+      key: 'name',
+      label: 'Name',
+      sortable: true,
+      render: (c) => (
+        <div className={c.parentUid ? 'pl-6' : undefined}>
+          <p className="font-medium">{c.name}</p>
+          {c.description ? (
+            <p className="text-muted-foreground line-clamp-1 text-sm">{c.description}</p>
+          ) : null}
+        </div>
+      ),
+      text: (c) => c.name,
+    },
+    {
+      key: 'parentName',
+      label: 'Parent',
+      sortable: true,
+      render: (c) => c.parentName ?? '—',
+      text: (c) => c.parentName ?? '',
+    },
+    {
+      key: 'assetCount',
+      label: 'Assets',
+      sortable: true,
+      render: (c) => <Badge variant="muted">{c.assetCount} assets</Badge>,
+      text: (c) => String(c.assetCount).padStart(6, '0'),
+    },
+  ];
+
+  const actions: ActionDef<Category>[] = signedIn
+    ? [
+        { title: 'Edit', icon: <Pencil aria-hidden />, onClick: setEditing },
+        {
+          title: 'Archive',
+          icon: <Archive aria-hidden />,
+          onClick: (c) => changeActive(c, false),
+          show: (c) => c.isActive,
+        },
+        {
+          title: 'Restore',
+          icon: <ArchiveRestore aria-hidden />,
+          onClick: (c) => changeActive(c, true),
+          show: (c) => !c.isActive,
+        },
+      ]
+    : [];
 
   return (
     <div className="flex max-w-4xl flex-col gap-4">
@@ -48,50 +106,25 @@ export const CategoriesPage = () => {
         ) : null}
       </div>
 
-      {list.isPending ? <LoadingState /> : null}
       {list.isError ? <ErrorState error={list.error} onRetry={() => list.refetch()} /> : null}
-      {setActive.isError ? <ErrorState error={setActive.error} /> : null}
-      {list.isSuccess && list.data.items.length === 0 ? (
-        <EmptyState title={archived ? 'No archived categories' : 'No categories yet'}>
-          {signedIn && !archived ? 'Create one to group your assets.' : null}
-        </EmptyState>
-      ) : null}
-      {list.isSuccess && list.data.items.length > 0 ? (
-        <ul className="divide-y rounded-lg border">
-          {asTree(list.data.items).map((c) => (
-            <li key={c.uid} className="flex items-center gap-3 p-3">
-              <div className={c.parentUid ? 'min-w-0 flex-1 pl-6' : 'min-w-0 flex-1'}>
-                <p className="font-medium">{c.name}</p>
-                {c.description ? (
-                  <p className="text-muted-foreground truncate text-sm">{c.description}</p>
-                ) : null}
-              </div>
-              <Badge variant="muted">{c.assetCount} assets</Badge>
-              {signedIn ? (
-                <>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Edit ${c.name}`}
-                    onClick={() => setEditing(c)}
-                  >
-                    <Pencil aria-hidden />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`${c.isActive ? 'Archive' : 'Restore'} ${c.name}`}
-                    disabled={setActive.isPending}
-                    onClick={() => setActive.mutate({ uid: c.uid, active: !c.isActive })}
-                  >
-                    {c.isActive ? <Archive aria-hidden /> : <ArchiveRestore aria-hidden />}
-                  </Button>
-                </>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      ) : null}
+
+      <DataTable<Category>
+        caption="Categories"
+        data={asTree(list.data?.items ?? [])}
+        columns={columns}
+        getRowId={(c) => c.uid}
+        rowActions={actions}
+        searchPlaceholder="Search categories by name"
+        isLoading={list.isPending}
+        isFetching={list.isFetching}
+        exportFormats={['csv', 'excel', 'pdf']}
+        exportFileName="codeatlas-categories"
+        emptyMessage={
+          archived
+            ? 'No archived categories.'
+            : `No categories yet.${signedIn ? ' Create one to group your assets.' : ''}`
+        }
+      />
 
       {signedIn ? (
         <CategoryDialog

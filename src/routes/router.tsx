@@ -14,6 +14,7 @@ import { isContentPart, type ContentPart } from '@/pages/assets/content/content-
 import { isDetailTab, type DetailTab } from '@/pages/assets/detail/_components/detail-tab-ids';
 import { isLegalSlug } from '@/pages/legal/legal.types';
 import type { LibrarySearch } from '@/pages/library';
+import { PAGE_SIZE_OPTIONS } from '@/constants/search';
 
 /** Guard for signed-in-only routes: renews the session from the refresh token, else sends to /login. */
 const requireSession = async ({ location }: { location: { href: string } }) => {
@@ -78,6 +79,8 @@ const libraryRoute = createRoute({
     tag: text(search.tag),
     sort: text(search.sort),
     page: positive(search.page),
+    pageSize: PAGE_SIZE_OPTIONS.find((size) => size === Number(search.pageSize)),
+    view: search.view === 'card' ? 'card' : undefined,
     visibility:
       search.visibility === 'Public' || search.visibility === 'Private'
         ? (search.visibility as Visibility)

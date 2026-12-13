@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { Lock } from 'lucide-react';
 import type { Asset } from '@/api/assets';
+import { TagChips } from '@/components/shared/tag-chips';
 import { Badge } from '@/components/ui/badge';
 
 const formatDate = (iso: string) => {
@@ -35,15 +36,7 @@ export const AssetRows = ({
               {asset.name}
             </Link>
             <p className="text-muted-foreground truncate text-sm">{asset.summary}</p>
-            {asset.tags.length > 0 ? (
-              <ul className="mt-1 flex flex-wrap gap-1" aria-label="Tags">
-                {asset.tags.map((tag) => (
-                  <li key={tag.slug} className="text-muted-foreground text-xs">
-                    #{tag.name}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            <TagChips tags={asset.tags} typeCode={asset.type.code} max={4} className="mt-1.5" />
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-1.5">
             {asset.visibility === 'Private' ? (

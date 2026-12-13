@@ -1,116 +1,176 @@
-import { Archive, ArchiveRestore, Pencil, Plus, Search } from 'lucide-react';
+import { Archive, ArchiveRestore, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useSetTagActive, useTags } from '@/api/tags';
 import type { Tag } from '@/api/tags';
-import { Pager } from '@/components/shared/pager';
-import { EmptyState, ErrorState, LoadingState } from '@/components/shared/state-views';
+import DataTable, {
+  type ActionDef,
+  type BulkActionDef,
+  type ColumnDef,
+  type TableFilters,
+  type TableSort,
+  useTablePagination,
+} from '@/components/shared/data-table';
+import { ErrorState } from '@/components/shared/state-views';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { DEFAULT_PAGE_SIZE, MIN_SEARCH_LENGTH } from '@/constants/search';
+import { MIN_SEARCH_LENGTH } from '@/constants/search';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { tryCatch } from '@/utils/try-catch';
 import { TagDialog } from './tag-dialog';
+
+const STATUS_OPTIONS = ['Active', 'Archived'];
 
 /** Owner page: every tag with its asset count; create, rename, archive and restore (FR-TAG-01). */
 export const TagsPage = () => {
-  const [archived, setArchived] = useState(false);
   const [term, setTerm] = useState('');
-  const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<TableSort>({ field: undefined, direction: 'asc' });
+  const [filters, setFilters] = useState<TableFilters>({});
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [editing, setEditing] = useState<Tag | 'new' | null>(null);
   const debounced = useDebouncedValue(term.trim());
   const search = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
+  // The API lists active or archived tags, not both: the latest checked status wins.
+  const status = filters.status?.[filters.status.length - 1];
+  const archived = status === 'Archived';
+  const { page, pageSize, setPage, setPageSize } = useTablePagination([search, sort, status]);
   const list = useTags({
     page,
-    pageSize: DEFAULT_PAGE_SIZE,
+    pageSize,
     search,
+    sort: sort.field ? `${sort.direction === 'desc' ? '-' : ''}${sort.field}` : undefined,
     isActive: archived ? false : undefined,
   });
   const setActive = useSetTagActive();
+
+  const changeActive = async (tags: Tag[], active: boolean) => {
+    const targets = tags.filter((t) => t.isActive !== active);
+    if (targets.length === 0) return;
+    const what = targets.length === 1 ? `“${targets[0].name}”` : `${targets.length} tags`;
+    await tryCatch(
+      () => Promise.all(targets.map((t) => setActive.mutateAsync({ uid: t.uid, active }))),
+      {
+        success: `${active ? 'Restored' : 'Archived'} ${what}.`,
+        error: `Couldn't ${active ? 'restore' : 'archive'} ${what}.`,
+        onSuccess: () => setSelectedIds([]),
+      }
+    );
+  };
+
+  const columns: ColumnDef<Tag>[] = [
+    {
+      key: 'name',
+      label: 'Name',
+      sortable: true,
+      render: (t) => (
+        <div>
+          <p className="font-medium">{t.name}</p>
+          <p className="text-muted-foreground font-mono text-xs">{t.slug}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'assetCount',
+      label: 'Assets',
+      render: (t) => (
+        <Badge variant="muted">
+          {t.assetCount} {t.assetCount === 1 ? 'asset' : 'assets'}
+        </Badge>
+      ),
+      text: (t) => String(t.assetCount),
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      filterable: true,
+      filterOptions: STATUS_OPTIONS,
+      render: (t) =>
+        t.isActive ? (
+          <Badge variant="success">Active</Badge>
+        ) : (
+          <Badge variant="muted">Archived</Badge>
+        ),
+      text: (t) => (t.isActive ? 'Active' : 'Archived'),
+    },
+  ];
+
+  const actions: ActionDef<Tag>[] = [
+    { title: 'Rename', icon: <Pencil aria-hidden />, onClick: setEditing },
+    {
+      title: 'Archive',
+      icon: <Archive aria-hidden />,
+      onClick: (t) => void changeActive([t], false),
+      show: (t) => t.isActive,
+    },
+    {
+      title: 'Restore',
+      icon: <ArchiveRestore aria-hidden />,
+      onClick: (t) => void changeActive([t], true),
+      show: (t) => !t.isActive,
+    },
+  ];
+
+  const bulkActions: BulkActionDef<Tag>[] = [
+    {
+      label: 'Archive',
+      icon: <Archive aria-hidden />,
+      onClick: (tags) => changeActive(tags, false),
+      disabled: (tags) => !tags.some((t) => t.isActive),
+    },
+    {
+      label: 'Restore',
+      icon: <ArchiveRestore aria-hidden />,
+      onClick: (tags) => changeActive(tags, true),
+      disabled: (tags) => !tags.some((t) => !t.isActive),
+    },
+  ];
 
   return (
     <div className="flex max-w-4xl flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-2xl font-semibold">Tags</h1>
-        <div className="flex items-center gap-4">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={archived}
-              onChange={(e) => {
-                setArchived(e.target.checked);
-                setPage(1);
-              }}
-            />
-            Show archived
-          </label>
-          <Button onClick={() => setEditing('new')}>
-            <Plus aria-hidden /> New tag
-          </Button>
-        </div>
+        <Button onClick={() => setEditing('new')}>
+          <Plus aria-hidden /> New tag
+        </Button>
       </div>
 
-      <div className="relative max-w-sm">
-        <Search className="text-muted-foreground absolute top-2.5 left-2.5 size-4" aria-hidden />
-        <Input
-          aria-label="Search tags"
-          placeholder={`Search tags… (${MIN_SEARCH_LENGTH}+ characters)`}
-          className="pl-8"
-          value={term}
-          onChange={(e) => {
-            setTerm(e.target.value);
-            setPage(1);
-          }}
-        />
-      </div>
-
-      {list.isPending ? <LoadingState /> : null}
       {list.isError ? <ErrorState error={list.error} onRetry={() => list.refetch()} /> : null}
-      {setActive.isError ? <ErrorState error={setActive.error} /> : null}
-      {list.isSuccess && list.data.items.length === 0 ? (
-        <EmptyState title={archived ? 'No archived tags' : search ? 'No matches' : 'No tags yet'}>
-          {!archived && !search ? 'Create one, or add tags while editing an asset.' : null}
-        </EmptyState>
-      ) : null}
-      {list.isSuccess && list.data.items.length > 0 ? (
-        <>
-          <ul className="divide-y rounded-lg border">
-            {list.data.items.map((t) => (
-              <li key={t.uid} className="flex items-center gap-3 p-3">
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium">{t.name}</p>
-                  <p className="text-muted-foreground font-mono text-xs">{t.slug}</p>
-                </div>
-                <Badge variant="muted">
-                  {t.assetCount} {t.assetCount === 1 ? 'asset' : 'assets'}
-                </Badge>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Rename ${t.name}`}
-                  onClick={() => setEditing(t)}
-                >
-                  <Pencil aria-hidden />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`${t.isActive ? 'Archive' : 'Restore'} ${t.name}`}
-                  disabled={setActive.isPending}
-                  onClick={() => setActive.mutate({ uid: t.uid, active: !t.isActive })}
-                >
-                  {t.isActive ? <Archive aria-hidden /> : <ArchiveRestore aria-hidden />}
-                </Button>
-              </li>
-            ))}
-          </ul>
-          <Pager
-            page={list.data.page}
-            totalPages={list.data.totalPages}
-            totalCount={list.data.totalCount}
-            onPageChange={setPage}
-          />
-        </>
-      ) : null}
+
+      <DataTable<Tag>
+        caption="Tags"
+        data={list.data?.items ?? []}
+        columns={columns}
+        getRowId={(t) => t.uid}
+        rowActions={actions}
+        searchTerm={term}
+        setSearchTerm={setTerm}
+        searchPlaceholder="Search tags by name"
+        serverSearch
+        isSearching={term.trim() !== debounced || (list.isFetching && Boolean(search))}
+        sort={sort}
+        onSortChange={setSort}
+        filters={filters}
+        onFiltersChange={setFilters}
+        isLoading={list.isPending}
+        isFetching={list.isFetching}
+        page={list.data?.page ?? page}
+        pageSize={pageSize}
+        totalCount={list.data?.totalCount ?? 0}
+        onPageChange={setPage}
+        onPageSizeChange={setPageSize}
+        selectable
+        bulkActions={bulkActions}
+        selectedIds={selectedIds}
+        onSelectionChange={setSelectedIds}
+        exportFormats={['csv', 'excel', 'pdf']}
+        exportFileName="codeatlas-tags"
+        emptyMessage={
+          archived
+            ? 'No archived tags.'
+            : search
+              ? 'No matches.'
+              : 'No tags yet. Create one, or add tags while editing an asset.'
+        }
+      />
 
       <TagDialog
         open={editing !== null}
