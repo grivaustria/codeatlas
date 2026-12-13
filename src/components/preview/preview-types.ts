@@ -3,7 +3,8 @@ import type { PreviewSetup } from './preview-files';
 // The contract between the preview panel and its frame. The default frame is the lazy Sandpack one;
 // tests pass a plain one through the `frame` prop so nothing but `@/api/client` is mocked (E3).
 
-export type PreviewStatus = 'loading' | 'running' | 'ready' | 'timeout' | 'error';
+/** `missing`: nothing to run (no preview entry and no component to render). */
+export type PreviewStatus = 'loading' | 'running' | 'ready' | 'timeout' | 'error' | 'missing';
 
 export type ConsoleLevel = 'log' | 'info' | 'warn' | 'error';
 

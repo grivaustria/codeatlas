@@ -4,7 +4,7 @@ import {
   useSandpack,
   useSandpackConsole,
 } from '@codesandbox/sandpack-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ConsoleLevel, ConsoleLine, PreviewFrameProps, PreviewStatus } from './preview-types';
 
 // Loaded only when a preview shows (NFR-PERF-02). The preview runs inside Sandpack's iframe on the
@@ -36,7 +36,10 @@ type ReporterProps = Pick<PreviewFrameProps, 'runKey' | 'onConsole' | 'onStatus'
 
 /** Forwards Sandpack's console, status and errors to the host, and restarts on Run. */
 const Reporter = ({ runKey, onConsole, onStatus, onError }: ReporterProps) => {
-  const { sandpack } = useSandpack();
+  const { sandpack, listen } = useSandpack();
+  // Sandpack's `status` stays "running" once the app runs; the bundler's `done` message is what says the
+  // preview has finished compiling and is showing.
+  const [compiled, setCompiled] = useState(false);
   const { logs } = useSandpackConsole({ resetOnPreviewRestart: true, maxMessageCount: 200 });
   const callbacks = useRef({ onConsole, onStatus, onError });
   const firstRun = useRef(runKey);
@@ -57,8 +60,20 @@ const Reporter = ({ runKey, onConsole, onStatus, onError }: ReporterProps) => {
     callbacks.current.onConsole(lines);
   }, [logs]);
 
+  useEffect(
+    () =>
+      listen((message) => {
+        if (message.type === 'start') setCompiled(false);
+        if (message.type === 'done') setCompiled(true);
+      }),
+    [listen]
+  );
+
   useEffect(() => {
-    callbacks.current.onStatus(error ? 'error' : (STATUS[status] ?? 'loading'));
+    const running = STATUS[status] ?? 'loading';
+    callbacks.current.onStatus(
+      error ? 'error' : compiled && running === 'running' ? 'ready' : running
+    );
     callbacks.current.onError(
       error
         ? {
@@ -69,7 +84,7 @@ const Reporter = ({ runKey, onConsole, onStatus, onError }: ReporterProps) => {
           }
         : null
     );
-  }, [error, status]);
+  }, [error, status, compiled]);
 
   useEffect(() => {
     if (runKey !== firstRun.current) void runSandpack();
