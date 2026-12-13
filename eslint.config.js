@@ -10,7 +10,7 @@ export default defineConfig([
     'dist',
     'node_modules',
     'backend',
-    // AI harness kit files: checked by the kit's own selftest, not this project's ESLint config.
+    // Local developer tooling (git-ignored).
     'scripts',
     '.claude',
     'docs/ai',
@@ -28,7 +28,7 @@ export default defineConfig([
       globals: globals.browser,
     },
     rules: {
-      // AI harness React pack: D2 (type, not interface), D3 (no switch), D5 (no continue),
+      // D2 (type, not interface), D3 (no switch), D5 (no continue),
       // D20 (arrow functions: const fnName = () => {}, not function fnName() {}).
       '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
       'func-style': ['error', 'expression'],

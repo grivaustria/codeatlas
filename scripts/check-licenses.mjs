@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-/* eslint-disable -- AI harness file, owned by the kit: checked by the kit selftest, not by this project's ESLint config. */
-// Dependency licence gate (docs/ai/legal-compliance.md §2). Sorts every production dependency, transitive ones
-// included, into allow / review / deny by its SPDX licence, using legal.licenses in scripts/harness.config.json.
+/* eslint-disable -- generated tooling file: tested where it is generated, not by this project's ESLint config. */
+// Dependency licence gate. Sorts every production dependency, transitive ones included, into allow / review / deny
+// by its SPDX licence, using `licenses` in scripts/licenses.config.json (tracked: CI and builds run this script).
 //   npm:  package-lock.json (lockfile v2/v3 records each package's licence); falls back to node_modules/<pkg>/package.json.
 //   .NET: every obj/project.assets.json (run `dotnet restore` first) + the nuspec files in the NuGet cache.
-// Fails (exit 1) only on a DENY licence, or an unknown one when legal.licenses.unknown is "deny", that has no entry in
-// legal.licenses.exceptions — the exceptions list is the baseline, so existing debt is recorded once, not re-flagged.
+// Fails (exit 1) only on a DENY licence, or an unknown one when licenses.unknown is "deny", that has no entry in
+// licenses.exceptions — the exceptions list is the baseline, so existing debt is recorded once, not re-flagged.
 // Usage: npm run check:licenses                         (report)
 //        npm run check:licenses -- --quiet              (print only problems)
 //        npm run check:licenses -- --dev                (include devDependencies)
@@ -13,7 +13,7 @@
 //                                                        a .txt file is plain text, anything else Markdown)
 //        npm run check:licenses -- --ecosystem npm      (only npm, or only nuget; e.g. notices for a web front end)
 //        npm run check:licenses -- --include a,b        (also these dev packages, whose code ships in the bundle;
-//                                                        or list them in legal.notices.include)
+//                                                        or list them in notices.include)
 //        npm run check:licenses -- --json               (machine-readable)
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -25,7 +25,7 @@ const flag = (n) => argv.includes(`--${n}`);
 const opt = (n) => (argv.indexOf(`--${n}`) > -1 ? argv[argv.indexOf(`--${n}`) + 1] : undefined);
 
 let config = {};
-const cfgPath = join(root, 'scripts', 'harness.config.json');
+const cfgPath = join(root, 'scripts', 'licenses.config.json');
 if (existsSync(cfgPath)) {
   try {
     config = JSON.parse(readFileSync(cfgPath, 'utf8'));
@@ -35,7 +35,7 @@ if (existsSync(cfgPath)) {
   }
 }
 const real = (list) => (Array.isArray(list) ? list.filter((x) => typeof x === 'string' && !/^<.*>$/.test(x)) : null);
-const lc = config.legal?.licenses ?? {};
+const lc = config.licenses ?? {};
 const DEFAULTS = {
   allow: ['MIT', 'MIT-0', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause', '0BSD', 'Apache-2.0', 'Unlicense', 'CC0-1.0', 'Zlib', 'BSL-1.0', 'BlueOak-1.0.0', 'Python-2.0', 'PSF-2.0', 'CC-BY-3.0', 'CC-BY-4.0', 'OFL-1.1', 'X11', 'PostgreSQL', 'W3C', 'W3C-20150513', 'Unicode-DFS-2016', 'Unicode-3.0'],
   review: ['MPL-*', 'LGPL-*', 'EPL-*', 'CDDL-*', 'CC-BY-SA-*', 'MS-PL', 'MS-RL', 'Artistic-*', 'WTFPL', 'JSON', 'Hippocratic-*', 'BSD', 'SEE-LICENSE-IN'],
@@ -56,11 +56,11 @@ if (ecosystem && !['npm', 'nuget'].includes(ecosystem)) {
 }
 // Dev packages whose code still ships (e.g. CSS a bundler inlines, a bundler's runtime helpers).
 const includeNames = new Set([
-  ...(real(config.legal?.notices?.include) ?? []),
+  ...(real(config.notices?.include) ?? []),
   ...(opt('include') ?? '').split(',').map((n) => n.trim()).filter(Boolean),
 ]);
 if (lc.enabled === false) {
-  console.log('check-licenses: disabled (legal.licenses.enabled is false)');
+  console.log('check-licenses: disabled (licenses.enabled is false)');
   process.exit(0);
 }
 
@@ -292,8 +292,8 @@ if (opt('notices')) {
   const target = resolve(root, opt('notices'));
   const text = target.endsWith('.txt');
   // Code copied into the repo rather than installed (e.g. generated UI primitives) has no lockfile entry:
-  // legal.notices.vendored lists it as { name, license, file, version?, source? } so its notice ships too.
-  const vendored = (Array.isArray(config.legal?.notices?.vendored) ? config.legal.notices.vendored : [])
+  // notices.vendored lists it as { name, license, file, version?, source? } so its notice ships too.
+  const vendored = (Array.isArray(config.notices?.vendored) ? config.notices.vendored : [])
     .filter((v) => v && typeof v.name === 'string' && typeof v.file === 'string' && !/^<.*>$/.test(v.name))
     .map((v) => ({ ecosystem: 'vendored', name: v.name, version: v.version ?? '', license: v.license ?? '', licenseFiles: [resolve(root, v.file)], homepage: v.source ?? '' }));
   const sorted = [...results, ...vendored].sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
@@ -308,8 +308,8 @@ if (opt('notices')) {
       ]
     : ['# Third-party notices', '', `Generated by scripts/check-licenses.mjs from the project's lockfiles. ${sorted.length} package(s).`, ''];
   // A package that ships no licence file can have its upstream text supplied by hand:
-  // <legal.notices.overrides, default scripts/notices>/<name, "/" as "__">.txt (record where each came from).
-  const overridesDir = resolve(root, typeof config.legal?.notices?.overrides === 'string' ? config.legal.notices.overrides : join('scripts', 'notices'));
+  // <notices.overrides, default scripts/notices>/<name, "/" as "__">.txt (record where each came from).
+  const overridesDir = resolve(root, typeof config.notices?.overrides === 'string' ? config.notices.overrides : join('scripts', 'notices'));
   const missingNames = [];
   for (const r of sorted) {
     let bodies = r.licenseFiles.filter((f) => existsSync(f)).map((f) => readFileSync(f, 'utf8').replace(/\r\n/g, '\n').trim());
@@ -348,7 +348,7 @@ if (blocking.length) {
 }
 if (!quiet) {
   if (review.length) {
-    console.log('\nREVIEW (owner decides; record approval in legal.licenses.exceptions)');
+    console.log('\nREVIEW (owner decides; record approval in licenses.exceptions)');
     review.forEach((r) => console.log(line(r)));
   }
   if (excepted.length) {
@@ -359,7 +359,7 @@ if (!quiet) {
   notes.forEach((n) => console.log(`NOTE  ${n}`));
 }
 if (blocking.length) {
-  console.log(`\nRemove or replace the package, or — only with the owner's approval — add { "package", "license", "reason", "approvedBy", "date" } to legal.licenses.exceptions in ${relative(root, cfgPath) || 'scripts/harness.config.json'}. See docs/ai/legal-compliance.md §2.`);
+  console.log(`\nRemove or replace the package, or — only with the owner's approval — add { "package", "license", "reason", "approvedBy", "date" } to licenses.exceptions in ${relative(root, cfgPath) || 'scripts/licenses.config.json'}.`);
   process.exit(1);
 }
 if (!quiet) console.log('\nNo blocking licences.');

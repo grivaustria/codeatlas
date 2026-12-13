@@ -34,3 +34,29 @@ public/third-party-notices.txt
 /e2e/.data/
 /e2e/smoke-report/
 /e2e/smoke-results/
+
+# --- local developer tooling ---
+.claude/harness-mode
+.playwright-cli/
+.hallmark/preflight.json
+.hallmark/before*
+.hallmark/comps/
+.hallmark/compare.html
+
+# --- local developer tooling (kept out of the repository) ---
+.claude/
+/scripts/check-all.mjs
+/scripts/compliance-diff.mjs
+/scripts/compliance-rules.mjs
+/scripts/compliance-rules.react.mjs
+/scripts/design-preview.mjs
+/scripts/doc-claims.mjs
+/scripts/gates-baseline.json
+/scripts/gates-pause.mjs
+/scripts/harness-mode.mjs
+/scripts/harness.config.json
+/scripts/lib/
+/scripts/measure-baseline.mjs
+/scripts/to-arrow.mjs
+/scripts/tracker/
+docs/ai/
