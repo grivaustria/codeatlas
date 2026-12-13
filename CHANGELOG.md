@@ -6,6 +6,10 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-13
+
+Branch `release/v1.1.1`; the release commit is that branch's tip.
+
 ### Changed
 - Local developer tooling (quality-gate scripts and their settings) is no longer tracked in the repository: it stays on each developer's machine and is git-ignored. The CI workflow skips those steps when the scripts aren't in the checkout. The dependency licence gate (`scripts/check-licenses.mjs`) stays tracked because the build generates the third-party notices with it; its settings move to the tracked `scripts/licenses.config.json` (exceptions and notices unchanged).
 - Comments in the pull request template, ESLint config, leak guard and API types no longer point at the local-only docs.
