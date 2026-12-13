@@ -1,7 +1,8 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiDownload, apiPaged, apiRequest, ApiError } from '@/api/client';
+import { Toaster } from '@/components/ui/sonner';
 import { AssetDetailPage } from '@/pages/assets/detail';
 import { LibraryPage } from '@/pages/library';
 import { useAuthStore } from '@/stores/auth-store';
@@ -47,12 +48,18 @@ beforeEach(() => {
 });
 afterEach(() => useAuthStore.getState().setAccessToken(null));
 
+/** Opens the asset's Download menu and picks an item. */
+const downloadItem = async (user: ReturnType<typeof userEvent.setup>, item: RegExp) => {
+  await user.click(await screen.findByRole('button', { name: /^Download/ }));
+  await user.click(await screen.findByRole('menuitem', { name: item }));
+};
+
 describe('Export buttons', () => {
   it('lets a visitor download the current version and its docs', async () => {
     const user = userEvent.setup();
     renderWithQuery(<AssetDetailPage slug="format-bytes" previewFrame={PlainFrame} />);
 
-    await user.click(await screen.findByRole('button', { name: 'Download ZIP' }));
+    await downloadItem(user, /Source \(ZIP\)/);
     await waitFor(() =>
       expect(download).toHaveBeenCalledWith(
         '/api/assets/a1/versions/current/export',
@@ -62,9 +69,7 @@ describe('Export buttons', () => {
     );
     expect(createObjectURL).toHaveBeenCalled();
 
-    await user.click(
-      screen.getByRole('button', { name: 'Docs ZIP: download the documentation only' })
-    );
+    await downloadItem(user, /Documentation \(ZIP\)/);
     await waitFor(() =>
       expect(download).toHaveBeenLastCalledWith(
         '/api/assets/a1/versions/current/export',
@@ -77,9 +82,15 @@ describe('Export buttons', () => {
   it('shows why a download failed', async () => {
     const user = userEvent.setup();
     download.mockRejectedValueOnce(new ApiError(404, 'NOT_FOUND', 'Asset was not found.'));
-    renderWithQuery(<AssetDetailPage slug="format-bytes" previewFrame={PlainFrame} />);
-    await user.click(await screen.findByRole('button', { name: 'Download ZIP' }));
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    renderWithQuery(
+      <>
+        <AssetDetailPage slug="format-bytes" previewFrame={PlainFrame} />
+        <Toaster />
+      </>
+    );
+    await downloadItem(user, /Source \(ZIP\)/);
+    expect(await screen.findByText("Couldn't download the source ZIP.")).toBeInTheDocument();
+    expect(screen.getByText(/We can't find that item/)).toBeInTheDocument();
     expect(createObjectURL).not.toHaveBeenCalled();
   });
 
@@ -88,11 +99,11 @@ describe('Export buttons', () => {
     useAuthStore.getState().setAccessToken('token');
     renderWithQuery(<LibraryPage section="utilities" search={{}} onSearchChange={vi.fn()} />);
 
-    const button = await screen.findByRole('button', {
-      name: 'Export this page: its assets as one ZIP',
-    });
-    await waitFor(() => expect(button).toBeEnabled());
-    await user.click(button);
+    // Inside the DataTables table the clicks use fireEvent (see recipes §2.6a).
+    await screen.findByRole('link', { name: /useToggle/ });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select all rows on this page' }));
+    const bar = await screen.findByRole('region', { name: 'Bulk actions' });
+    await user.click(within(bar).getByRole('button', { name: 'Download ZIP' }));
     await waitFor(() =>
       expect(download).toHaveBeenCalledWith('/api/exports/assets', 'codeatlas-export.zip', {
         method: 'POST',
@@ -105,12 +116,12 @@ describe('Export buttons', () => {
   it('has no collection export for visitors', async () => {
     renderWithQuery(<LibraryPage section="utilities" search={{}} onSearchChange={vi.fn()} />);
     expect(await screen.findByRole('link', { name: /useToggle/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Export the assets/ })).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Select all rows on this page' })).toBeNull();
   });
   it('downloads a TypeScript helper as an npm package', async () => {
     const user = userEvent.setup();
     renderWithQuery(<AssetDetailPage slug="format-bytes" previewFrame={PlainFrame} />);
-    await user.click(await screen.findByRole('button', { name: 'Download as an npm package' }));
+    await downloadItem(user, /npm package/);
     await waitFor(() =>
       expect(download).toHaveBeenCalledWith(
         '/api/assets/a1/versions/current/npm-package',
@@ -127,8 +138,10 @@ describe('Export buttons', () => {
       if (path === '/api/preview-dependencies') return result([]);
       return result(assetFixture({ type: { code: 'snippet', name: 'Snippet' } }));
     });
+    const user = userEvent.setup();
     renderWithQuery(<AssetDetailPage slug="format-bytes" previewFrame={PlainFrame} />);
-    expect(await screen.findByRole('button', { name: 'Download ZIP' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Download as an npm package' })).toBeNull();
+    await user.click(await screen.findByRole('button', { name: /^Download/ }));
+    expect(await screen.findByRole('menuitem', { name: /Source \(ZIP\)/ })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: /npm package/ })).toBeNull();
   });
 });

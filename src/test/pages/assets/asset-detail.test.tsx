@@ -64,7 +64,9 @@ describe('AssetDetailPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Format bytes' })).toBeInTheDocument();
     expect(await screen.findByText('1024')).toBeInTheDocument();
-    expect(screen.getByText('#Numbers')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('list', { name: 'Tags' })).getByText('Numbers')
+    ).toBeInTheDocument();
     await waitFor(() =>
       expect(request.mock.calls.filter(([p]) => p === '/api/assets/a1/view')).toHaveLength(1)
     );
@@ -75,7 +77,8 @@ describe('AssetDetailPage', () => {
     const { unmount } = renderWithQuery(<AssetDetailPage slug="format-bytes" />);
     await screen.findByRole('heading', { name: 'Format bytes' });
     expect(screen.queryByRole('button', { name: /favorites/ })).not.toBeInTheDocument();
-    expect(screen.queryByText(/Edit details/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Open in editor/ })).not.toBeInTheDocument();
     unmount();
 
@@ -85,7 +88,13 @@ describe('AssetDetailPage', () => {
       'aria-pressed',
       'false'
     );
-    expect(screen.getByText(/Edit details/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    // The router mock's Link drops the menu item role, so find the menu link by its text.
+    expect((await screen.findByText(/Edit details/)).closest('a')).toHaveAttribute(
+      'href',
+      '/assets/$slug/edit'
+    );
+    await userEvent.keyboard('{Escape}');
     expect(screen.getByRole('link', { name: /Open in editor/ })).toHaveAttribute(
       'href',
       '/assets/$slug/workspace'
