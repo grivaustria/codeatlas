@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiPaged } from '@/api/client';
 import { LibraryPage } from '@/pages/library';
@@ -25,27 +25,53 @@ describe('LibraryPage', () => {
   it('asks the API for this section only and shows an empty state', async () => {
     renderWithQuery(<LibraryPage section="hooks" search={{}} onSearchChange={vi.fn()} />);
 
-    expect(await screen.findByText('No custom hooks yet')).toBeInTheDocument();
+    expect(await screen.findByText(/No custom hooks yet/)).toBeInTheDocument();
     const assetCall = paged.mock.calls.find(([path]) => path === '/api/assets');
-    expect(assetCall?.[1]?.query).toMatchObject({ type: 'hook', page: 1, sort: '-updatedAt' });
+    expect(assetCall?.[1]?.query).toMatchObject({
+      type: 'hook',
+      page: 1,
+      pageSize: 10,
+      sort: '-updatedAt',
+    });
+    // The list renders inside the DataTable (header kept), with no separate sort/filter dropdowns.
+    expect(screen.getByRole('table', { name: 'Custom Hooks' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Sort')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Category')).not.toBeInTheDocument();
   });
 
   it('hides owner controls from visitors', async () => {
     renderWithQuery(<LibraryPage section="components" search={{}} onSearchChange={vi.fn()} />);
 
-    await screen.findByText('No components yet');
+    await screen.findByText(/No components yet/);
     expect(screen.queryByRole('link', { name: /New/ })).not.toBeInTheDocument();
-    expect(screen.queryByLabelText('Visibility')).not.toBeInTheDocument();
-    expect(screen.queryByLabelText('Show archived')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Filter Status/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /Select all/ })).not.toBeInTheDocument();
   });
 
-  it('gives the owner New, visibility and archived controls', async () => {
+  it('gives the owner New, a Status filter (visibility, archived) and row selection', async () => {
     useAuthStore.getState().setAccessToken('token');
     renderWithQuery(<LibraryPage section="components" search={{}} onSearchChange={vi.fn()} />);
 
     expect(await screen.findByRole('link', { name: /New/ })).toBeInTheDocument();
-    expect(screen.getByLabelText('Visibility')).toBeInTheDocument();
-    expect(screen.getByLabelText('Show archived')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Filter Status/ })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /Select all/ })).toBeInTheDocument();
+  });
+
+  it('maps the Status filter and header sort to the URL', async () => {
+    useAuthStore.getState().setAccessToken('token');
+    const onSearchChange = vi.fn();
+    renderWithQuery(
+      <LibraryPage section="components" search={{}} onSearchChange={onSearchChange} />
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /Filter Status/ }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Archived' }));
+    expect(onSearchChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ archived: true, visibility: undefined, page: undefined })
+    );
+    fireEvent.click(screen.getByRole('columnheader', { name: /Name/ }));
+    await waitFor(() =>
+      expect(onSearchChange).toHaveBeenLastCalledWith({ sort: 'name', page: undefined })
+    );
   });
 
   it('rejects an unknown section without calling the API for assets', () => {

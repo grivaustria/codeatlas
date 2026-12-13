@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -46,7 +46,8 @@ describe('TagsPage', () => {
   it('shows an empty state when there are no tags', async () => {
     paged.mockResolvedValue(page([]));
     renderWithQuery(<TagsPage />);
-    expect(await screen.findByText('No tags yet')).toBeInTheDocument();
+    expect(await screen.findByText(/No tags yet/)).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Tags' })).toBeInTheDocument();
   });
 
   it('lists tags with their asset counts and an error state on failure', async () => {
@@ -55,7 +56,8 @@ describe('TagsPage', () => {
     expect(await screen.findByText('Forms')).toBeInTheDocument();
     expect(screen.getByText('3 assets')).toBeInTheDocument();
     expect(screen.getByText('1 asset')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Archive Forms' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Archive' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Rename' })).toHaveLength(2);
   });
 
   it('validates the name before calling the API', async () => {
@@ -99,10 +101,12 @@ describe('Library tag filter', () => {
       <LibraryPage section="components" search={{ tag: 'forms' }} onSearchChange={vi.fn()} />
     );
 
-    expect(await screen.findByText('No matches')).toBeInTheDocument();
+    expect(await screen.findByText(/No matches/)).toBeInTheDocument();
     const assetCall = paged.mock.calls.find(([path]) => path === '/api/assets');
     expect(assetCall?.[1]?.query).toMatchObject({ tag: 'forms' });
-    expect(await screen.findByRole('option', { name: 'Forms' })).toBeInTheDocument();
+    // The Tags column filter lists every tag, with the one from the URL checked.
+    fireEvent.click(await screen.findByRole('button', { name: /Filter Tags/ }));
+    expect(await screen.findByRole('checkbox', { name: 'Forms' })).toBeChecked();
   });
 });
 
