@@ -385,7 +385,7 @@ A manual run of the workflow is a dry run by default: it builds everything and c
 
 | Where | What |
 |---|---|
-| Vercel: web app project | Connected to this repository, Root Directory the repo root. Set **Production Branch** to the current release branch (`release/v1.0.4`) and change it at each release. Environment: `VITE_API_BASE_URL` = the API project's URL |
+| Vercel: web app project | Connected to this repository, Root Directory the repo root. Set **Production Branch** to the current release branch (`release/v1.1.0`) and change it at each release. Environment: `VITE_API_BASE_URL` = the API project's URL |
 | Vercel: API project | Connected to this repository, Root Directory `backend`, Framework Preset **Other** with no build, output or install overrides. Same **Production Branch** as the web app. In its **Storage** tab, create a Neon Postgres 17 database and connect it: that adds `DATABASE_URL` (pooled, used by the API). Environment: `PORT=8080`, `Jwt__SigningKey` (64+ random characters), `Cors__AllowedOrigins__0` (the web app's URL), `ForwardedHeaders__TrustAllProxies=true`, `ForwardedHeaders__ForwardLimit=1`, `Swagger__Enabled=false`, `Execution__Enabled=false` |
 | Neon | The **direct** connection string, for migrations: in the API project's **Storage** tab, open the database in Neon → **Connect**, turn **Connection pooling** off and copy the `postgresql://…` string |
 | GitHub environment `production` | Secrets: `NEON_DIRECT_URL` (the direct string above), and `OWNER_PASSWORD` for the first deploy only (delete it afterwards). Variables: `API_URL`, `APP_URL`, `OWNER_USERNAME`, `OWNER_EMAIL` |
