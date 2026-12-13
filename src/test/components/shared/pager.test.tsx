@@ -9,10 +9,22 @@ describe('Pager', () => {
     const onPageChange = vi.fn();
     render(<Pager page={1} totalPages={3} totalCount={45} onPageChange={onPageChange} />);
 
-    expect(screen.getByText('Page 1 of 3 (45 items)')).toBeInTheDocument();
+    expect(screen.getByText('45 items')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
     await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
     expect(onPageChange).toHaveBeenCalledWith(2);
+  });
+
+  it('jumps to a typed page and clamps numbers past the end', async () => {
+    const onPageChange = vi.fn();
+    render(
+      <Pager page={2} totalPages={14} totalCount={134} pageSize={10} onPageChange={onPageChange} />
+    );
+    expect(screen.getByText('Showing 11–20 of 134')).toBeInTheDocument();
+    const box = screen.getByRole('textbox', { name: 'Page number, 1 to 14' });
+    await userEvent.clear(box);
+    await userEvent.type(box, '99{Enter}');
+    expect(onPageChange).toHaveBeenCalledWith(14);
   });
 
   it('renders nothing for an empty list', () => {

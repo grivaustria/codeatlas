@@ -48,6 +48,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: oklch(0.15 0.012 275);
   --foreground: oklch(0.97 0.005 275);
   --card: oklch(0.2 0.015 275);
@@ -129,5 +130,95 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+  }
+}
+
+@layer base {
+  /* Clickable controls show the pointer (Tailwind's reset leaves buttons on the default arrow). */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  select:not(:disabled),
+  summary,
+  label:has(> input[type='checkbox']:not(:disabled)),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* DataTable (src/components/shared/data-table): DataTables markup, styled with the theme tokens only. */
+@layer components {
+  table.app-data-table {
+    @apply w-full border-collapse text-sm;
+  }
+  table.app-data-table thead th {
+    @apply text-muted-foreground bg-muted/50 h-11 border-b px-3 text-left align-middle text-xs font-medium tracking-wide uppercase;
+  }
+  table.app-data-table tbody td {
+    @apply border-b px-3 py-2.5 align-middle;
+  }
+  table.app-data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  table.app-data-table tbody tr:hover td {
+    @apply bg-muted/40;
+  }
+  table.app-data-table .dt-column-header {
+    @apply flex items-center gap-1.5;
+  }
+  table.app-data-table .dt-column-title {
+    @apply min-w-0;
+  }
+  table.app-data-table th.dt-orderable-asc,
+  table.app-data-table th.dt-orderable-desc {
+    @apply hover:text-foreground cursor-pointer select-none;
+  }
+  table.app-data-table .dt-column-order:focus-visible {
+    @apply ring-ring/50 rounded-sm ring-[3px] outline-none;
+  }
+  /* Sort indicator: ▲ asc, ▼ desc, a faint ↕ when sortable but unsorted. */
+  table.app-data-table .dt-column-order {
+    @apply relative inline-block h-3 w-2.5 shrink-0 opacity-40;
+  }
+  table.app-data-table th.dt-orderable-asc .dt-column-order::before,
+  table.app-data-table th.dt-orderable-desc .dt-column-order::after {
+    @apply absolute left-0 text-[0.55rem] leading-none;
+  }
+  table.app-data-table th.dt-orderable-asc .dt-column-order::before {
+    content: '\25B2';
+    top: 0;
+  }
+  table.app-data-table th.dt-orderable-desc .dt-column-order::after {
+    content: '\25BC';
+    bottom: 0;
+  }
+  table.app-data-table th.dt-ordering-asc .dt-column-order,
+  table.app-data-table th.dt-ordering-desc .dt-column-order {
+    @apply text-foreground opacity-100;
+  }
+  table.app-data-table th.dt-ordering-asc .dt-column-order::after,
+  table.app-data-table th.dt-ordering-desc .dt-column-order::before {
+    @apply opacity-0;
+  }
+  table.app-data-table th.dt-ordering-asc,
+  table.app-data-table th.dt-ordering-desc {
+    @apply text-foreground;
+  }
+  table.app-data-table .dt-select-cell {
+    @apply w-10 pr-0;
+  }
+  table.app-data-table th.dt-select-cell .dt-column-title,
+  table.app-data-table th.dt-select-cell .dt-column-order {
+    @apply hidden;
+  }
+  table.app-data-table .dt-actions-cell {
+    @apply w-px text-right whitespace-nowrap;
+  }
+  table.app-data-table thead .dt-actions-cell .dt-column-header {
+    @apply justify-end;
+  }
+  /* The empty / loading row keeps room for the centred overlay (data-table/table-view.tsx). */
+  .dt-is-empty table.app-data-table td.dt-empty {
+    @apply h-56 border-b-0 text-transparent;
   }
 }
