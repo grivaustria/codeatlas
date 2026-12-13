@@ -6,11 +6,23 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ## [Unreleased]
 
+### Added
+- Library sections (components, utilities, custom hooks, snippets), Tags and Categories list in a DataTable (DataTables, from AI harness 3.6): sort by clicking a column header (Name, Updated), filter from the header (Technology, Category, Tags, Status), select rows for bulk Download ZIP, Archive or Restore, export the rows to CSV, Excel or PDF, switch between table and card view, choose rows per page (10 by default) and type a page number to jump to it. The separate sort and filter dropdowns are gone. Page size and view are kept in the URL.
+- Toasts confirm or explain every action on these screens (archive, restore, downloads, exports).
+
 ### Changed
+- Asset page actions: Open in editor, an Edit menu (content, details), a Download menu (source ZIP, npm package, documentation ZIP), the favourite star and a More menu with Archive (asks first) or Restore. Visitors see only Download.
+- Documentation: one Edit button instead of a link per section; an "On this page" list beside the text follows the section in view (a "Jump to section" list on small screens).
+- Tags show as small chips (no hashtags); each opens its library section filtered by that tag.
+- Loading indicators are centred: inside the table (header kept) or the card area for lists, and in the middle of the page elsewhere.
+- Search waits 300 ms after typing stops (was 400 ms) and shows a spinner while it waits.
+- Clickable controls show the pointer cursor.
 - Frontend code style: every function is an arrow function (`const fnName = () => {}`) and every shape a `type`, enforced by ESLint (`func-style: expression`, `prefer-arrow-callback`, no `const x = function`). 402 functions converted. Only `src/components/ui/` (shadcn primitives) is exempt. No behaviour change.
 - The API now deploys on Vercel instead of Render. Vercel builds it from `backend/Dockerfile` with its Container runtime when the release branch is pushed, like the web app. The `vX.Y.Z` tag workflow (`deploy.yml`) no longer pushes an image to GHCR or calls a Render deploy hook: it migrates the database, waits for the live API to report the new version and runs the smoke test. `RENDER_DEPLOY_HOOK` is no longer needed. The API version now comes from `<Version>` in `backend/Directory.Build.props`, bumped at each release with `package.json`, because Vercel builds the image without build arguments.
 
 ### Fixed
+- Preview of components without a `preview.tsx` (every seeded component): it now renders the asset's main component (the file no other file imports) with the configured props and says so, instead of only asking for a preview file. The status shows Ready once the bundler finishes, instead of staying on Running, and "Nothing to preview" when there is nothing to run.
+- The backend build failed on a new high-severity advisory for `Microsoft.Bcl.Cryptography` 10.0.2 (pulled in by JwtBearer); it is pinned to 10.0.16.
 - The deploy's migrate step (and the end-to-end job's copy of it) now runs `dotnet run` with `--no-launch-profile`. Without it, `dotnet run` applied the committed `launchSettings.json`, which set `ASPNETCORE_ENVIRONMENT=Development`, so the step used the localhost connection string from `appsettings.Development.json` instead of `DATABASE_URL`. The README's migrate command has the flag too.
 
 ## [1.0.4] - 2026-12-06
