@@ -36,7 +36,8 @@ test.describe.serial('Assets', () => {
     privateUrl = await register(page, privateName, 'Private');
     await snap(page, testInfo, SUITE, '02-private-registered');
 
-    await page.getByRole('link', { name: 'Edit details' }).click();
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Edit details' }).click();
     await page.getByLabel('Summary').fill('Edited by the E2E suite.');
     await page.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByRole('heading', { level: 1, name: privateName })).toBeVisible();

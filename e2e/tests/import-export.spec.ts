@@ -50,9 +50,10 @@ test.describe.serial('Import and export', () => {
     await page.goto(assetUrl);
     await expect(page.getByRole('heading', { level: 1, name: assetName })).toBeVisible();
 
+    await page.getByRole('button', { name: 'Download', exact: true }).click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Download ZIP' }).click(),
+      page.getByRole('menuitem', { name: 'Source (ZIP)' }).click(),
     ]);
     expect(download.suggestedFilename()).toMatch(/\.zip$/);
     zipPath = testInfo.outputPath(download.suggestedFilename());
