@@ -222,3 +222,75 @@
     @apply h-56 border-b-0 text-transparent;
   }
 }
+
+/*
+ * Landing hero (src/pages/landing/_components/hero-type-case.tsx): the logo's type case tips into 3D once,
+ * its compartments rise, then it only follows the pointer. Reduced motion: flat and still.
+ * Each tile sets --tile-z (its height) and --tile-depth (its side) inline.
+ */
+@layer components {
+  .landing-case {
+    transform-style: preserve-3d;
+    transform: rotateX(55deg) rotateZ(-35deg);
+    animation: landing-tilt 0.8s ease-out both;
+  }
+  .landing-lean {
+    transform-style: preserve-3d;
+    transition: transform 0.15s ease-out;
+  }
+  .landing-tile {
+    transform: translateZ(var(--tile-z));
+    box-shadow: var(--tile-depth) var(--tile-depth) 0
+      color-mix(in oklch, var(--foreground) 30%, var(--background));
+    animation: landing-rise 0.45s ease-out both;
+    transition:
+      transform 0.15s ease-out,
+      background-color 0.15s,
+      color 0.15s;
+  }
+  /* !important: a finished animation still holds its end transform, which would beat a plain rule. */
+  .landing-tile:hover,
+  .landing-tile:focus-visible {
+    transform: translateZ(calc(var(--tile-z) + 14px)) !important;
+  }
+  .landing-tile:active {
+    transform: translateZ(4px) !important;
+  }
+}
+
+@keyframes landing-tilt {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  25% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 1;
+    transform: rotateX(55deg) rotateZ(-35deg);
+  }
+}
+
+@keyframes landing-rise {
+  from {
+    transform: translateZ(0);
+  }
+  to {
+    transform: translateZ(var(--tile-z));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-case,
+  .landing-lean,
+  .landing-tile,
+  .landing-tile:hover,
+  .landing-tile:focus-visible,
+  .landing-tile:active {
+    transform: none !important;
+    animation: none !important;
+    box-shadow: none !important;
+  }
+}

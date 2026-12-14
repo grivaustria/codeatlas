@@ -6,6 +6,12 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ## [Unreleased]
 
+### Added
+- A landing page for signed-out visitors at `/`: what CodeAtlas is, the newest Public assets from the library, working demos of the live preview, props panel and versions (on sample data), and a 3D hero built from the logo's type case that stays still when the visitor asks for reduced motion. The signed-in owner still gets the dashboard at `/`; the owner sign-in link sits at the bottom of the page.
+
+### Changed
+- The app opens in the dark theme when there is no saved choice. The theme toggle and a saved light or system choice still win.
+
 ## [1.1.1] - 2026-12-13
 
 Branch `release/v1.1.1`; the release commit is that branch's tip.

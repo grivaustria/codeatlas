@@ -3,12 +3,15 @@ import { STORAGE_KEYS } from '@/constants/storage-keys';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 
+/** With no saved choice the app is dark (the landing page design); index.html applies the same rule. */
+const DEFAULT_PREFERENCE: ThemePreference = 'dark';
+
 const readPreference = (): ThemePreference => {
   try {
     const saved = localStorage.getItem(STORAGE_KEYS.theme);
-    return saved === 'light' || saved === 'dark' ? saved : 'system';
+    return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : DEFAULT_PREFERENCE;
   } catch {
-    return 'system';
+    return DEFAULT_PREFERENCE;
   }
 };
 
@@ -32,8 +35,7 @@ export const useTheme = () => {
   const setTheme = useCallback((next: ThemePreference) => {
     setPreference(next);
     try {
-      if (next === 'system') localStorage.removeItem(STORAGE_KEYS.theme);
-      else localStorage.setItem(STORAGE_KEYS.theme, next);
+      localStorage.setItem(STORAGE_KEYS.theme, next);
     } catch {
       // Storage blocked: the choice lasts for this page only.
     }
