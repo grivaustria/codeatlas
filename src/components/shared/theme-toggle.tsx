@@ -6,7 +6,13 @@ export const ThemeToggle = () => {
   const { resolved, toggle } = useTheme();
   const next = resolved === 'dark' ? 'light' : 'dark';
   return (
-    <Button variant="ghost" size="icon" aria-label={`Switch to ${next} theme`} onClick={toggle}>
+    <Button
+      variant="ghost"
+      size="icon"
+      className="max-md:size-11"
+      aria-label={`Switch to ${next} theme`}
+      onClick={toggle}
+    >
       {resolved === 'dark' ? <Sun aria-hidden /> : <Moon aria-hidden />}
     </Button>
   );

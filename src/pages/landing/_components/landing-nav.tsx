@@ -10,8 +10,11 @@ import { openSearch } from './open-search';
 export const LandingNav = () => {
   return (
     <header className="bg-background/95 sticky top-0 z-30 border-b backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
-        <a href="#top" className="flex items-center gap-2 text-lg font-bold tracking-tight">
+      <div className="mx-auto flex max-w-6xl items-center gap-x-6 px-4 py-2 sm:px-6 sm:py-3">
+        <a
+          href="#top"
+          className="flex min-h-11 items-center gap-2 text-lg font-bold tracking-tight"
+        >
           <BrandMark size={28} />
           CodeAtlas
         </a>
@@ -30,13 +33,19 @@ export const LandingNav = () => {
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <Button variant="outline" className="text-muted-foreground h-10" onClick={openSearch}>
+          <Button
+            variant="outline"
+            aria-label="Search assets"
+            className="text-muted-foreground h-10 max-sm:size-11 max-sm:p-0"
+            onClick={openSearch}
+          >
             <Search aria-hidden />
             <span className="sr-only sm:not-sr-only">Search assets</span>
             <kbd className="hidden rounded border px-1 text-xs sm:inline">Ctrl K</kbd>
           </Button>
           <ThemeToggle />
-          <Button asChild className="h-10">
+          {/* The hero repeats this call to action right below, so phones skip it here to keep one row. */}
+          <Button asChild className="hidden h-10 sm:inline-flex">
             <Link to="/library/$section" params={{ section: 'components' }}>
               Explore the library
             </Link>

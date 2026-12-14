@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { DEFAULT_PAGE_SIZE, MIN_SEARCH_LENGTH } from '@/constants/search';
 import { sectionByName } from '@/constants/library-sections';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { useIsPhone } from '@/hooks/use-media-query';
 import { useIsSignedIn } from '@/stores/auth-store';
 import { tryCatch } from '@/utils/try-catch';
 import { AssetList } from './_components/asset-list';
@@ -58,6 +59,8 @@ export const LibraryPage = ({ section, search, onSearchChange }: LibraryPageProp
   const meta = sectionByName(section);
   const signedIn = useIsSignedIn();
   const navigate = useNavigate();
+  // A table is hard to scan on a phone: cards there, the table elsewhere (design guideline §9).
+  const defaultView: ViewMode = useIsPhone() ? 'card' : 'table';
   const categories = useReferenceOptions('categories');
   const technologies = useReferenceOptions('technologies');
   const tags = useTagOptions();
@@ -190,8 +193,10 @@ export const LibraryPage = ({ section, search, onSearchChange }: LibraryPageProp
         totalCount={assets.data?.totalCount ?? 0}
         onPageChange={(page) => onSearchChange({ page })}
         onPageSizeChange={(size) => onSearchChange({ pageSize: size, page: undefined })}
-        viewMode={search.view ?? 'table'}
-        onViewModeChange={(view) => onSearchChange({ view: view === 'table' ? undefined : view })}
+        viewMode={search.view ?? defaultView}
+        onViewModeChange={(view) =>
+          onSearchChange({ view: view === defaultView ? undefined : view })
+        }
         selectedIds={selectedIds}
         onSelectionChange={setSelectedIds}
         emptyMessage={

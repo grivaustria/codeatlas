@@ -87,7 +87,7 @@ const libraryRoute = createRoute({
     sort: text(search.sort),
     page: positive(search.page),
     pageSize: PAGE_SIZE_OPTIONS.find((size) => size === Number(search.pageSize)),
-    view: search.view === 'card' ? 'card' : undefined,
+    view: search.view === 'card' || search.view === 'table' ? search.view : undefined,
     visibility:
       search.visibility === 'Public' || search.visibility === 'Private'
         ? (search.visibility as Visibility)
