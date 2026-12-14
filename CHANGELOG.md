@@ -6,6 +6,10 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-14
+
+Branch `release/v1.3.0`; the release commit is that branch's tip.
+
 ### Changed
 - A better layout on phones. A menu button opens the full, labelled navigation in a drawer, so pages use the whole screen width instead of sitting beside a row of unlabelled icons. Sign in and Sign out move into the drawer.
 - On phones the library shows cards by default (the table is one tap away), the Documentation page shows the list or the open document with a Back link instead of both stacked, the asset tabs scroll sideways in one row, and the landing page header fits on one line.
