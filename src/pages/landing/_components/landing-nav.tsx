@@ -18,13 +18,14 @@ export const LandingNav = () => {
           <BrandMark size={28} />
           CodeAtlas
         </a>
-        <nav aria-label="On this page" className="hidden flex-1 md:block">
+        {/* Section links and the full search button need about 1000px; below lg the header keeps one row. */}
+        <nav aria-label="On this page" className="hidden flex-1 lg:block">
           <ul className="flex gap-5">
             {SECTION_LINKS.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-10 items-center rounded-sm text-sm font-medium outline-none focus-visible:ring-[3px]"
+                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-10 items-center rounded-sm text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-[3px]"
                 >
                   {link.label}
                 </a>
@@ -36,16 +37,16 @@ export const LandingNav = () => {
           <Button
             variant="outline"
             aria-label="Search assets"
-            className="text-muted-foreground h-10 max-sm:size-11 max-sm:p-0"
+            className="text-muted-foreground size-11 p-0 lg:h-10 lg:w-auto lg:px-4"
             onClick={openSearch}
           >
             <Search aria-hidden />
-            <span className="sr-only sm:not-sr-only">Search assets</span>
-            <kbd className="hidden rounded border px-1 text-xs sm:inline">Ctrl K</kbd>
+            <span className="hidden lg:inline">Search assets</span>
+            <kbd className="hidden rounded border px-1 text-xs lg:inline">Ctrl K</kbd>
           </Button>
           <ThemeToggle />
           {/* The hero repeats this call to action right below, so phones skip it here to keep one row. */}
-          <Button asChild className="hidden h-10 sm:inline-flex">
+          <Button asChild className="hidden h-10 whitespace-nowrap sm:inline-flex">
             <Link to="/library/$section" params={{ section: 'components' }}>
               Explore the library
             </Link>
