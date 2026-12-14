@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { AppShell } from '@/layouts/app-shell';
 import { renderWithQuery } from '@/test/render-with-query';
@@ -10,18 +10,25 @@ vi.mock('@tanstack/react-router', async () => ({
 }));
 
 describe('AppShell', () => {
-  it('keeps the sidebar an icon rail below the md breakpoint, so content fits a phone screen', () => {
+  it('shows the sidebar from md up and a menu button with a labelled drawer below it', async () => {
     renderWithQuery(<AppShell />);
     const sidebar = screen.getByRole('complementary', { name: 'Main navigation' });
 
-    // Expanded (the stored default) is 240px only from md up; the collapse toggle is desktop-only.
-    expect(sidebar).toHaveClass('w-14', 'md:w-60');
-    expect(screen.getByRole('button', { name: 'Collapse sidebar' })).toHaveClass(
-      'hidden',
-      'md:inline-flex'
-    );
-    // Labels stay available to screen readers on the rail.
-    const firstLink = within(sidebar).getAllByRole('link')[0];
-    expect(firstLink.querySelector('span')).toHaveClass('sr-only', 'md:not-sr-only');
+    // Phones get the full content width: the sidebar is hidden below md, the menu button above it.
+    expect(sidebar).toHaveClass('hidden', 'md:flex');
+    const menu = screen.getByRole('button', { name: 'Open menu' });
+    expect(menu).toHaveClass('md:hidden', 'size-11');
+
+    fireEvent.click(menu);
+    const drawer = await screen.findByRole('dialog', { name: 'CodeAtlas' });
+    const nav = within(drawer).getByRole('navigation', { name: 'Main navigation' });
+    // Every entry is labelled and a 44px touch target; the account action sits at the foot.
+    const links = within(nav).getAllByRole('link');
+    expect(links[0]).toHaveTextContent('Dashboard');
+    links.forEach((link) => expect(link).toHaveClass('min-h-11'));
+    expect(within(drawer).getByRole('link', { name: /Sign in/ })).toBeInTheDocument();
+
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Close menu' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 });

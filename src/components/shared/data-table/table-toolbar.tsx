@@ -74,10 +74,14 @@ export const TableToolbar = <T,>(props: TableToolbarProps<T>) => {
   const sortValue = props.sort.field ? `${props.sort.field}:${props.sort.direction}` : '';
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    // Phones: every control in the toolbar gets a 44px touch target (WCAG 2.5.5, design guideline §7).
+    <div className="flex flex-wrap items-center gap-2 max-md:[&_button]:min-h-11 max-md:[&_button]:min-w-11 max-md:[&_input]:h-11 max-md:[&_select]:h-11">
       {search ? (
         <div className="relative min-w-56 flex-1 sm:max-w-sm">
-          <Search className="text-muted-foreground absolute top-2.5 left-2.5 size-4" aria-hidden />
+          <Search
+            className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
+            aria-hidden
+          />
           <Input
             type="search"
             aria-label={search.placeholder}
@@ -88,7 +92,7 @@ export const TableToolbar = <T,>(props: TableToolbarProps<T>) => {
           />
           {search.busy ? (
             <Loader2
-              className="text-muted-foreground absolute top-2.5 right-2.5 size-4 animate-spin"
+              className="text-muted-foreground absolute top-1/2 right-2.5 size-4 -translate-y-1/2 animate-spin"
               aria-label="Searching"
             />
           ) : null}

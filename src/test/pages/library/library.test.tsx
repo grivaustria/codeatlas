@@ -80,4 +80,32 @@ describe('LibraryPage', () => {
     expect(screen.getByText('This library section does not exist.')).toBeInTheDocument();
     expect(paged.mock.calls.some(([path]) => path === '/api/assets')).toBe(false);
   });
+
+  it('shows cards by default on a phone, where the table is hard to scan', async () => {
+    const matchMedia = vi.fn((query: string) => ({
+      matches: query.includes('max-width'),
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    vi.stubGlobal('matchMedia', matchMedia);
+    const onSearchChange = vi.fn();
+    try {
+      renderWithQuery(
+        <LibraryPage section="components" search={{}} onSearchChange={onSearchChange} />
+      );
+
+      await screen.findByText(/No components yet/);
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Card view' })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
+      // Choosing the table on a phone is kept in the URL, since it is not the phone default.
+      fireEvent.click(screen.getByRole('button', { name: 'Table view' }));
+      expect(onSearchChange).toHaveBeenCalledWith({ view: 'table' });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

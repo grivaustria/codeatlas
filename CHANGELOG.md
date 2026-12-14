@@ -6,6 +6,11 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ## [Unreleased]
 
+### Changed
+- A better layout on phones. A menu button opens the full, labelled navigation in a drawer, so pages use the whole screen width instead of sitting beside a row of unlabelled icons. Sign in and Sign out move into the drawer.
+- On phones the library shows cards by default (the table is one tap away), the Documentation page shows the list or the open document with a Back link instead of both stacked, the asset tabs scroll sideways in one row, and the landing page header fits on one line.
+- Buttons, links and fields in the navigation and list toolbars are at least 44 px tall on phones, so they are easier to tap.
+
 ### Fixed
 - The live preview fills its whole box again, on the asset page and in the editor. It was stuck at a 160 px strip, so most of a preview had to be scrolled inside the frame.
 - Console lines show formatted text: placeholders such as `%s` and `%d` are filled in from the values that follow, as a browser console does. React's error warnings used to show as `%s %s An error occurred…`.
