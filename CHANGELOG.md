@@ -6,6 +6,10 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-14
+
+Branch `release/v1.3.1`; the release commit is that branch's tip.
+
 ### Fixed
 - The landing page header fits on one row on phones held sideways and small tablets. The search button no longer sits in the middle of the header, and "Explore the library" is no longer cut off at the right edge. The page no longer scrolls sideways where the hero's tilted type case reached past the screen edge.
 
