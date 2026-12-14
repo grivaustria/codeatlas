@@ -6,6 +6,10 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-14
+
+Branch `release/v1.2.0`; the release commit is that branch's tip.
+
 ### Added
 - A landing page for signed-out visitors at `/`: what CodeAtlas is, the newest Public assets from the library, working demos of the live preview, props panel and versions (on sample data), and a 3D hero built from the logo's type case that stays still when the visitor asks for reduced motion. The signed-in owner still gets the dashboard at `/`; the owner sign-in link sits at the bottom of the page.
 
