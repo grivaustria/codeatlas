@@ -6,10 +6,10 @@
     <title>CodeAtlas</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
-      // Apply the saved theme before first paint (no flash). Key: STORAGE_KEYS.theme.
+      // Apply the saved theme before first paint (no flash). Key: STORAGE_KEYS.theme. No saved choice = dark.
       try {
         var t = localStorage.getItem('codeatlas.theme');
-        var dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        var dark = t !== 'light' && (t !== 'system' || matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.toggle('dark', dark);
       } catch (e) {}
     </script>

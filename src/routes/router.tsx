@@ -9,12 +9,13 @@ import {
 import { ensureSession } from '@/api/auth';
 import type { Visibility } from '@/api/assets';
 import { NotFoundPage, RouteErrorPage } from '@/components/shared/error-pages';
-import { AppShell } from '@/layouts/app-shell';
+import { RootLayout } from '@/layouts/root-layout';
 import { isContentPart, type ContentPart } from '@/pages/assets/content/content-parts';
 import { isDetailTab, type DetailTab } from '@/pages/assets/detail/_components/detail-tab-ids';
 import { isLegalSlug } from '@/pages/legal/legal.types';
 import type { LibrarySearch } from '@/pages/library';
 import { PAGE_SIZE_OPTIONS } from '@/constants/search';
+import { useIsSignedIn } from '@/stores/auth-store';
 
 /** Guard for signed-in-only routes: renews the session from the refresh token, else sends to /login. */
 const requireSession = async ({ location }: { location: { href: string } }) => {
@@ -32,15 +33,21 @@ const positive = (v: unknown) => (typeof v === 'number' && v > 1 ? Math.floor(v)
 
 const rootRoute = createRootRoute({
   beforeLoad: trySession,
-  component: AppShell,
+  component: RootLayout,
   notFoundComponent: NotFoundPage,
   errorComponent: ({ error }) => <RouteErrorPage error={error} />,
 });
 
+const DashboardPageLazy = lazyRouteComponent(() => import('@/pages/dashboard'), 'DashboardPage');
+const LandingPageLazy = lazyRouteComponent(() => import('@/pages/landing'), 'LandingPage');
+
+// Visitors get the landing page at `/`; the signed-in owner gets the dashboard (RootLayout drops the shell for visitors).
 const dashboardRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  component: lazyRouteComponent(() => import('@/pages/dashboard'), 'DashboardPage'),
+  component: function HomeRoute() {
+    return useIsSignedIn() ? <DashboardPageLazy /> : <LandingPageLazy />;
+  },
 });
 
 const LoginPageLazy = lazyRouteComponent(() => import('@/pages/auth/login'), 'LoginPage');
