@@ -5,6 +5,7 @@ import {
   useSandpackConsole,
 } from '@codesandbox/sandpack-react';
 import { useEffect, useRef, useState } from 'react';
+import { consoleText } from './console-format';
 import type { ConsoleLevel, ConsoleLine, PreviewFrameProps, PreviewStatus } from './preview-types';
 
 // Loaded only when a preview shows (NFR-PERF-02). The preview runs inside Sandpack's iframe on the
@@ -16,12 +17,6 @@ const LEVELS: Record<string, ConsoleLevel> = {
   debug: 'log',
   warn: 'warn',
   error: 'error',
-};
-
-const textOf = (data: unknown[] | undefined): string => {
-  return (data ?? [])
-    .map((item) => (typeof item === 'string' ? item : JSON.stringify(item)))
-    .join(' ');
 };
 
 const STATUS: Record<string, PreviewStatus> = {
@@ -55,7 +50,7 @@ const Reporter = ({ runKey, onConsole, onStatus, onError }: ReporterProps) => {
       .map((entry) => ({
         id: entry.id,
         level: LEVELS[entry.method] ?? 'log',
-        text: textOf(entry.data),
+        text: consoleText(entry.data),
       }));
     callbacks.current.onConsole(lines);
   }, [logs]);
@@ -114,7 +109,9 @@ export const SandpackFrame = ({
         recompileDelay: 500,
         initMode: 'immediate',
       }}
-      className="h-full"
+      // Inline, not `h-full`: Sandpack's wrapper sets `all: initial` in unlayered CSS, which beats Tailwind's
+      // layered utilities and left the frame at its 160 px minimum.
+      style={{ height: '100%' }}
     >
       <SandpackPreview
         className="h-full"

@@ -6,6 +6,10 @@ Each release has a frozen branch `<prefix>/vX.Y.Z` (prefix: `versioning.branchPr
 
 ## [Unreleased]
 
+### Fixed
+- The live preview fills its whole box again, on the asset page and in the editor. It was stuck at a 160 px strip, so most of a preview had to be scrolled inside the frame.
+- Console lines show formatted text: placeholders such as `%s` and `%d` are filled in from the values that follow, as a browser console does. React's error warnings used to show as `%s %s An error occurred…`.
+
 ## [1.2.0] - 2026-12-14
 
 Branch `release/v1.2.0`; the release commit is that branch's tip.
