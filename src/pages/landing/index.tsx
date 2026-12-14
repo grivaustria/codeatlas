@@ -64,7 +64,8 @@ export const LandingPage = () => {
         Skip to content
       </a>
       <LandingNav />
-      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+      {/* The hero's tilted type case can reach past the screen edge; clip it there, no sideways scroll. */}
+      <main id="main" tabIndex={-1} className="flex-1 overflow-x-clip outline-none">
         <section
           id="top"
           aria-labelledby="top-title"
